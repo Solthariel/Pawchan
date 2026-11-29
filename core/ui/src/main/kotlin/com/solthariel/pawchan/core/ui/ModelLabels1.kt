@@ -23,6 +23,7 @@ internal val modelLabels1 =
         "Журнал восстановления слишком велик" to R.string.msg_bf21332070,
         "Загрузка" to R.string.msg_c98fa825d6,
         "Загрузка капчи…" to R.string.msg_c445f1234c,
+        "Обновляю…" to R.string.msg_captcha_refreshing,
         "Загрузка копии с Архивача…" to R.string.msg_e53cd9122b,
         "Загрузка отменена" to R.string.msg_13f622b61e,
         "Загрузка…" to R.string.msg_b6819e91ff,

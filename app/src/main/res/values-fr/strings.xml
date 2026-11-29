@@ -548,7 +548,6 @@
     <string name="ui_move_down_named">Descendre : %1$s</string>
     <string name="ui_keyboard_group">Clavier</string>
     <string name="ui_auto_open_keyboard">Ouvrir le clavier immédiatement</string>
-    <string name="ui_auto_open_keyboard_summary">Recherche, choix du board et nouveau message</string>
     <string name="ui_show_on_screen_named">Afficher à l\'écran : %1$s</string>
     <string name="ui_hidden_in_menu_hint">Les liens masqués restent dans le menu ⋮</string>
     <string name="ui_cookies">Cookies</string>
@@ -564,4 +563,7 @@
     <string name="ui_cookie_deleted_on_exit">Supprimé à la sortie</string>
     <string name="ui_cookie_show_value">Afficher la valeur : %1$s</string>
     <string name="ui_cookies_only_dvach">Seul 2ch conserve des cookies : 4chan n\'en utilise pas, Arhivach les garde jusqu\'à la fermeture de l\'app.</string>
+    <string name="ui_keyboard_search">Recherche</string>
+    <string name="ui_keyboard_board">Choix du board</string>
+    <string name="ui_keyboard_composer">Nouveau message</string>
 </resources>

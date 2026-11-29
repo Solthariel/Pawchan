@@ -38,16 +38,18 @@ class BottomBarSettingsTest {
     }
 
     @Test
-    fun keyboardSettingIsOnByDefaultAndCanBeTurnedOff() {
-        assertTrue(
+    fun keyboardGroupsAreIndependent() {
+        val keyboard =
+            com.solthariel.pawchan.domain.settings
+                .KeyboardPreferences(search = false)
+        val changed =
             AppSettings()
-                .behavior.client.reading.navigation.autoOpenKeyboard,
-        )
-        assertFalse(
-            AppSettings()
-                .withAutoOpenKeyboard(false)
-                .behavior.client.reading.navigation.autoOpenKeyboard,
-        )
+                .withKeyboardPreferences(keyboard)
+                .behavior.client.reading.navigation.keyboard
+        assertEquals(keyboard, changed)
+        assertFalse(changed.search)
+        assertTrue(changed.board)
+        assertTrue(changed.composer)
     }
 
     @Test

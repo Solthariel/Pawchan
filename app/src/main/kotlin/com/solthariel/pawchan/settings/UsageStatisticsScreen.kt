@@ -2,7 +2,6 @@ package com.solthariel.pawchan.settings
 
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
-import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
@@ -12,11 +11,9 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
-import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
-import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -50,12 +47,13 @@ internal fun UsageStatisticsScreen(
     val app by (repository?.appSettings ?: flowOf(defaults)).collectAsStateWithLifecycle(defaults)
     val days by (stats?.days ?: flowOf(emptyList())).collectAsStateWithLifecycle(emptyList())
     val available by (stats?.available ?: flowOf(false)).collectAsStateWithLifecycle(stats != null)
-    var period by rememberSaveable { mutableIntStateOf(0) }
+    val pager =
+        androidx.compose.foundation.pager
+            .rememberPagerState(pageCount = { 3 })
     var writeFailed by remember { mutableStateOf(false) }
     var confirm by remember { mutableStateOf(false) }
     val scope = rememberCoroutineScope()
     val today = LocalDate.now()
-    val values = remember(days, period, today) { usagePeriodTotals(days, period, today) }
     AppNavigationWorkspace(bottomActions, AppBottomDestination.SETTINGS, floatingTop = true) {
         com.solthariel.pawchan.core.ui.FloatingTopChrome(toolbar = {
             SettingsPageToolbar(res.getString(L.ui_statistics), onBack) {
@@ -72,11 +70,13 @@ internal fun UsageStatisticsScreen(
                     },
                 ) { confirm = true }
             }
-            UsagePeriodOptions(period) { period = it }
+            UsagePeriodOptions(pager.currentPage) { selected ->
+                scope.launch { pager.animateScrollToPage(selected) }
+            }
             if (available) UsageDataStart(days)
         }) {
             if (available) {
-                UsageStatisticsList(values, Modifier.fillMaxSize())
+                UsageStatisticsPager(pager, days, today)
             } else {
                 Text(
                     res.getString(L.ui_failed_to_read_or_save),
@@ -98,7 +98,7 @@ internal fun UsageStatisticsScreen(
 }
 
 @Composable
-private fun UsageStatisticsList(
+internal fun UsageStatisticsList(
     values: Map<UsageMetric, Long>,
     modifier: Modifier = Modifier,
 ) {

@@ -24,6 +24,7 @@ import androidx.compose.ui.test.onNodeWithTag
 import androidx.compose.ui.test.performClick
 import com.solthariel.pawchan.core.ui.FocusWhenOpened
 import com.solthariel.pawchan.core.ui.LocalAutoOpenKeyboard
+import com.solthariel.pawchan.core.ui.LocalBoardAutoOpenKeyboard
 import com.solthariel.pawchan.navigation.chrome.AppBottomActions
 import com.solthariel.pawchan.navigation.chrome.AppBottomDestination
 import com.solthariel.pawchan.navigation.chrome.AppNavigationWorkspace
@@ -45,6 +46,21 @@ class KeyboardSettingRuntimeTest {
     fun fieldWaitsForATapWhenTheSettingIsOff() {
         showField(auto = false)
         compose.onNodeWithTag("field").assertIsNotFocused()
+    }
+
+    @Test
+    fun boardCanStayClosedEvenWhenSearchAutoFocusIsEnabled() {
+        compose.setContent {
+            CompositionLocalProvider(
+                LocalAutoOpenKeyboard provides true,
+                LocalBoardAutoOpenKeyboard provides false,
+            ) {
+                val focus = remember { FocusRequester() }
+                BasicTextField(rememberTextFieldState(), Modifier.focusRequester(focus).testTag("board-field"))
+                FocusWhenOpened(focus, enabled = LocalBoardAutoOpenKeyboard.current)
+            }
+        }
+        compose.onNodeWithTag("board-field").assertIsNotFocused()
     }
 
     @Test

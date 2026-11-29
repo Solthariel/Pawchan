@@ -250,7 +250,7 @@
     <string name="msg_98ca5ed1c3">スレッドを開く</string>
     <string name="msg_eb3efda860">表示</string>
     <string name="msg_5b6bc65cd7">送信中</string>
-    <string name="msg_f771223a80">送信中 %1$s%</string>
+    <string name="msg_f771223a80">送信中 %1$s%%</string>
     <string name="msg_6140319474">送信中…</string>
     <string name="msg_d206f1bed0">外観</string>
     <string name="msg_e98d5f8913">キャッシュを消去</string>
@@ -439,4 +439,5 @@
     <string name="msg_a63e23d347">行</string>
     <string name="msg_c47cbe7f58">たった今</string>
     <string name="msg_168a8e9e17">削除済み？</string>
+    <string name="msg_captcha_refreshing">更新中…</string>
 </resources>

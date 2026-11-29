@@ -9,8 +9,8 @@ data class NavigationPreferences(
     val topBarTransparencyPercent: Int = DEFAULT_TOP_BAR_TRANSPARENCY,
     /** Порядок кнопок нижней панели и разделов «Тредов»; по умолчанию — как было всегда. */
     val layout: NavigationLayout = NavigationLayout(),
-    /** Поля, ради которых открыт экран (поиск, выбор доски, новое сообщение), сразу показывают клавиатуру. */
-    val autoOpenKeyboard: Boolean = true,
+    /** Автооткрытие клавиатуры по типам полей. */
+    val keyboard: KeyboardPreferences = KeyboardPreferences(),
 ) {
     fun normalized(): NavigationPreferences =
         copy(

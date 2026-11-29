@@ -53,6 +53,6 @@ class BottomBarOrderTest {
 
     @Test
     fun keyboardOpensByDefault() {
-        assertEquals(true, NavigationPreferences().autoOpenKeyboard)
+        assertEquals(KeyboardPreferences(), NavigationPreferences().keyboard)
     }
 }

@@ -6,6 +6,7 @@ import androidx.datastore.preferences.core.booleanPreferencesKey
 import androidx.datastore.preferences.core.intPreferencesKey
 import androidx.datastore.preferences.core.stringPreferencesKey
 import com.solthariel.pawchan.domain.settings.BottomBarButton
+import com.solthariel.pawchan.domain.settings.KeyboardPreferences
 import com.solthariel.pawchan.domain.settings.NavigationLayout
 import com.solthariel.pawchan.domain.settings.NavigationPreferences
 import com.solthariel.pawchan.domain.settings.ThreadsHubItem
@@ -27,8 +28,17 @@ internal fun Preferences.readNavigation(): NavigationPreferences =
                 this[THREADS_ORDER]?.let(::parseThreadsHubItems) ?: ThreadsHubItem.entries,
                 this[THREADS_IN_MENU]?.let(::parseThreadsHubItems)?.toSet().orEmpty(),
             ),
-        autoOpenKeyboard = this[AUTO_OPEN_KEYBOARD] ?: true,
+        keyboard = readKeyboardPreferences(),
     ).normalized()
+
+private fun Preferences.readKeyboardPreferences(): KeyboardPreferences {
+    val legacy = this[AUTO_OPEN_KEYBOARD] ?: true
+    return KeyboardPreferences(
+        search = this[KEYBOARD_SEARCH] ?: legacy,
+        board = this[KEYBOARD_BOARD] ?: legacy,
+        composer = this[KEYBOARD_COMPOSER] ?: legacy,
+    )
+}
 
 internal fun MutablePreferences.writeNavigation(value: NavigationPreferences) {
     val normalized = value.normalized()
@@ -40,7 +50,10 @@ internal fun MutablePreferences.writeNavigation(value: NavigationPreferences) {
     this[BOTTOM_BAR_ORDER] = normalized.bottomBarOrder.bottomBarOrderValue()
     this[THREADS_ORDER] = normalized.layout.threads.threadsHubValue()
     this[THREADS_IN_MENU] = normalized.layout.threadsInMenu.threadsHubValue()
-    this[AUTO_OPEN_KEYBOARD] = normalized.autoOpenKeyboard
+    this[KEYBOARD_SEARCH] = normalized.keyboard.search
+    this[KEYBOARD_BOARD] = normalized.keyboard.board
+    this[KEYBOARD_COMPOSER] = normalized.keyboard.composer
+    this[AUTO_OPEN_KEYBOARD] = normalized.keyboard.search && normalized.keyboard.board && normalized.keyboard.composer
 }
 
 private val PAGES = intPreferencesKey("navigation_pages_limit")
@@ -53,3 +66,7 @@ private val BOTTOM_BAR_ORDER = stringPreferencesKey("navigation_bottom_bar_order
 private val AUTO_OPEN_KEYBOARD = booleanPreferencesKey("navigation_auto_open_keyboard")
 private val THREADS_ORDER = stringPreferencesKey("navigation_threads_order")
 private val THREADS_IN_MENU = stringPreferencesKey("navigation_threads_in_menu")
+
+private val KEYBOARD_SEARCH = booleanPreferencesKey("navigation_keyboard_search")
+private val KEYBOARD_BOARD = booleanPreferencesKey("navigation_keyboard_board")
+private val KEYBOARD_COMPOSER = booleanPreferencesKey("navigation_keyboard_composer")

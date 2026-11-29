@@ -16,9 +16,10 @@ internal class FakeLockStorage(
     var pin = "2468"
     var verifies = 0
     var onVerify: (suspend (String) -> PinVerification)? = null
+    var onRead: (suspend () -> LockConfiguration)? = null
     override val fingerprintAvailable = false
 
-    override suspend fun read() = configuration
+    override suspend fun read() = onRead?.invoke() ?: configuration
 
     override suspend fun setPin(pin: String) {
         this.pin = pin

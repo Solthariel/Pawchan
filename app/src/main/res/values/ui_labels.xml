@@ -462,7 +462,6 @@
     <string name="ui_move_down_named">Ниже: %1$s</string>
     <string name="ui_keyboard_group">Клавиатура</string>
     <string name="ui_auto_open_keyboard">Сразу открывать клавиатуру</string>
-    <string name="ui_auto_open_keyboard_summary">Поиск, выбор доски и новое сообщение</string>
     <string name="ui_show_on_screen_named">Показывать на экране: %1$s</string>
     <string name="ui_hidden_in_menu_hint">Скрытые ссылки остаются в меню ⋮</string>
     <string name="ui_cookies">Куки</string>
@@ -478,4 +477,7 @@
     <string name="ui_cookie_deleted_on_exit">Удаляется при выходе</string>
     <string name="ui_cookie_show_value">Показать значение: %1$s</string>
     <string name="ui_cookies_only_dvach">Куки хранит только 2ch: 4chan их не использует, Архивач держит их до закрытия приложения.</string>
+    <string name="ui_keyboard_search">Поиск</string>
+    <string name="ui_keyboard_board">Выбор доски</string>
+    <string name="ui_keyboard_composer">Новое сообщение</string>
 </resources>

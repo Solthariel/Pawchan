@@ -23,6 +23,8 @@ import com.solthariel.pawchan.composer.ComposerDraftNotices
 import com.solthariel.pawchan.composer.LocalComposerPreferences
 import com.solthariel.pawchan.core.ui.AppNoticeHost
 import com.solthariel.pawchan.core.ui.LocalAutoOpenKeyboard
+import com.solthariel.pawchan.core.ui.LocalBoardAutoOpenKeyboard
+import com.solthariel.pawchan.core.ui.LocalComposerAutoOpenKeyboard
 import com.solthariel.pawchan.core.ui.LocalPostDisplayPreferences
 import com.solthariel.pawchan.core.ui.LocalTopBarTransparency
 import com.solthariel.pawchan.data.preferences.DataStoreSettingsRepository
@@ -162,7 +164,9 @@ private fun ProvideNavigationChrome(
         LocalTopBarTransparency provides navigation.topBarTransparencyPercent,
         LocalBottomBarTransparency provides navigation.bottomBarTransparencyPercent,
         LocalBottomBarOrder provides navigation.bottomBarOrder,
-        LocalAutoOpenKeyboard provides navigation.autoOpenKeyboard,
+        LocalAutoOpenKeyboard provides navigation.keyboard.search,
+        LocalBoardAutoOpenKeyboard provides navigation.keyboard.board,
+        LocalComposerAutoOpenKeyboard provides navigation.keyboard.composer,
         content = content,
     )
 }

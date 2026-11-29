@@ -25,7 +25,6 @@ import com.solthariel.pawchan.composer.ComposerStatusLine
 import com.solthariel.pawchan.composer.ReplyError
 import com.solthariel.pawchan.core.ui.AppNoticeHost
 import org.junit.Assert.assertEquals
-import org.junit.Assert.assertFalse
 import org.junit.Assert.assertTrue
 import org.junit.Rule
 import org.junit.Test
@@ -49,7 +48,7 @@ class ComposerInlineStatusUiTest {
     }
 
     @Test
-    fun longReasonWrapsWithoutTruncationAndKeepsReloadAtRight() {
+    fun longReasonStaysInlineAndFullDetailsAreAvailableOnTap() {
         var reloaded = 0
         val failure = mutableStateOf(ComposerFailureState())
         val reason = ("Файл слишком большой: " + "подробная причина ".repeat(30)).trimEnd()
@@ -76,9 +75,11 @@ class ComposerInlineStatusUiTest {
         status.assertIsDisplayed()
         val layouts = mutableListOf<TextLayoutResult>()
         status.performSemanticsAction(SemanticsActions.GetTextLayoutResult) { it(layouts) }
-        assertTrue(layouts.single().lineCount > 1)
-        for (line in 0 until layouts.single().lineCount) assertFalse(layouts.single().isLineEllipsized(line))
+        assertTrue(layouts.single().lineCount <= 2)
+        assertTrue(layouts.single().isLineEllipsized(layouts.single().lineCount - 1))
         assertTrue(status.fetchSemanticsNode().config.contains(SemanticsActions.OnClick))
+        status.performClick()
+        compose.onNodeWithText("Закрыть").assertIsDisplayed().performClick()
         reload.assertIsDisplayed().performClick()
         compose.runOnIdle { assertEquals(1, reloaded) }
         assertEquals(before.top, reload.fetchSemanticsNode().boundsInRoot.top)

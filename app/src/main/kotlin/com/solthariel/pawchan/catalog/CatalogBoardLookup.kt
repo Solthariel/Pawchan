@@ -29,7 +29,7 @@ internal fun CatalogBoardLookupToolbar(
 
     val focus = remember { FocusRequester() }
     BackHandler(onBack = lookup.onDismiss)
-    FocusWhenOpened(focus)
+    FocusWhenOpened(focus, enabled = com.solthariel.pawchan.core.ui.LocalBoardAutoOpenKeyboard.current)
     Row(
         Modifier
             .fillMaxWidth()

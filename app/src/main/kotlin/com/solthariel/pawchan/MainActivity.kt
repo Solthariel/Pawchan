@@ -80,6 +80,8 @@ class MainActivity : ComponentActivity() {
                 (application as PawchanApplication).preferences.notificationPrompt,
             ).requestOnce()
         enableEdgeToEdge()
+        com.solthariel.pawchan.security
+            .keepStartupWindowUntilLockChecked(this, appLock)
         setContent {
             com.solthariel.pawchan.security.AppLockHost(this, appLock) {
                 com.solthariel.pawchan.backup.BackupRecoveryHost(

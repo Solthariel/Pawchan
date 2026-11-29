@@ -342,7 +342,6 @@ private const val SHORT_TIMEOUT_MS = 1_000L
 private const val POLL_MS = 250L
 private const val MILLIS_PER_SECOND = 1_000.0
 private const val SWIPE_MS = 250
-private const val SCROLL_MS = 400
 private const val SCROLL_TRIES = 8
 private const val DEFAULT_WIDTH = 1080
 private const val DEFAULT_HEIGHT = 2400

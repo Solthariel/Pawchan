@@ -44,7 +44,11 @@ internal fun ComposerTextEditor(
     val change = rememberUpdatedState(actions.onChange)
     val commentFocus = remember { FocusRequester() }
     val keyboard = LocalSoftwareKeyboardController.current
-    FocusWhenOpened(commentFocus, ready = enabled && !draft.inputBlocked)
+    FocusWhenOpened(
+        commentFocus,
+        ready = enabled && !draft.inputBlocked,
+        enabled = com.solthariel.pawchan.core.ui.LocalComposerAutoOpenKeyboard.current,
+    )
     LaunchedEffect(draft.comment) {
         if (comment.text.toString() != draft.comment) {
             comment.edit {

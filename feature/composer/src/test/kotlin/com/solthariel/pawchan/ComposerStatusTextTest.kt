@@ -17,6 +17,15 @@ class ComposerStatusTextTest {
         assertEquals("Решите капчу", text())
         assertEquals("Капча решена", composerStatusText(ComposerProgressState(), ComposerFailureState(), true).label)
         assertEquals("Загрузка капчи…", text(ComposerProgressState(captchaLoading = true)))
+        assertEquals(
+            "Обновляю…",
+            composerStatusText(
+                ComposerProgressState(captchaLoading = true),
+                ComposerFailureState(),
+                false,
+                captchaRefreshing = true,
+            ).label,
+        )
         assertEquals("Решите капчу", text(ComposerProgressState(captchaSelecting = true)))
         assertEquals("Отправка…", text(ComposerProgressState(submitting = true)))
         assertEquals("Сообщение отправлено", text(ComposerProgressState(sent = true)))

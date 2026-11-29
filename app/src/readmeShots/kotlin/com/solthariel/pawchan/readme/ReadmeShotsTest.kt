@@ -11,7 +11,7 @@ import kotlin.math.sin
 
 /**
  * Screens for the GitHub page, filmed on a live board. It runs only from scripts/readme-shots.ps1, which installs a
- * release-speed copy under its own package, wipes it and passes readmeShots=1, so the regular device smoke skips it.
+ * release-speed copy under its own package, wipes it and passes readmeShots=1. The driver is an opt-in source set.
  */
 class ReadmeShotsTest {
     @Test

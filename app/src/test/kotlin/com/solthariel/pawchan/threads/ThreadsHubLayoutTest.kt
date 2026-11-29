@@ -44,14 +44,20 @@ class ThreadsHubLayoutTest {
                         threads = ThreadsHubItem.entries.reversed(),
                         threadsInMenu = setOf(ThreadsHubItem.COPIES),
                     ),
-                autoOpenKeyboard = false,
+                keyboard =
+                    com.solthariel.pawchan.domain.settings
+                        .KeyboardPreferences(false, true, false),
             )
         val reset = changed.withThreadsDefaults()
         assertEquals(NavigationPreferences().pages, reset.pages)
         assertEquals(ThreadsHubItem.entries, reset.layout.threads)
         assertEquals(emptySet<ThreadsHubItem>(), reset.layout.threadsInMenu)
         assertEquals(70, reset.bottomBarTransparencyPercent)
-        assertEquals(false, reset.autoOpenKeyboard)
+        assertEquals(
+            com.solthariel.pawchan.domain.settings
+                .KeyboardPreferences(false, true, false),
+            reset.keyboard,
+        )
     }
 
     @Test

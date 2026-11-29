@@ -27,12 +27,13 @@ internal fun PreparedAttachmentViewer(
     file: ComposerAttachment,
     onDismiss: () -> Unit,
     prepare: suspend (ComposerAttachment) -> AttachmentViewerSource = ::prepareAttachmentViewer,
+    keyboardReady: Boolean = rememberAttachmentViewerKeyboardReady(),
     content: @Composable () -> Unit,
 ) {
     key(file.id, file.source.content) {
         val prepared by produceState<AttachmentViewerSource?>(null, prepare) { value = prepare(file) }
         val source = prepared
-        if (source == null) {
+        if (source == null || !keyboardReady) {
             BackHandler(onBack = onDismiss)
             ComposerActivityNotice(ComposerDraftActivity.LOADING_FILES, null)
         } else {

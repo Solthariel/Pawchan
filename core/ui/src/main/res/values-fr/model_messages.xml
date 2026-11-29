@@ -250,7 +250,7 @@
     <string name="msg_98ca5ed1c3">Ouvrir le fil</string>
     <string name="msg_eb3efda860">Affichage</string>
     <string name="msg_5b6bc65cd7">Envoi</string>
-    <string name="msg_f771223a80">Envoi à %1$s%</string>
+    <string name="msg_f771223a80">Envoi à %1$s%%</string>
     <string name="msg_6140319474">Envoi…</string>
     <string name="msg_d206f1bed0">Apparence</string>
     <string name="msg_e98d5f8913">Vider le cache</string>
@@ -439,4 +439,5 @@
     <string name="msg_a63e23d347">lignes</string>
     <string name="msg_c47cbe7f58">à l’instant</string>
     <string name="msg_168a8e9e17">supprimé ?</string>
+    <string name="msg_captcha_refreshing">Actualisation…</string>
 </resources>

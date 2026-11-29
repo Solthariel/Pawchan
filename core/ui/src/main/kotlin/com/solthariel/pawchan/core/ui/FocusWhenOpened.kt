@@ -12,6 +12,8 @@ import androidx.compose.ui.platform.LocalSoftwareKeyboardController
 
 /** «Интерфейс → Сразу открывать клавиатуру»; числовые диалоги открывают её всегда и сюда не смотрят. */
 val LocalAutoOpenKeyboard = staticCompositionLocalOf { true }
+val LocalBoardAutoOpenKeyboard = staticCompositionLocalOf { true }
+val LocalComposerAutoOpenKeyboard = staticCompositionLocalOf { true }
 
 /**
  * Поле, ради которого его открыли (поиск, выбор доски, новое сообщение), само берёт фокус и клавиатуру.
@@ -23,8 +25,8 @@ fun FocusWhenOpened(
     focus: FocusRequester,
     open: Boolean = true,
     ready: Boolean = true,
+    enabled: Boolean = LocalAutoOpenKeyboard.current,
 ) {
-    val enabled = LocalAutoOpenKeyboard.current
     val keyboard = LocalSoftwareKeyboardController.current
     var handled by rememberSaveable { mutableStateOf(false) }
     LaunchedEffect(open, ready) {

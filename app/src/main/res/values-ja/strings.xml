@@ -542,7 +542,6 @@
     <string name="ui_move_down_named">下へ: %1$s</string>
     <string name="ui_keyboard_group">キーボード</string>
     <string name="ui_auto_open_keyboard">すぐにキーボードを開く</string>
-    <string name="ui_auto_open_keyboard_summary">検索、ボードの選択、新規メッセージ</string>
     <string name="ui_show_on_screen_named">画面に表示: %1$s</string>
     <string name="ui_hidden_in_menu_hint">非表示のリンクは ⋮ メニューに残ります</string>
     <string name="ui_cookies">Cookie</string>
@@ -558,4 +557,7 @@
     <string name="ui_cookie_deleted_on_exit">終了時に削除</string>
     <string name="ui_cookie_show_value">値を表示: %1$s</string>
     <string name="ui_cookies_only_dvach">Cookie を保存するのは 2ch だけです。4chan は使わず、Arhivach はアプリを閉じるまで保持します。</string>
+    <string name="ui_keyboard_search">検索</string>
+    <string name="ui_keyboard_board">ボードの選択</string>
+    <string name="ui_keyboard_composer">新規メッセージ</string>
 </resources>

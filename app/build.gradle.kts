@@ -321,6 +321,10 @@ val prepareChangelogHistory =
 // README screenshots (scripts/readme-shots.ps1): release speed under its own package, so its data can be wiped
 // without touching the installed app. Exists only when the script passes -Ppawchan.showcase=true.
 if (providers.gradleProperty("pawchan.showcase").isPresent) {
+    // Filming is an opt-in driver, not an ordinary device-smoke test.
+    android.sourceSets.named("androidTest") {
+        kotlin.directories.add("src/readmeShots/kotlin")
+    }
     android.buildTypes.create("showcase") {
         initWith(android.buildTypes.getByName("release"))
         applicationIdSuffix = ".showcase"

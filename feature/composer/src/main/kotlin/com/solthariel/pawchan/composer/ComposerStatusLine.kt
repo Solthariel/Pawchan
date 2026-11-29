@@ -13,18 +13,14 @@ import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
-import androidx.compose.runtime.remember
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalResources
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
-import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
-import com.solthariel.pawchan.core.ui.TransientNotice
 import com.solthariel.pawchan.core.ui.UiIcon
 import com.solthariel.pawchan.core.ui.UiIconKind
-import com.solthariel.pawchan.core.ui.modelLabel
 import com.solthariel.pawchan.feature.composer.R
 import com.solthariel.pawchan.feature.composer.R.string as L
 
@@ -34,6 +30,7 @@ internal fun ComposerStatusLine(
     status: ComposerScreenStatus,
     onReload: () -> Unit,
     imageLoader: coil3.ImageLoader,
+    captchaRefreshing: Boolean = false,
 ) {
     val confirmedReload = confirmedCaptchaReload(status.failure, onReload)
     val remaining = rememberCaptchaRemainingSeconds(captcha)
@@ -52,7 +49,7 @@ internal fun ComposerStatusLine(
         verticalAlignment = androidx.compose.ui.Alignment.CenterVertically,
     ) {
         CaptchaPendingIndicator(status.progress.captchaSelecting && !expired)
-        ComposerStatusBody(captcha, status, imageLoader, expired, cooldown)
+        ComposerStatusBody(captcha, status, imageLoader, expired, cooldown, captchaRefreshing)
         Row(
             // A multiline failure must not push the reload button below the visible viewport.
             Modifier.width(STATUS_SIDE_WIDTH).align(androidx.compose.ui.Alignment.Top),
@@ -77,6 +74,7 @@ private fun RowScope.ComposerStatusBody(
     imageLoader: coil3.ImageLoader,
     expired: Boolean,
     cooldown: Long?,
+    captchaRefreshing: Boolean,
 ) {
     val idle = !status.progress.submitting && !status.progress.sent
     val captchaIdle = idle && status.uploadBudget?.status == null
@@ -87,45 +85,26 @@ private fun RowScope.ComposerStatusBody(
             captcha.satisfied,
             stringResource(R.string.captcha_solved),
             cooldown,
+            captchaRefreshing,
         ).withUploadBudget(
             status.uploadBudget.takeUnless {
-                status.failure.retryDeadlineElapsedMillis != null ||
-                    status.failure.error == ReplyError.SUBMISSION_UNCONFIRMED
+                status.failure.hasStatusFailure()
             },
             status.progress,
         )
-    // Snapshot a cooldown notice once, then emit a new one when the deadline expires.
-    // The changing countdown must not restart the transient notice every second.
-    val captchaNotice = captchaInvalidNotice(status.failure).takeIf { display.failed }
-    val notice =
-        remember(status.failure, display.failed, status.uploadBudget?.status, cooldown == 0L) {
-            display.label.takeIf { display.failed && captchaNotice == null }
-        }
-    TransientNotice(notice, eventKey = status.failure to status.uploadBudget?.status)
-    val inlineLabel =
-        if (captchaNotice != null) {
-            captchaNotice
-        } else if (display.failed) {
-            composerStatusText(status.progress, ComposerFailureState(), captcha.satisfied).label
-        } else {
-            display.label
-        }
-    if (!expired && status.uploadBudget?.status == null && showCaptchaSelection(captcha, status)) {
+    val mayShowSteps = !expired && !display.failed && status.uploadBudget?.status == null
+    if (mayShowSteps && showCaptchaSelection(captcha, status)) {
         Box(Modifier.weight(1f), contentAlignment = androidx.compose.ui.Alignment.Center) {
             CaptchaSelectedSteps(captcha.selectedImages, imageLoader, Modifier)
         }
     } else {
-        Text(
+        val label =
             if (expired && !display.failed && captchaIdle) {
                 stringResource(R.string.captcha_expired)
             } else {
-                modelLabel(inlineLabel)
-            },
-            Modifier.weight(1f),
-            maxLines = 2,
-            textAlign = TextAlign.Center,
-            color = if (display.failed) MaterialTheme.colorScheme.error else MaterialTheme.colorScheme.onSurface,
-        )
+                display.label
+            }
+        ComposerStatusLabel(label, display.failed, Modifier.weight(1f))
     }
 }
 

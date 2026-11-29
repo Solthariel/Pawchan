@@ -13,5 +13,7 @@ internal data class AttachmentTileState(
             label == R.string.attachment_unique_hash ||
                 label == R.string.attachment_strip_metadata ||
                 label == R.string.markup_spoiler ||
-                label == R.string.attachment_rename
+                label == R.string.attachment_rename ||
+                label == R.string.attachment_reencode ||
+                label == R.string.attachment_remove_name
 }

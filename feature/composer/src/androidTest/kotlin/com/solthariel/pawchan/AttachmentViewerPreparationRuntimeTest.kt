@@ -47,6 +47,22 @@ class AttachmentViewerPreparationRuntimeTest {
         compose.onNodeWithTag("prepared-viewer").assertExists()
     }
 
+    @Test fun viewerWaitsForKeyboardToCloseEvenWhenSourceIsReady() {
+        val keyboardReady = mutableStateOf(false)
+        compose.setContent {
+            PreparedAttachmentViewer(
+                file,
+                {},
+                prepare = { AttachmentViewerSource(file.source.content, null) },
+                keyboardReady = keyboardReady.value,
+            ) { Box(Modifier.testTag("prepared-viewer")) }
+        }
+        compose.waitForIdle()
+        compose.onNodeWithTag("prepared-viewer").assertDoesNotExist()
+        compose.runOnIdle { keyboardReady.value = true }
+        compose.onNodeWithTag("prepared-viewer").assertExists()
+    }
+
     @Test fun closingBeforePreparationCompletesCancelsWorkAndNeverOpensViewer() {
         val visible = mutableStateOf(true)
         val cancelled = AtomicBoolean(false)

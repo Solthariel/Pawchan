@@ -11,8 +11,9 @@ internal fun composerStatusText(
     captchaSatisfied: Boolean,
     captchaSolvedLabel: String = "Капча решена",
     cooldownSeconds: Long? = null,
+    captchaRefreshing: Boolean = false,
 ): ComposerStatusPresentation {
-    val failed = failure.error != null || !failure.reason.isNullOrBlank()
+    val failed = failure.hasStatusFailure()
     val label =
         when {
             progress.submitting -> {
@@ -36,7 +37,7 @@ internal fun composerStatusText(
             }
 
             progress.captchaLoading -> {
-                "Загрузка капчи…"
+                if (captchaRefreshing) "Обновляю…" else "Загрузка капчи…"
             }
 
             captchaSatisfied -> {
@@ -49,6 +50,9 @@ internal fun composerStatusText(
         }
     return ComposerStatusPresentation(label, failed && !progress.submitting && !progress.sent)
 }
+
+internal fun ComposerFailureState.hasStatusFailure(): Boolean =
+    error != null || !reason.isNullOrBlank() || retryDeadlineElapsedMillis != null
 
 private fun composerFailureText(failure: ComposerFailureState): String =
     when (failure.error) {

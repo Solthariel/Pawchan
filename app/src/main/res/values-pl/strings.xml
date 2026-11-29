@@ -551,7 +551,6 @@
     <string name="ui_move_down_named">W dół: %1$s</string>
     <string name="ui_keyboard_group">Klawiatura</string>
     <string name="ui_auto_open_keyboard">Od razu otwieraj klawiaturę</string>
-    <string name="ui_auto_open_keyboard_summary">Wyszukiwanie, wybór boardu i nowa wiadomość</string>
     <string name="ui_show_on_screen_named">Pokazuj na ekranie: %1$s</string>
     <string name="ui_hidden_in_menu_hint">Ukryte linki zostają w menu ⋮</string>
     <string name="ui_cookies">Ciasteczka</string>
@@ -567,4 +566,7 @@
     <string name="ui_cookie_deleted_on_exit">Usuwane przy wyjściu</string>
     <string name="ui_cookie_show_value">Pokaż wartość: %1$s</string>
     <string name="ui_cookies_only_dvach">Ciasteczka zapisuje tylko 2ch: 4chan ich nie używa, Arhivach trzyma je do zamknięcia aplikacji.</string>
+    <string name="ui_keyboard_search">Wyszukiwanie</string>
+    <string name="ui_keyboard_board">Wybór boardu</string>
+    <string name="ui_keyboard_composer">Nowa wiadomość</string>
 </resources>

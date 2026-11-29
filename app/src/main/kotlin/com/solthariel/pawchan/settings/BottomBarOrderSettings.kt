@@ -49,25 +49,6 @@ internal fun bottomBarOrderGroup(
     )
 }
 
-/** «Интерфейс → Клавиатура»: одна настройка на все поля, ради которых открывают экран. */
-@Composable
-internal fun keyboardSettingsGroup(
-    app: AppSettings,
-    update: ((AppSettings) -> AppSettings) -> Unit,
-): SettingsGroup {
-    val res = LocalResources.current
-    return SettingsGroup(
-        res.getString(L.ui_keyboard_group),
-        listOf(
-            SettingsItem.Toggle(
-                res.getString(L.ui_auto_open_keyboard),
-                res.getString(L.ui_auto_open_keyboard_summary),
-                app.behavior.client.reading.navigation.autoOpenKeyboard,
-            ) { on -> update { it.withAutoOpenKeyboard(on) } },
-        ),
-    )
-}
-
 @Composable
 private fun BottomBarOrderRow(
     order: List<BottomBarButton>,
@@ -149,12 +130,7 @@ private fun BottomBarButton.iconResource(): Int =
 internal fun AppSettings.withBottomBarOrder(order: List<BottomBarButton>): AppSettings =
     withNavigation { it.copy(layout = it.layout.copy(bottomBar = order)) }
 
-internal fun AppSettings.withAutoOpenKeyboard(on: Boolean): AppSettings =
-    withNavigation { navigation ->
-        navigation.copy(autoOpenKeyboard = on)
-    }
-
-private fun AppSettings.withNavigation(change: (NavigationPreferences) -> NavigationPreferences): AppSettings =
+internal fun AppSettings.withNavigation(change: (NavigationPreferences) -> NavigationPreferences): AppSettings =
     withClient { client ->
         client.copy(reading = client.reading.copy(navigation = change(client.reading.navigation).normalized()))
     }

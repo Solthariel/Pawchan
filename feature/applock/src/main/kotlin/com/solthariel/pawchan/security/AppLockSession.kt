@@ -29,6 +29,9 @@ class AppLockSession internal constructor(
 
     fun isAccessAllowed(): Boolean = state.value.ready && !state.value.locked
 
+    /** Keep the system starting window only until initialization succeeds or fails. */
+    val isStartupPending: Boolean get() = !state.value.ready && state.value.error == null
+
     internal val fingerprintAvailable get() = store.fingerprintAvailable
     val lifecycle: AppLockLifecycle =
         AppLockLifecycle(viewModelScope, nowMillis, { state.value }, ::lock)
@@ -37,12 +40,11 @@ class AppLockSession internal constructor(
             mutable.value = state.value.copy(pinInput = state.value.pinInput.copy(retrySeconds = it))
         }
 
+    private val initialization = AppLockInitialization(store, mutable, ::operation, retry)
+    internal val retryInitialization: () -> Unit = initialization::start
+
     init {
-        operation {
-            val config = store.read()
-            mutable.value = state.value.copy(ready = true, configuration = config, locked = config.enabled)
-            retry.start(store.retryRemainingMillis())
-        }
+        retryInitialization()
     }
 
     internal fun edit(action: LockAction) {

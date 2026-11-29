@@ -52,7 +52,7 @@ try {
     if (-not ((& $adb devices) -match "`tdevice$")) {
         throw "README SHOTS: no phone, check adb devices"
     }
-    # The filming test is always compiled anew: a reused build of an older flow would film the wrong screens.
+    # The showcase property also includes the opt-in filming source set. Compile it anew to avoid an old flow.
     & ".\gradlew.bat" "-Ppawchan.showcase=true" ":app:installShowcase" ":app:installDebug" ":app:compileDebugAndroidTestKotlin" "--rerun" ":app:installDebugAndroidTest" "--console=plain"
     if ($LASTEXITCODE -ne 0) {
         throw "README SHOTS: build failed"
