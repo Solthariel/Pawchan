@@ -1,10 +1,10 @@
 <img src="docs/screenshots/icon-dark.png#gh-dark-mode-only" width="88" align="right" alt="">
 <img src="docs/screenshots/icon-light.png#gh-light-mode-only" width="88" align="right" alt="">
 
-# Pawchan 0.1.53
+# Pawchan 0.1.54
 
 Android-клиент для 2ch с чтением 4chan и Архивача. Поддерживаются Android 11 и новее, архитектура ARM64.
-Код версии Android (`versionCode`): **54**.
+Код версии Android (`versionCode`): **55**.
 
 [![Последний релиз](https://img.shields.io/github/v/release/Solthariel/Pawchan?label=%D1%80%D0%B5%D0%BB%D0%B8%D0%B7)](https://github.com/Solthariel/Pawchan/releases/latest)
 [![Загрузки релиза](https://img.shields.io/github/downloads/Solthariel/Pawchan/latest/total?label=%D0%B7%D0%B0%D0%B3%D1%80%D1%83%D0%B7%D0%BA%D0%B8%20%D1%80%D0%B5%D0%BB%D0%B8%D0%B7%D0%B0)](https://github.com/Solthariel/Pawchan/releases/latest)
