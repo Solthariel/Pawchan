@@ -3,13 +3,13 @@
 <img src="docs/screenshots/icon-dark.png#gh-dark-mode-only" width="64" align="right" alt="">
 <img src="docs/screenshots/icon-light.png#gh-light-mode-only" width="64" align="right" alt="">
 
-# Pawchan 0.1.54
+# Pawchan 0.1.55
 
 Android-клиент для имиджборд с поддержкой 2ch, 4chan и Архивача.  
 Требования: Android 11+ и ARM64.
 
 <!--
-Код версии Android (`versionCode`): **55**.
+Код версии Android (`versionCode`): **56**.
 -->
 
 [![Последний релиз](https://img.shields.io/github/v/release/Solthariel/Pawchan?label=%D1%80%D0%B5%D0%BB%D0%B8%D0%B7)](https://github.com/Solthariel/Pawchan/releases/latest)
