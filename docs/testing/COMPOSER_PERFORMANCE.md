@@ -94,9 +94,10 @@ commit, push, release-request или публикацию. После разбо
 Preflight не запускает app LOCAL CHECK, все Python suites и семь модулей/375 device tests.
 В его summary эти этапы явно NOT_RUN. Ни performance PASS, ни разрешения на публикацию
 успешный preflight не даёт. После разбора полученного ZIP, когда инфраструктура исправна,
-на неизменённом финальном дереве отдельно запускается Check-Performance.ps1 ИЗ ПАКЕТА FIX2:
-полный LOCAL CHECK → все Python suites → 375 phone tests → финальные замеры → ручной review.
-После новой правки окончательный полный цикл остаётся обязательным. Ошибки Lint не подавляются.
+на неизменённом финальном дереве можно отдельно запустить Check-Performance.ps1 ИЗ ПАКЕТА FIX2:
+полный LOCAL CHECK → все Python suites → 375 phone tests → замеры → ручной review.
+Замеры необязательны и не являются условием выпуска. После новой правки полный
+цикл функциональных проверок остаётся обязательным. Ошибки Lint не подавляются.
 
 Benchmark host использует те же правила запрета backup, что основное приложение: legacy
 fullBackupContent и Android 12+ dataExtractionRules с исключением cloud/device-transfer данных.

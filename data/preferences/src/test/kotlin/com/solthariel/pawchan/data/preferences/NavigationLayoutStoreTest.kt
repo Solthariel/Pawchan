@@ -61,7 +61,7 @@ class NavigationLayoutStoreTest {
                     NavigationLayout(
                         bottomBar = BottomBarButton.entries.reversed(),
                         threads = ThreadsHubItem.entries.reversed(),
-                        threadsInMenu = setOf(ThreadsHubItem.HISTORY, ThreadsHubItem.DOWNLOADS),
+                        threadsInMenu = setOf(ThreadsHubItem.HISTORY, ThreadsHubItem.PAGES),
                     ),
                 keyboard = KeyboardPreferences(false, true, false),
             )
@@ -70,7 +70,18 @@ class NavigationLayoutStoreTest {
         val loaded = preferences.readNavigation()
         assertEquals(BottomBarButton.entries.reversed(), loaded.bottomBarOrder)
         assertEquals(ThreadsHubItem.entries.reversed(), loaded.layout.threads)
-        assertEquals(setOf(ThreadsHubItem.HISTORY, ThreadsHubItem.DOWNLOADS), loaded.layout.threadsInMenu)
+        assertEquals(setOf(ThreadsHubItem.HISTORY, ThreadsHubItem.PAGES), loaded.layout.threadsInMenu)
         assertEquals(KeyboardPreferences(false, true, false), loaded.keyboard)
+    }
+
+    @Test
+    fun forumSwipeIsOnForOldInstallsAndTheChoiceSurvivesSavingAndBackup() {
+        assertEquals(true, mutablePreferencesOf().readNavigation().forumSwipe)
+        val target = mutablePreferencesOf()
+        target.writeNavigation(NavigationPreferences(forumSwipe = false))
+        assertEquals(false, target.readNavigation().forumSwipe)
+        val restored = mutablePreferencesOf()
+        copyPortableTo(restored, validatePortablePreferences(exportPortablePreferences(target)))
+        assertEquals(false, restored.readNavigation().forumSwipe)
     }
 }

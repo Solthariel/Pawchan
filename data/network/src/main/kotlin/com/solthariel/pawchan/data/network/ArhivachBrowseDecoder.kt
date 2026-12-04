@@ -220,7 +220,7 @@ private fun archiveMedia(block: Element): ArchiveMedia? {
 
 private fun String.safeArchiveMedia(): String? {
     val url = toHttpUrlOrNull() ?: return null
-    return toString().takeIf {
+    return takeIf {
         url.scheme == "https" && url.host in ARCHIVE_MEDIA_HOSTS && url.port == HTTPS_PORT &&
             url.username.isEmpty() && url.password.isEmpty() && url.encodedPath.startsWith("/storage/")
     }

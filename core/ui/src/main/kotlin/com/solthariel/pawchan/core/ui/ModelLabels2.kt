@@ -9,7 +9,6 @@ internal val modelLabels2 =
         "Ластик" to R.string.msg_66ec3e6a0f,
         "Ластик не создаёт штрихи" to R.string.msg_63e93d0f99,
         "Легче" to R.string.msg_c330aac674,
-        "Лимит и очистка кэша, резервные копии, статистика" to R.string.msg_7558c00c10,
         "Лимит кэша" to R.string.msg_903ea9c1c0,
         "Лицензии" to R.string.msg_488dd14a85,
         "Локальная копия удалена" to R.string.msg_d35b28d5b3,

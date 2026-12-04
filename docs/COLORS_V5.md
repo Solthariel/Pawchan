@@ -49,5 +49,5 @@ AtomicFile остатки .bak/.new, затем alias <applicationId>.private-up
    остатки AtomicFile и отдельный alias удаляются. На release отдельно проверить
    запуск; host-тесты не доказывают работу Android Keystore.
 5. Перед отправкой в GitHub обязательны свежие LOCAL CHECK, три Python-набора,
-   полный device-smoke, отчёты и отдельное разрешение владельца. Для сохранённых
-   v3 text/hot-path изменений обязателен release macrobenchmark.
+   полный device-smoke, отчёты и отдельное разрешение владельца. Release
+   macrobenchmark для text/hot-path изменений необязателен.

@@ -23,7 +23,8 @@ class PostingSettingsRuntimeTest {
             assertEquals("Показывать поля формы", groups[0].title)
             assertEquals("Ответы", groups[1].title)
             assertEquals("Новые вложения по умолчанию", groups[2].title)
-            val sage = groups[1].items.single() as SettingsItem.Toggle
+            assertEquals(listOf("Sage по умолчанию", "Начинать с заглавной"), groups[1].items.map { it.title })
+            val sage = groups[1].items.first() as SettingsItem.Toggle
             assertEquals("Sage по умолчанию", sage.title)
             assertEquals("Если поддерживается сайтом", sage.summary)
         }

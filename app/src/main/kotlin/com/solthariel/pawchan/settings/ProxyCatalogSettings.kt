@@ -121,10 +121,7 @@ private fun ProxyCatalogBody(
         ),
     ) {
         SettingsGroupFrame(Modifier.padding(bottom = 8.dp)) {
-            SettingsRow(res.getString(L.ui_cookies), res.getString(L.ui_cookies_summary), onClick = actions.cookies) {
-                com.solthariel.pawchan.core.ui
-                    .UiForwardIndicator()
-            }
+            SettingsRow(res.getString(L.ui_cookies), res.getString(L.ui_cookies_summary), onClick = actions.cookies)
         }
         if (state.needsReset) {
             Text(

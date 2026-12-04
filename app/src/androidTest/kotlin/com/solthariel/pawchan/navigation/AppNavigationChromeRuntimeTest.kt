@@ -15,6 +15,8 @@ import androidx.compose.ui.test.performClick
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import com.solthariel.pawchan.core.ui.LocalBottomOverlayInset
+import com.solthariel.pawchan.core.ui.LocalNoticeBottomInset
+import com.solthariel.pawchan.core.ui.PULL_REFRESH_REST_ABOVE_BAR
 import com.solthariel.pawchan.navigation.chrome.APP_BOTTOM_BAR_HEIGHT
 import com.solthariel.pawchan.navigation.chrome.AppBottomActions
 import com.solthariel.pawchan.navigation.chrome.AppBottomDestination
@@ -80,6 +82,21 @@ class AppNavigationChromeRuntimeTest {
             }
         }
         compose.runOnIdle { assertEquals(expected, observed) }
+    }
+
+    @Test
+    fun noticesStandWhereTheBottomRefreshIndicatorStopsAboveTheBar() {
+        var observed: Dp = (-1).dp
+        compose.setContent {
+            MaterialTheme {
+                AppNavigationWorkspace(AppBottomActions({}, {}, {}, {}), AppBottomDestination.BOARDS) {
+                    val level = LocalNoticeBottomInset.current
+                    SideEffect { observed = level }
+                }
+            }
+        }
+        // Без высоты системной навигации: слой уведомлений отступает от неё сам.
+        compose.runOnIdle { assertEquals(APP_BOTTOM_BAR_HEIGHT + PULL_REFRESH_REST_ABOVE_BAR, observed) }
     }
 
     @Test

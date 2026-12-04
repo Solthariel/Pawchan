@@ -146,20 +146,15 @@ internal class ArchiveController(
             mutableNotice.value = if (failed == 0) "Копии обновлены" else "Не удалось обновить копий: $failed"
         }
 
-    fun remove(address: ThreadAddress) =
+    /** Удаляет одну копию или сразу несколько, выбранных в списке. */
+    fun remove(addresses: Set<ThreadAddress>) =
         operation {
             workspace.repository.update { state ->
-                state.copy(
-                    copies =
-                        state.copies.filterNot {
-                            it.snapshot.address ==
-                                address
-                        },
-                )
+                state.copy(copies = state.copies.filterNot { it.snapshot.address in addresses })
             }
             // Shared URL-addressed media can belong to other copies; collect only unreferenced files after mutation.
             enqueueMedia()
-            mutableNotice.value = "Локальная копия удалена"
+            mutableNotice.value = if (addresses.size == 1) "Локальная копия удалена" else "Сохранённые копии удалены"
         }
 
     fun clearAll() =

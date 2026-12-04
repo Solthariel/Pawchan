@@ -8,9 +8,11 @@ import com.solthariel.pawchan.media.video.VideoPlaybackSession
 import com.solthariel.pawchan.media.video.VideoPlaybackStatus
 import com.solthariel.pawchan.media.video.VideoStage
 import com.solthariel.pawchan.media.video.VideoTimeline
+import com.solthariel.pawchan.media.video.swipedAway
 import kotlinx.coroutines.test.runTest
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
+import org.junit.Assert.assertTrue
 import org.junit.Test
 
 class VideoSessionReliabilityTest {
@@ -202,6 +204,31 @@ class VideoSessionReliabilityTest {
             assertEquals(0, engine.plays)
             assertEquals(0, engine.pauses)
             assertEquals(emptyList<Long>(), engine.seeks)
+        }
+
+    /** Видео, страницу которого унесли листанием за экран, замолкает сразу, а вернувшись, играет дальше. */
+    @Test
+    fun videoCarriedOffScreenBySwipingPausesAndResumesWhenItsPageReturns() =
+        runTest {
+            val engine = ReliabilityEngine()
+            val session = VideoPlaybackSession(engine, backgroundScope, "file:///movie.mp4")
+            try {
+                session.start()
+                testScheduler.runCurrent()
+                engine.listeners.last()(VideoEvent.PLAYING, READY)
+                session.swipedAway(true)
+                assertEquals(1, engine.pauses)
+                assertTrue(session.pausedBySwipe)
+                session.swipedAway(true)
+                assertEquals(1, engine.pauses)
+                session.swipedAway(false)
+                assertEquals(1, engine.plays)
+                assertFalse(session.pausedBySwipe)
+                session.swipedAway(false)
+                assertEquals(1, engine.plays)
+            } finally {
+                session.close()
+            }
         }
 
     @Test

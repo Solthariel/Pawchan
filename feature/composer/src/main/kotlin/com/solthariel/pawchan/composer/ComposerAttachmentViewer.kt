@@ -67,7 +67,6 @@ private fun ComposerAttachmentViewerWindow(
         properties = DialogProperties(usePlatformDefaultWidth = false, decorFitsSystemWindows = false),
         dimUnderlying = false,
     ) {
-        AttachmentViewerWindow()
         KeepWindowBounds()
         Column(
             Modifier

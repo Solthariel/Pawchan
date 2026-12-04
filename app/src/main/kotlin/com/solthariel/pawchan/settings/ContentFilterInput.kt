@@ -18,6 +18,7 @@ internal fun filterModeLabel(mode: ContentFilterMode): String =
         ContentFilterMode.PHRASE -> "Фраза"
         ContentFilterMode.ANY_TERM -> "Любой вариант"
         ContentFilterMode.ALL_TERMS -> "Все условия"
+        ContentFilterMode.JAVA_REGEX -> "Регулярное выражение"
         else -> "Неподдерживаемый формат"
     }
 
@@ -35,6 +36,10 @@ internal fun filterModeHint(mode: String): String =
 
         ContentFilterMode.ALL_TERMS.name -> {
             "Каждая строка — обязательное условие. Варианты внутри строки разделяйте запятыми. Порядок не важен."
+        }
+
+        ContentFilterMode.JAVA_REGEX.name -> {
+            "Выражение Java с флагами m и i. Каждая строка — отдельное выражение, достаточно любого."
         }
 
         else -> {

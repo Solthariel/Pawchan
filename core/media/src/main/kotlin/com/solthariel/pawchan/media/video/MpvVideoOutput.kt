@@ -95,3 +95,6 @@ internal class MpvSurfaceSlot(
         texture.release()
     }
 }
+
+/** Longest edge of an output snapshot: a small bounded bitmap, never a full-size frame. */
+private const val VIDEO_POSTER_MAX_EDGE = 512

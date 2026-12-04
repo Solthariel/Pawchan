@@ -46,7 +46,6 @@
     <string name="msg_5cc948b119">Syötä PIN-koodi</string>
     <string name="msg_08f77addb7">Komponenttiversiot</string>
     <string name="msg_97c248cbe0">Versio</string>
-    <string name="msg_6f9af85dad">Versio ja päivitykset</string>
     <string name="msg_c4143a718c">Sovelluksen versio: %1$s</string>
     <string name="msg_9de2ccb035">Aikuisille</string>
     <string name="msg_8e7b9894c7">Video</string>
@@ -64,6 +63,8 @@
     <string name="msg_14a658ce61">Valitse kansio</string>
     <string name="msg_1fb53a2ef9">Näytä piilotetut viestit</string>
     <string name="msg_45ff8bee1a">Näytä piilotetut viestiketjut</string>
+    <string name="msg_d65c5fef0c">Java-lauseke lipuilla m ja i. Jokainen rivi on oma lausekkeensa, ja mikä tahansa niistä riittää.</string>
+    <string name="msg_ef8cd4ea14">Lauseke haki liian kauan ja on poissa käytöstä uudelleenkäynnistykseen asti. Yksinkertaista sitä</string>
     <string name="msg_e872c7ba83">Gt</string>
     <string name="msg_51f2f516f6">Galleria ja video</string>
     <string name="msg_3f68c3a0a7">Kivikko</string>
@@ -89,7 +90,6 @@
     <string name="msg_b6819e91ff">Ladataan…</string>
     <string name="msg_dbf2a0e234">Lataukset</string>
     <string name="msg_8d02d7183f">Sulje sivu</string>
-    <string name="msg_4d6a1d2448">Videon ääni, sivujen selaus, galleria</string>
     <string name="msg_89bbd88080">Täällä näkyvät ketjut, joihin olet kirjoittanut</string>
     <string name="msg_8f3082525e">Sivuston peili</string>
     <string name="msg_56ddf27980">Laitteen taustakuvista</string>
@@ -101,7 +101,6 @@
     <string name="msg_2386d954f7">Tarkistusväli</string>
     <string name="msg_8d7038f840">Käyttöliittymä</string>
     <string name="msg_518b2be145">Etsi syötettyä ilmausta peräkkäin. Pilkut, välilyönnit ja rivinvaihdot ovat osa ilmausta.</string>
-    <string name="msg_d0d8b70a97">Käyttää lisäliikennettä</string>
     <string name="msg_e877e727f2">Alkuperäinen</string>
     <string name="msg_6d6781f955">kt</string>
     <string name="msg_b911219aa8">Kuvataajuusruudut</string>
@@ -125,7 +124,6 @@
     <string name="msg_66ec3e6a0f">Pyyhekumi</string>
     <string name="msg_63e93d0f99">Pyyhekumi ei luo viivoja</string>
     <string name="msg_c330aac674">Vaaleampi</string>
-    <string name="msg_7558c00c10">Välimuistin raja ja tyhjennys, varmuuskopiot, tilastot</string>
     <string name="msg_903ea9c1c0">Välimuistin raja</string>
     <string name="msg_488dd14a85">Käyttöoikeudet</string>
     <string name="msg_d35b28d5b3">Paikallinen kopio poistettu</string>
@@ -244,7 +242,6 @@
     <string name="msg_b3865b5827">Vastaukset</string>
     <string name="msg_e9a9154040">Vastaukset viesteihisi</string>
     <string name="msg_26f4387239">Avoin ketju</string>
-    <string name="msg_38c8f77ab6">Avoin ketju, suosikit, vastaukset ja ilmoitukset</string>
     <string name="msg_8a28af5a2c">Avoimia ketjuja ei ole</string>
     <string name="msg_cf52adeac3">Avaa viesti</string>
     <string name="msg_98ca5ed1c3">Avaa ketju</string>
@@ -257,6 +254,7 @@
     <string name="msg_09176fd3e4">Tyhjennä välimuisti — %1$s</string>
     <string name="msg_3409515768">Tyhjennä välimuisti lopetettaessa</string>
     <string name="msg_daf72daee8">Resurssin TLS-virhe</string>
+    <string name="msg_e786e776eb">Virhe säännöllisessä lausekkeessa</string>
     <string name="msg_b1df78ccc8">Kirjaston kirjoitusvirhe</string>
     <string name="msg_a920b1af56">Arviointivirhe: HTTP %1$s</string>
     <string name="msg_3d3622747d">Palvelinvirhe</string>
@@ -282,9 +280,6 @@
     <string name="msg_79e350f743">Yhteys</string>
     <string name="msg_2e2acffe3b">Vahvista sormenjälkesi</string>
     <string name="msg_447e183769">Ketjun sijainti gallerian jälkeen</string>
-    <string name="msg_73e6c6a1eb">Näytä luettelon kutistetut kortit</string>
-    <string name="msg_68e954cc54">Näytä automaattisten piilotussääntöjen piilottamien vastausten kutistetut kortit</string>
-    <string name="msg_19ac5fc829">Lomakekentät ja liitteiden oletuskäsittely</string>
     <string name="msg_e7108a2ce0">Käsittelyn jälkeen tiedostoraja ylittyi tai valittiin virheellinen muoto</string>
     <string name="msg_7ac63b1cc0">Käsittelyn jälkeen liitteiden paikallinen muistiraja ylittyi</string>
     <string name="msg_1d64154545">Videon päätyttyä</string>
@@ -311,7 +306,6 @@
     <string name="msg_926d2bea5a">Yläpalkin peittävyys</string>
     <string name="msg_b2a8fabc00">Alapalkin peittävyys</string>
     <string name="msg_dafb7f79db">Paneelien peittävyys</string>
-    <string name="msg_1dfa4517d8">Välityspalvelin foorumeille, Vocaroolle ja GitHubille</string>
     <string name="msg_f37d0cca6d">Välityspalvelin ei ole vielä valmis</string>
     <string name="msg_47de385149">Välityspalvelin ei tue valittua protokollaa</string>
     <string name="msg_1d58baca39">Välityspalvelin ei voinut muodostaa yhteyttä resurssiin</string>
@@ -328,6 +322,7 @@
     <string name="msg_b70e318770">Resoluutio</string>
     <string name="msg_8d38a23567">Kehys</string>
     <string name="msg_c936f98809">Purkamaton kopio on liian suuri</string>
+    <string name="msg_d0de9cdeeb">Säännöllinen lauseke</string>
     <string name="msg_2c3944532b">Muokkaus on käytettävissä vain still-kuville</string>
     <string name="msg_d5f48a8360">Teematila</string>
     <string name="msg_72f931bda2">Varmuuskopio</string>
@@ -376,9 +371,7 @@
     <string name="msg_31d15ed6fa">Uuden ketjun tunniste</string>
     <string name="msg_12c95ead2a">Viestien teksti säilyy</string>
     <string name="msg_6dcfc798dd">Uuden ketjun teema</string>
-    <string name="msg_47f8a197e9">Teema, tekstin koko, viestikuvakkeet</string>
     <string name="msg_0065ab2fca">Tekniset tiedot</string>
-    <string name="msg_85470f70f7">Vain Дваче. Tekijän kysymys ja linkit viesteihin säilyvät.</string>
     <string name="msg_a1b7b5ddae">Ketju suljettu</string>
     <string name="msg_e3ba33c4a1">Ketju lähetetty palveluun Архивач</string>
     <string name="msg_b582193825">Ketju on jo palvelussa Архивач</string>
@@ -410,7 +403,6 @@
     <string name="msg_50abee79ae">Kuvataajuus</string>
     <string name="msg_ecdd5c3dc1">Luonnos ylittää turvallisen tallennustilan koon.</string>
     <string name="msg_9e4c01239f">Luetaan liitteitä…</string>
-    <string name="msg_95fe4f8082">Lukeminen, historia ja sovelluksen lukitus</string>
     <string name="msg_951e816a78">Salaus ei ole käytettävissä</string>
     <string name="msg_df12865c09">Fontti</string>
     <string name="msg_3110202e1f">Sovelluksen fontti</string>

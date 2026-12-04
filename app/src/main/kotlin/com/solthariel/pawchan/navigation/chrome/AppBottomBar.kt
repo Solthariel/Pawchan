@@ -21,7 +21,6 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.key
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
@@ -50,13 +49,9 @@ internal fun AppBottomBar(
                     .padding(end = FAST_SCROLL_BAR_WIDTH)
                     .fillMaxWidth()
                     .height(APP_BOTTOM_BAR_HEIGHT)
-                    .background(
-                        Brush.verticalGradient(
-                            0f to surface.copy(alpha = 0f),
-                            BOTTOM_FADE_FRACTION to surface.copy(alpha = surfaceAlpha),
-                            1f to surface.copy(alpha = surfaceAlpha),
-                        ),
-                    ).padding(top = BOTTOM_FADE_HEIGHT),
+                    // Верхние 8dp пустые: фон начинается ровным краем у кнопок, без плавного перехода.
+                    .padding(top = BOTTOM_BAR_TOP_GAP)
+                    .background(surface.copy(alpha = surfaceAlpha)),
         ) {
             LocalBottomBarOrder.current.forEach { button ->
                 key(button) { AppBottomButton(button, actions, selected) }
@@ -179,5 +174,4 @@ internal fun BoxScope.AppBottomBadge(count: Int) {
 private const val BADGE_LIMIT = 99
 
 internal val APP_BOTTOM_BAR_HEIGHT = 56.dp
-private val BOTTOM_FADE_HEIGHT = 8.dp
-internal val BOTTOM_FADE_FRACTION = BOTTOM_FADE_HEIGHT.value / APP_BOTTOM_BAR_HEIGHT.value
+private val BOTTOM_BAR_TOP_GAP = 8.dp

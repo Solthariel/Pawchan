@@ -21,11 +21,11 @@ class NavigationLayoutTest {
     }
 
     @Test
-    fun brokenOrderKeepsEverySectionOnceAndOnlyLinksGoToTheMenu() {
+    fun brokenOrderKeepsEveryItemOnceAndOnlyTabsCanBeHidden() {
         val layout =
             NavigationLayout(
                 threads = parseThreadsHubItems("downloads,pages,downloads,unknown"),
-                threadsInMenu = setOf(ThreadsHubItem.PAGES, ThreadsHubItem.HISTORY),
+                threadsInMenu = setOf(ThreadsHubItem.PAGES, ThreadsHubItem.HISTORY, ThreadsHubItem.COPIES),
             ).normalized()
         assertEquals(
             listOf(
@@ -38,7 +38,7 @@ class NavigationLayoutTest {
             ),
             layout.threads,
         )
-        assertEquals(setOf(ThreadsHubItem.HISTORY), layout.threadsInMenu)
+        assertEquals(setOf(ThreadsHubItem.PAGES, ThreadsHubItem.HISTORY), layout.threadsInMenu)
     }
 
     @Test

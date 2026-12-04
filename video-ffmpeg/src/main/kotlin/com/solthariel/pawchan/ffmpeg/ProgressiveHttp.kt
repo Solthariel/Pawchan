@@ -41,7 +41,7 @@ internal class EntityTag(
 
 @Throws(IOException::class)
 internal fun checkedPrimaryBody(response: Response): ResponseBody {
-    if (response.code != HTTP_OK) throw IOException("Video HTTP ${response.code}")
+    if (response.code != HTTP_OK) throw MediaHttpException(response.code)
     if (!"identity".equals(response.header("Content-Encoding", "identity"), ignoreCase = true)) {
         throw IOException("Video server ignored identity encoding")
     }

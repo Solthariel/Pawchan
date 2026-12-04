@@ -42,6 +42,20 @@ class ModalLayerRuntimeTest {
         checkNestedScrim(ModalScrimStrength.STANDARD, 0.4f)
     }
 
+    @Test fun fullScreenWindowOpensWithoutThePlatformWindowAnimation() {
+        var animations: Int? = null
+        compose.setContent {
+            MaterialTheme {
+                FullScreenModalWindow({}) {
+                    val window = (LocalView.current.parent as? DialogWindowProvider)?.window
+                    SideEffect { animations = window?.attributes?.windowAnimations }
+                }
+            }
+        }
+        compose.waitForIdle()
+        assertEquals(0, animations)
+    }
+
     @Test fun mediaBackdropUsesNinetyPercentWithoutMultiplyingOnNesting() {
         checkNestedScrim(ModalScrimStrength.MEDIA, 0.1f)
     }

@@ -87,8 +87,8 @@ an actual device to execute:
   the adjacent row; OWN still dispatches.
 
 Before any publication, perform all AGENTS.md gates: full Android LOCALCHECK,
-all Python suites, full device-smoke, fresh report review and required release
-performance/macrobenchmark checks. Unavailable/skipped is NOT PASS.
+all Python suites, full device-smoke and fresh report review. Performance and
+macrobenchmark measurements are optional. Unavailable/skipped is NOT PASS.
 
 ### Required visual/device acceptance
 

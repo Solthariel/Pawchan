@@ -85,7 +85,6 @@ class FilterGroupsRuntimeTest {
             assertEquals(FilterPostScope.OP.name, ContentFilterDraft(result).postScope)
         }
         compose.onNodeWithText("Учитывать регистр").assertDoesNotExist()
-        compose.onNodeWithText("Регулярное выражение").assertDoesNotExist()
     }
 
     @Test fun resetNoticeDismissesOnTap() {

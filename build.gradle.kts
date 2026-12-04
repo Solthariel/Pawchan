@@ -461,9 +461,33 @@ val appVersionName =
     latestVersion["name"] as? String
         ?: error("Version name must be a string")
 
+// The checksum manifest is the single list of bundled player ABIs: arm64-v8a always,
+// armeabi-v7a once scripts/import_mpv_libraries.py has added it. Every bundled ABI is packaged by default.
+val bundledPlayerLibraries =
+    providers
+        .fileContents(layout.projectDirectory.file("video-ffmpeg/mpv-libraries.sha256"))
+        .asText
+        .get()
+        .lineSequence()
+        .filter { it.isNotBlank() }
+        .map { it.substringAfter("  ") }
+        .toList()
+val bundledPlayerAbis =
+    listOf("arm64-v8a", "armeabi-v7a").filter { abi -> bundledPlayerLibraries.any { it.startsWith("$abi/") } }
+val playerAbis =
+    providers
+        .gradleProperty("pawchan.videoAbis")
+        .map { value -> value.split(',').map(String::trim) }
+        .getOrElse(bundledPlayerAbis)
+require(playerAbis.isNotEmpty() && playerAbis == bundledPlayerAbis.filter(playerAbis::contains)) {
+    "pawchan.videoAbis must name bundled ABIs in this order: $bundledPlayerAbis"
+}
+
 rootProject.extra.apply {
     set("appVersionCode", appVersionCode)
     set("appVersionName", appVersionName)
+    set("playerAbis", playerAbis)
+    set("playerLibraries", bundledPlayerLibraries.filter { it.substringBefore('/') in playerAbis })
 }
 
 val minimumUnsafeFlagJavaVersion = 24

@@ -42,7 +42,6 @@
     <string name="retry">Spróbuj ponownie</string>
     <string name="video_load_failed">Nie udało się odtworzyć wideo.</string>
     <string name="video_source_failed">Nie udało się wczytać ani odczytać wideo.</string>
-    <string name="video_buffer_hint">Wczytywanie…</string>
     <string name="video_pause">Wstrzymaj</string>
     <string name="video_play">Odtwórz</string>
     <string name="video_loading">Wczytywanie wideo</string>

@@ -1,5 +1,6 @@
 package com.solthariel.pawchan
 
+import android.widget.FrameLayout
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.ui.test.junit4.v2.createComposeRule
 import androidx.compose.ui.test.onNodeWithContentDescription
@@ -17,9 +18,12 @@ import com.solthariel.pawchan.media.MediaMenuPlace
 import com.solthariel.pawchan.media.MediaMenuRequest
 import com.solthariel.pawchan.media.MediaViewerMenu
 import com.solthariel.pawchan.media.MediaViewerNavigation
+import com.solthariel.pawchan.media.video.VideoEngineBackend
+import com.solthariel.pawchan.media.video.VideoEvent
 import com.solthariel.pawchan.media.video.VideoPlaybackStatus
 import com.solthariel.pawchan.media.video.VideoSurface
 import com.solthariel.pawchan.media.video.VideoSurfaceActions
+import com.solthariel.pawchan.media.video.ownedVideoSession
 import org.junit.Assert.assertEquals
 import org.junit.Rule
 import org.junit.Test
@@ -46,7 +50,7 @@ class VideoPipMenuRuntimeTest {
     @Test fun viewerMoreMenuCarriesTheActualPipAction() {
         var pipCalls = 0
         var menu: MediaViewerMenu? = null
-        val player = posterTestSession(false)
+        val player = ownedVideoSession(IdleVideoEngine(), "pip-menu")
         val loader = ImageLoader.Builder(InstrumentationRegistry.getInstrumentation().targetContext).build()
         try {
             compose.setContent {
@@ -93,4 +97,32 @@ class VideoPipMenuRuntimeTest {
             onSearch = {},
             onFavorite = {},
         )
+}
+
+private class IdleVideoEngine : VideoEngineBackend {
+    override fun open(
+        source: String,
+        software: Boolean,
+        onEvent: (VideoEvent, VideoPlaybackStatus) -> Unit,
+    ) = Unit
+
+    override fun attach(view: FrameLayout) = Unit
+
+    override fun detach(view: FrameLayout) = Unit
+
+    override fun play() = Unit
+
+    override fun pause() = Unit
+
+    override fun seekTo(position: Long) = Unit
+
+    override fun volume(percent: Int) = Unit
+
+    override fun muted(value: Boolean) = Unit
+
+    override fun speed(milli: Int): Int = milli
+
+    override fun stop() = Unit
+
+    override fun close() = Unit
 }

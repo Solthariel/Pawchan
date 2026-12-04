@@ -90,6 +90,11 @@ class MaterialSymbolsResourceTests(unittest.TestCase):
         for item, symbol in (("MEDIA", "IMAGE"), ("POSTING", "SEND"), ("STORAGE", "STORAGE"), ("THREADS", "FORUM")):
             self.assertIn(f"{item}(UiIconKind.{symbol},", source)
 
+    def test_settings_rows_carry_no_forward_indicator(self):
+        settings = ROOT / "app/src/main/kotlin/com/solthariel/pawchan/settings"
+        marked = [path.name for path in sorted(settings.rglob("*.kt")) if "UiForwardIndicator" in path.read_text(encoding="utf-8")]
+        self.assertEqual([], marked)
+
     def test_custom_post_marker_canvas_is_removed(self):
         core = ROOT / "core/ui/src/main/kotlin/com/solthariel/pawchan/core/ui"
         self.assertFalse((core / "UiPostingIcons.kt").exists())

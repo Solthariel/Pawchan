@@ -46,7 +46,6 @@
     <string name="msg_5cc948b119">Introducir PIN</string>
     <string name="msg_08f77addb7">Versiones de los componentes</string>
     <string name="msg_97c248cbe0">Versión</string>
-    <string name="msg_6f9af85dad">Versión y actualizaciones</string>
     <string name="msg_c4143a718c">Versión de la aplicación: %1$s</string>
     <string name="msg_9de2ccb035">Adultos</string>
     <string name="msg_8e7b9894c7">Vídeo</string>
@@ -64,6 +63,8 @@
     <string name="msg_14a658ce61">Elegir carpeta</string>
     <string name="msg_1fb53a2ef9">Mostrar publicaciones ocultas</string>
     <string name="msg_45ff8bee1a">Mostrar hilos ocultos</string>
+    <string name="msg_d65c5fef0c">Expresión de Java con los indicadores m e i. Cada línea es una expresión aparte; basta con cualquiera.</string>
+    <string name="msg_ef8cd4ea14">La expresión buscó demasiado tiempo y queda desactivada hasta reiniciar. Simplifíquela</string>
     <string name="msg_e872c7ba83">GB</string>
     <string name="msg_51f2f516f6">Galería y vídeo</string>
     <string name="msg_3f68c3a0a7">Guijarro</string>
@@ -89,7 +90,6 @@
     <string name="msg_b6819e91ff">Cargando…</string>
     <string name="msg_dbf2a0e234">Descargas</string>
     <string name="msg_8d02d7183f">Cerrar página</string>
-    <string name="msg_4d6a1d2448">Sonido del vídeo, cambio de página, galería</string>
     <string name="msg_89bbd88080">Aquí aparecerán los hilos en los que has publicado</string>
     <string name="msg_8f3082525e">Espejo del sitio</string>
     <string name="msg_56ddf27980">De los fondos de pantalla del dispositivo</string>
@@ -101,7 +101,6 @@
     <string name="msg_2386d954f7">Intervalo de comprobación</string>
     <string name="msg_8d7038f840">Interfaz</string>
     <string name="msg_518b2be145">Buscar la frase introducida de forma consecutiva. Las comas, los espacios y los saltos de línea forman parte de la frase.</string>
-    <string name="msg_d0d8b70a97">Usa tráfico adicional</string>
     <string name="msg_e877e727f2">Original</string>
     <string name="msg_6d6781f955">KB</string>
     <string name="msg_b911219aa8">Fotogramas</string>
@@ -125,7 +124,6 @@
     <string name="msg_66ec3e6a0f">Borrador</string>
     <string name="msg_63e93d0f99">El borrador no crea trazos</string>
     <string name="msg_c330aac674">Más claro</string>
-    <string name="msg_7558c00c10">Límite y limpieza de la caché, copias de seguridad, estadísticas</string>
     <string name="msg_903ea9c1c0">Límite de la caché</string>
     <string name="msg_488dd14a85">Licencias</string>
     <string name="msg_d35b28d5b3">Copia local eliminada</string>
@@ -244,7 +242,6 @@
     <string name="msg_b3865b5827">Respuestas</string>
     <string name="msg_e9a9154040">Respuestas a tus publicaciones</string>
     <string name="msg_26f4387239">Hilo abierto</string>
-    <string name="msg_38c8f77ab6">Hilo abierto, favoritos, respuestas y notificaciones</string>
     <string name="msg_8a28af5a2c">No hay hilos abiertos</string>
     <string name="msg_cf52adeac3">Abrir publicación</string>
     <string name="msg_98ca5ed1c3">Abrir hilo</string>
@@ -257,6 +254,7 @@
     <string name="msg_09176fd3e4">Borrar caché — %1$s</string>
     <string name="msg_3409515768">Borrar la caché al salir</string>
     <string name="msg_daf72daee8">Error de TLS del recurso</string>
+    <string name="msg_e786e776eb">Error en la expresión regular</string>
     <string name="msg_b1df78ccc8">Error de escritura de la biblioteca</string>
     <string name="msg_a920b1af56">Error de valoración: HTTP %1$s</string>
     <string name="msg_3d3622747d">Error del servidor</string>
@@ -282,9 +280,6 @@
     <string name="msg_79e350f743">Conexión</string>
     <string name="msg_2e2acffe3b">Confirmar la huella digital</string>
     <string name="msg_447e183769">Posición del hilo después de la galería</string>
-    <string name="msg_73e6c6a1eb">Mostrar tarjetas contraídas en el catálogo</string>
-    <string name="msg_68e954cc54">Mostrar tarjetas contraídas de respuestas ocultadas por las reglas de ocultación automática</string>
-    <string name="msg_19ac5fc829">Campos de formulario y gestión de adjuntos predeterminados</string>
     <string name="msg_e7108a2ce0">Después del procesamiento, se superó el límite de archivos o se seleccionó un formato no válido</string>
     <string name="msg_7ac63b1cc0">Después del procesamiento, se superó el límite local de memoria de adjuntos</string>
     <string name="msg_1d64154545">Después del vídeo</string>
@@ -311,7 +306,6 @@
     <string name="msg_926d2bea5a">Opacidad de la barra superior</string>
     <string name="msg_b2a8fabc00">Opacidad de la barra inferior</string>
     <string name="msg_dafb7f79db">Opacidad de los paneles</string>
-    <string name="msg_1dfa4517d8">Proxy para foros, Vocaroo y GitHub</string>
     <string name="msg_f37d0cca6d">El proxy aún no está listo</string>
     <string name="msg_47de385149">El proxy no admite el protocolo seleccionado</string>
     <string name="msg_1d58baca39">El proxy no pudo conectarse al recurso</string>
@@ -328,6 +322,7 @@
     <string name="msg_b70e318770">Resolución</string>
     <string name="msg_8d38a23567">Marco</string>
     <string name="msg_c936f98809">La copia descomprimida es demasiado grande</string>
+    <string name="msg_d0de9cdeeb">Expresión regular</string>
     <string name="msg_2c3944532b">La edición solo está disponible para imágenes fijas</string>
     <string name="msg_d5f48a8360">Modo del tema</string>
     <string name="msg_72f931bda2">Copia de seguridad</string>
@@ -376,9 +371,7 @@
     <string name="msg_31d15ed6fa">Etiqueta del hilo nuevo</string>
     <string name="msg_12c95ead2a">El texto de las publicaciones se conserva</string>
     <string name="msg_6dcfc798dd">Tema del hilo nuevo</string>
-    <string name="msg_47f8a197e9">Tema, tamaño del texto, iconos de las publicaciones</string>
     <string name="msg_0065ab2fca">Información técnica</string>
-    <string name="msg_85470f70f7">Solo en Дваче. La pregunta del autor y los enlaces a las publicaciones permanecen.</string>
     <string name="msg_a1b7b5ddae">Hilo cerrado</string>
     <string name="msg_e3ba33c4a1">Hilo enviado a Архивач</string>
     <string name="msg_b582193825">El hilo ya existe en Архивач</string>
@@ -410,7 +403,6 @@
     <string name="msg_50abee79ae">Frecuencia de fotogramas</string>
     <string name="msg_ecdd5c3dc1">El borrador supera el tamaño de almacenamiento seguro.</string>
     <string name="msg_9e4c01239f">Leyendo archivos adjuntos…</string>
-    <string name="msg_95fe4f8082">Lectura, historial y bloqueo de la aplicación</string>
     <string name="msg_951e816a78">Cifrado no disponible</string>
     <string name="msg_df12865c09">Fuente</string>
     <string name="msg_3110202e1f">Fuente de la aplicación</string>

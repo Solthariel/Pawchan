@@ -3,17 +3,17 @@ package com.solthariel.pawchan.media
 import androidx.compose.animation.core.Easing
 import kotlin.math.abs
 import kotlin.math.cos
+import kotlin.math.exp
 import kotlin.math.min
 
 /** Reference formulas, in viewport-relative coordinates; no Android drawing or storage dependencies. */
 internal object ReferenceMediaMotion {
     val zoomEasing = Easing { ((1.0 - cos(Math.PI * it)) / 2.0).toFloat() }
     val restoreEasing = Easing { 1f - (1f - it) * (1f - it) }
-    val pagingEasing =
-        Easing {
-            val left = it - 1f
-            left * left * left * left * left + 1f
-        }
+    private val viscousFluidEnd = viscousFluid(1f)
+
+    /** The page settles on the reference pager's Scroller curve: from rest, an early peak, a long decay. */
+    val pagingEasing = Easing { if (it >= 1f) 1f else viscousFluid(it) / viscousFluidEnd }
 
     fun imageAlpha(
         shift: Float,
@@ -28,10 +28,11 @@ internal object ReferenceMediaMotion {
         return 1f - progress * progress * CLOSE_SCALE_REDUCTION
     }
 
+    /** Фон гаснет за сдвигом закрытия в обе стороны, вчетверо быстрее самого сдвига. */
     fun backgroundAlpha(
         shift: Float,
         height: Float,
-    ): Float = if (shift >= 0f) 1f else 1f - (abs(shift) * BACKDROP_FADE_MULTIPLIER / height).coerceIn(0f, 1f)
+    ): Float = 1f - (abs(shift) * BACKDROP_FADE_MULTIPLIER / height).coerceIn(0f, 1f)
 
     fun closeDuration(
         distance: Float,
@@ -56,6 +57,13 @@ internal object ReferenceMediaMotion {
         return min(duration, PAGE_MAX_MS)
     }
 
+    /** A page that is almost there arrives at once: the last pixels do not take the full reference time. */
+    fun settleDuration(
+        reference: Int,
+        distance: Float,
+        gap: Float,
+    ): Int = min(reference, (abs(distance) / gap * ZOOM_MS).toInt())
+
     const val ZOOM_MS = 200
     const val RESTORE_MS = 150
     const val PAGE_GAP_DP = 16f
@@ -68,3 +76,18 @@ private const val MILLIS_PER_SECOND = 1000f
 private const val PAGE_DURATION_MULTIPLIER = 4
 
 private const val BACKDROP_FADE_MULTIPLIER = 4f
+
+/** android.widget.Scroller's default interpolation before normalisation: a slow start, then an exponential tail. */
+private fun viscousFluid(fraction: Float): Float {
+    val scaled = fraction * VISCOUS_FLUID_SCALE
+    return if (scaled < 1f) {
+        scaled - (1f - exp(-scaled))
+    } else {
+        VISCOUS_FLUID_KNEE + (1f - exp(1f - scaled)) * (1f - VISCOUS_FLUID_KNEE)
+    }
+}
+
+private const val VISCOUS_FLUID_SCALE = 8f
+
+/** 1/e: where the two parts of the curve meet. */
+private const val VISCOUS_FLUID_KNEE = 0.36787944f

@@ -24,7 +24,6 @@ internal object ArchiveWorkScheduler {
                     .enqueueUniqueWork("archive-media", ExistingWorkPolicy.APPEND_OR_REPLACE, request)
                     .result
                     .get()
-                Unit
             } catch (failure: java.util.concurrent.ExecutionException) {
                 throw java.io.IOException("Не удалось поставить файлы копии в очередь", failure)
             } catch (failure: InterruptedException) {

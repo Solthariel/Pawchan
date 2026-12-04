@@ -1,10 +1,5 @@
 package com.solthariel.pawchan.settings
 
-import androidx.compose.material3.ListItem
-import androidx.compose.material3.ListItemDefaults
-import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.Text
-import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.collectAsState
@@ -13,24 +8,15 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.setValue
-import androidx.compose.ui.Modifier
-import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalResources
-import androidx.compose.ui.platform.testTag
-import androidx.compose.ui.text.SpanStyle
-import androidx.compose.ui.text.buildAnnotatedString
-import androidx.compose.ui.text.withStyle
 import com.solthariel.pawchan.BuildConfig
-import com.solthariel.pawchan.core.ui.UiForwardIndicator
 import java.io.File
 import com.solthariel.pawchan.R.string as L
 
+/** Строка «Список изменений»; номер версии показывает отдельная строка [AboutVersionRow]. */
 @Composable
-internal fun ChangelogSettings(
-    history: ChangelogHistoryController = rememberChangelogHistory(),
-    showVersion: Boolean = false,
-) {
+internal fun ChangelogSettings(history: ChangelogHistoryController = rememberChangelogHistory()) {
     val res = LocalResources.current
 
     var open by remember { mutableStateOf(false) }
@@ -38,29 +24,7 @@ internal fun ChangelogSettings(
     LaunchedEffect(open) {
         if (open) history.open()
     }
-    if (showVersion) {
-        ListItem(
-            headlineContent = {
-                val secondary = MaterialTheme.colorScheme.onSurfaceVariant
-                Text(
-                    buildAnnotatedString {
-                        append(res.getString(L.ui_version))
-                        withStyle(SpanStyle(color = secondary)) { append(BuildConfig.VERSION_NAME) }
-                    },
-                    Modifier.testTag("about-version"),
-                )
-            },
-            trailingContent = {
-                TextButton(onClick = { open = true }) {
-                    Text(res.getString(L.ui_change_log))
-                    UiForwardIndicator()
-                }
-            },
-            colors = ListItemDefaults.colors(containerColor = Color.Transparent),
-        )
-    } else {
-        SettingsItemRow(SettingsItem.Action(res.getString(L.ui_change_log), null, onClick = { open = true }))
-    }
+    SettingsItemRow(SettingsItem.Action(res.getString(L.ui_change_log), null, onClick = { open = true }))
     if (open) ChangelogDialog(state.releases, state.failed) { open = false }
 }
 

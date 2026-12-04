@@ -18,7 +18,6 @@ object MediaTiming {
             LongSupplier { System.nanoTime() },
             Consumer { line ->
                 Log.d(TAG, line)
-                Unit
             },
         )
 }

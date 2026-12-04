@@ -24,7 +24,7 @@ import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.unit.Density
 import androidx.compose.ui.unit.dp
 import com.solthariel.pawchan.catalog.rememberCatalogSearchState
-import com.solthariel.pawchan.core.ui.UiToolbarSearchTransition
+import com.solthariel.pawchan.core.ui.UiToolbarSearchHost
 import com.solthariel.pawchan.domain.filter.ContentFilterStatistics
 import com.solthariel.pawchan.navigation.chrome.AppBottomActions
 import com.solthariel.pawchan.navigation.chrome.AppBottomDestination
@@ -155,28 +155,29 @@ class ContentFilterAppearanceUiTest {
     }
 
     @Test
-    fun standardSearchTransitionHasAnIntermediateFrameAndSettlesInBothDirections() {
+    fun toolbarSearchReplacesTheHeaderAtOnceInBothDirections() {
         val open = mutableStateOf(false)
         compose.setContent {
             MaterialTheme {
-                UiToolbarSearchTransition(open.value, Modifier.width(200.dp)) { active ->
+                UiToolbarSearchHost(open.value, Modifier.width(200.dp)) { active ->
                     Box(Modifier.size(200.dp, 36.dp)) { Text(if (active) "Поле поиска" else "Заголовок") }
                 }
             }
         }
         compose.onNodeWithText("Заголовок").assertIsDisplayed()
         compose.mainClock.autoAdvance = false
-        compose.runOnIdle { open.value = true }
-        compose.mainClock.advanceTimeBy(64L)
-        compose.onNodeWithText("Заголовок").assertExists()
-        compose.onNodeWithText("Поле поиска").assertExists()
-        compose.mainClock.advanceTimeBy(2_000L)
-        compose.onNodeWithText("Поле поиска").assertIsDisplayed()
-        compose.onNodeWithText("Заголовок").assertDoesNotExist()
-        compose.runOnIdle { open.value = false }
-        compose.mainClock.advanceTimeBy(2_000L)
-        compose.onNodeWithText("Заголовок").assertIsDisplayed()
-        compose.onNodeWithText("Поле поиска").assertDoesNotExist()
-        compose.mainClock.autoAdvance = true
+        try {
+            compose.runOnIdle { open.value = true }
+            compose.mainClock.advanceTimeBy(64L)
+            // С анимацией появления заголовок на этом кадре ещё оставался бы рядом с полем поиска.
+            compose.onNodeWithText("Поле поиска").assertIsDisplayed()
+            compose.onNodeWithText("Заголовок").assertDoesNotExist()
+            compose.runOnIdle { open.value = false }
+            compose.mainClock.advanceTimeBy(64L)
+            compose.onNodeWithText("Заголовок").assertIsDisplayed()
+            compose.onNodeWithText("Поле поиска").assertDoesNotExist()
+        } finally {
+            compose.mainClock.autoAdvance = true
+        }
     }
 }

@@ -31,6 +31,7 @@ import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import coil3.ImageLoader
 import com.solthariel.pawchan.core.ui.LocalBottomOverlayInset
+import com.solthariel.pawchan.core.ui.LocalNoticeBottomInset
 import com.solthariel.pawchan.core.ui.focusedWindowBottomPadding
 import com.solthariel.pawchan.domain.posting.PostingRules
 
@@ -94,6 +95,7 @@ internal fun ComposerEditorScreen(
     }
     CompositionLocalProvider(
         LocalBottomOverlayInset provides panelHeight,
+        LocalNoticeBottomInset provides Dp.Unspecified,
         LocalComposerImporting provides state.draft.filesLoading,
     ) {
         Column(Modifier.fillMaxSize().statusBarsPadding().focusedWindowBottomPadding()) {

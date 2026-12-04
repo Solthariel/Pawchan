@@ -34,6 +34,11 @@ internal class VideoPipRequest(
     val access: VideoPrivacyAccess? = null,
 )
 
+/** Открытое окно PiP: [replace] ставит в него другое видео и сообщает, получилось ли. */
+internal fun interface VideoPipWindow {
+    fun replace(request: VideoPipRequest): Boolean
+}
+
 /** Где продолжить файл после PiP: позиция, игрался ли он и скорость. */
 internal data class VideoPipResume(
     val position: Long,
@@ -54,12 +59,16 @@ internal data class VideoPipReturn(
 internal object VideoPipHandoff {
     @Volatile var pending: VideoPipRequest? = null
 
+    /** Открытое окно, если оно есть: следующее видео идёт в него, а не в новое окно. */
+    @Volatile var window: VideoPipWindow? = null
+
     /** Позиция, на которой закрыли PiP: просмотрщик того же файла продолжит с неё. */
     @Volatile private var resume: Pair<String, VideoPipResume>? = null
 
     val returning = MutableStateFlow<VideoPipReturn?>(null)
 
-    private val main = Handler(Looper.getMainLooper())
+    /** Нужен только для срока возврата: до первого возврата объект не трогает Android. */
+    private val main by lazy { Handler(Looper.getMainLooper()) }
     private var parked: VideoPlaybackSession? = null
     private val expire =
         Runnable {
@@ -69,6 +78,13 @@ internal object VideoPipHandoff {
             }
             parked = null
         }
+
+    /** true: видео ушло в уже открытое окно. Иначе запрос остаётся в [pending] ждать новое окно. */
+    fun offer(request: VideoPipRequest): Boolean {
+        if (window?.replace(request) == true) return true
+        pending = request
+        return false
+    }
 
     /** Развёрнутое окно PiP оставляет сессию просмотрщику; не подхваченная вовремя закрывается. */
     fun park(session: VideoPlaybackSession) {
@@ -127,7 +143,7 @@ internal fun BindVideoPipReturn(
 internal fun Context.canUsePip(): Boolean = packageManager.hasSystemFeature(PackageManager.FEATURE_PICTURE_IN_PICTURE)
 
 internal fun Context.launchVideoPip(request: VideoPipRequest) {
-    VideoPipHandoff.pending = request
+    if (VideoPipHandoff.offer(request)) return
     try {
         startActivity(
             Intent(this, VideoPipActivity::class.java)

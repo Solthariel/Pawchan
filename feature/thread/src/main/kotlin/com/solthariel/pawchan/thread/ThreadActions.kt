@@ -28,4 +28,9 @@ internal data class ThreadPresentation(
     val reports: ThreadReportController? = null,
     val postContext: ThreadPostContext? = null,
     val repliesEnabled: Boolean = true,
+    /** Стрелка тулбара уводит в каталог доски треда; системное «Назад» остаётся прежним. */
+    val boardExit: (() -> Unit)? = null,
 )
+
+/** Действия для тулбара: «Назад» заменяется выходом в доску, если он задан. */
+internal fun ThreadActions.withBoardExit(exit: (() -> Unit)?): ThreadActions = exit?.let { copy(onBack = it) } ?: this

@@ -22,27 +22,25 @@ internal class ImageViewerTransitions(
     private var animation: Job? = null
     private var scroller: Scroller? = null
 
-    /** Переход на соседний файл, решённый при отпускании пальца и ждущий конца анимации страницы. */
-    private var pendingPage: (() -> Unit)? = null
-
-    /**
-     * Новое касание во время перелистывания: решённый переход выполняется сразу, а не отменяется.
-     * Раньше касание обрывало анимацию до вызова перехода, и страница отскакивала назад
-     * (при быстром листании «выбрасывало» на прежнее видео). Возвращает true, если переход выполнен.
-     */
-    fun interrupt(): Boolean {
-        val page = pendingPage
-        stop()
-        page?.invoke()
-        return page != null
-    }
+    /** На сколько файлов доводит страницу идущая анимация: переход, решённый при отпускании пальца. */
+    private var pendingSteps = 0
 
     fun stop() {
-        pendingPage = null
+        hold()
+    }
+
+    /**
+     * Новое касание во время доводки ловит страницу там, где она есть: без скачка к соседнему файлу
+     * и без отскока назад. Решённый переход не теряется: число его шагов возвращается новому жесту.
+     */
+    fun hold(): Int {
+        val steps = pendingSteps
+        pendingSteps = 0
         animation?.cancel()
         animation = null
         scroller?.forceFinished(true)
         scroller = null
+        return steps
     }
 
     fun zoom(target: ImageTransform) {
@@ -69,17 +67,15 @@ internal class ImageViewerTransitions(
     fun release(
         result: ImageRelease,
         velocity: Offset,
+        steps: Int,
         action: (() -> Unit)?,
     ) {
-        stop()
+        hold()
+        // Решённый переход записан сразу: касание, пришедшее раньше первого кадра анимации, его не потеряет.
+        pendingSteps = if (result == ImageRelease.CLOSE || action == null) 0 else steps
         animation =
             scope.launch {
                 when {
-                    !motion.closing && motion.displacement == Offset.Zero -> {
-                        settleScale()
-                        if (result == ImageRelease.FLING) fling(velocity)
-                    }
-
                     result == ImageRelease.CLOSE && action != null -> {
                         close(velocity.y, action)
                     }
@@ -88,13 +84,22 @@ internal class ImageViewerTransitions(
                         restore()
                     }
 
+                    result == ImageRelease.FLING || (action == null && motion.displacement.x == 0f) -> {
+                        settleScale()
+                        if (result == ImageRelease.FLING) fling(velocity)
+                    }
+
                     else -> {
-                        page(result, velocity.x, action)
+                        page(steps, velocity.x, action)
                     }
                 }
             }
     }
 
+    /**
+     * Файл улетает за экран как в эталоне: линейно, со скоростью отпускания, за 150–500 мс;
+     * прозрачность и масштаб доезжают сами, потому что привязаны к сдвигу.
+     */
     private suspend fun close(
         velocity: Float,
         action: () -> Unit,
@@ -104,9 +109,8 @@ internal class ImageViewerTransitions(
         val start = motion.displacement.y
         val duration = ReferenceMediaMotion.closeDuration(target - start, velocity)
         motion.fadeWindow(0f)
-        Animatable(0f).animateTo(1f, tween(MEDIA_WINDOW_EXIT_MS, easing = LinearEasing)) {
-            val travel = (value * MEDIA_WINDOW_EXIT_MS / duration).coerceAtMost(1f)
-            motion.frame(shift = Offset(0f, start + (target - start) * travel), close = true)
+        Animatable(0f).animateTo(1f, tween(duration, easing = LinearEasing)) {
+            motion.frame(shift = Offset(0f, start + (target - start) * value), close = true)
             motion.fadeWindow(value)
         }
         action()
@@ -122,35 +126,24 @@ internal class ImageViewerTransitions(
         motion.frame(shift = Offset.Zero, close = false)
     }
 
+    /** Страница доезжает до решённого файла; сам переход выполняется только в конце, никогда под пальцем. */
     private suspend fun page(
-        result: ImageRelease,
+        steps: Int,
         velocity: Float,
         action: (() -> Unit)?,
     ) {
-        val target =
-            when {
-                action == null -> 0f
-                result == ImageRelease.PREVIOUS -> motion.pageExtent
-                else -> -motion.pageExtent
-            }
-        val duration =
-            ReferenceMediaMotion.pageDuration(
-                target - motion.displacement.x,
-                motion.viewport.width,
-                velocity,
-                MIN_FLING_DP * (context?.resources?.displayMetrics?.density ?: 1f),
-            )
-        pendingPage = action
+        val target = if (action == null) 0f else -steps * motion.pageExtent
+        val distance = target - motion.displacement.x
+        val minimumVelocity = MIN_FLING_DP * (context?.resources?.displayMetrics?.density ?: 1f)
+        val reference = ReferenceMediaMotion.pageDuration(distance, motion.viewport.width, velocity, minimumVelocity)
+        // Страница, пойманная у самой цели, не ждёт ещё двести миллисекунд: переход выполняется почти сразу.
+        val duration = ReferenceMediaMotion.settleDuration(reference, distance, motion.pageGap)
         Animatable(motion.displacement.x).animateTo(
             target,
             tween(duration, easing = ReferenceMediaMotion.pagingEasing),
-        ) { motion.frame(shift = Offset(value, 0f)) }
-        pendingPage = null
-        if (action != null) {
-            action()
-        } else {
-            motion.frame(shift = Offset.Zero, close = false)
-        }
+        ) { motion.frame(shift = motion.displacement.copy(x = value)) }
+        pendingSteps = 0
+        action?.invoke()
     }
 
     private suspend fun settleScale() {
@@ -208,5 +201,3 @@ internal class ImageViewerTransitions(
 }
 
 private const val MIN_FLING_DP = 400f
-
-internal const val MEDIA_WINDOW_EXIT_MS = 150

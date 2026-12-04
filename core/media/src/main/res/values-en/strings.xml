@@ -42,7 +42,6 @@
     <string name="retry">Retry</string>
     <string name="video_load_failed">Failed to play video.</string>
     <string name="video_source_failed">Failed to load or read video.</string>
-    <string name="video_buffer_hint">Loading…</string>
     <string name="video_pause">Pause</string>
     <string name="video_play">Play</string>
     <string name="video_loading">Loading video</string>

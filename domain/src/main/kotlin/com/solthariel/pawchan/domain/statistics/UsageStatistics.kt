@@ -6,18 +6,11 @@ enum class UsageMetric {
     THREADS_OPENED,
     POSTS_SENT,
     THREADS_CREATED,
-    REPLIES_SENT,
     REPLIES_RECEIVED,
-    IMAGES_SENT,
-    VIDEOS_SENT,
     IMAGES_OPENED,
     VIDEOS_OPENED,
     FILES_DOWNLOADED,
-    BYTES_DOWNLOADED,
-    THREADS_FAVORITED,
-    THREADS_HIDDEN,
-    THREADS_AUTO_HIDDEN,
-    STICKERS_HIDDEN,
+    TIME_IN_APP,
 }
 
 data class UsageDay(
@@ -31,7 +24,7 @@ interface UsageStatisticsRepository {
     val days: Flow<List<UsageDay>>
     val available: Flow<Boolean>
 
-    /** Positive records require an object identity; only byte volume may have a weight other than one. */
+    /** Positive records require an object identity; only time in the app may have a weight other than one. */
     suspend fun record(
         metric: UsageMetric,
         amount: Long = 1L,

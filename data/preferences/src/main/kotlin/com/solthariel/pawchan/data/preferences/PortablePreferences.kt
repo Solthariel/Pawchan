@@ -57,7 +57,7 @@ internal fun exportPortablePreferences(source: Preferences): Map<String, String>
 internal fun validatePortablePreferences(source: Map<String, String>): Preferences {
     val schema = portableSchema().asMap()
     val result = mutablePreferencesOf()
-    source.forEach { (name, encoded) ->
+    source.filterKeys { it !in REMOVED_ROW_LIMIT_KEYS }.forEach { (name, encoded) ->
         val field =
             schema.entries.singleOrNull { it.key.name == name }
                 ?: throw IllegalArgumentException("Неизвестная настройка: $name")

@@ -14,7 +14,4 @@ internal suspend fun recordWorkspaceChanges(
     after.replies.filterNot { it.post.address in known }.forEach {
         stats.record(UsageMetric.REPLIES_RECEIVED, identity = it.post.address.toString())
     }
-    (after.marks.hidden - before.marks.hidden).forEach { address ->
-        stats.record(UsageMetric.THREADS_HIDDEN, identity = address.toString())
-    }
 }

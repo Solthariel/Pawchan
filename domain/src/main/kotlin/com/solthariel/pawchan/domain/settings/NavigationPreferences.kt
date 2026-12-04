@@ -1,22 +1,18 @@
 package com.solthariel.pawchan.domain.settings
 
-/** Navigation appearance and presentation limits; neither removes underlying threads. */
+/** Navigation: bar transparency, the order of bar buttons and «Треды» tabs, keyboard auto-open, forum swipe. */
 data class NavigationPreferences(
-    val pages: Int = 5,
-    val favorites: Int = 5,
-    val replies: Int = 5,
     val bottomBarTransparencyPercent: Int = DEFAULT_BOTTOM_BAR_TRANSPARENCY,
     val topBarTransparencyPercent: Int = DEFAULT_TOP_BAR_TRANSPARENCY,
-    /** Порядок кнопок нижней панели и разделов «Тредов»; по умолчанию — как было всегда. */
+    /** Порядок кнопок нижней панели и вкладок «Тредов»; по умолчанию — как было всегда. */
     val layout: NavigationLayout = NavigationLayout(),
     /** Автооткрытие клавиатуры по типам полей. */
     val keyboard: KeyboardPreferences = KeyboardPreferences(),
+    /** Боковой свайп в каталоге и на «Досках» переключает форум. */
+    val forumSwipe: Boolean = true,
 ) {
     fun normalized(): NavigationPreferences =
         copy(
-            pages = pages.coerceIn(MIN_VISIBLE, MAX_VISIBLE),
-            favorites = favorites.coerceIn(MIN_VISIBLE, MAX_VISIBLE),
-            replies = replies.coerceIn(MIN_VISIBLE, MAX_VISIBLE),
             bottomBarTransparencyPercent = bottomBarTransparencyPercent.coerceIn(0, MAX_TRANSPARENCY_PERCENT),
             topBarTransparencyPercent = topBarTransparencyPercent.coerceIn(0, MAX_TRANSPARENCY_PERCENT),
             layout = layout.normalized(),
@@ -60,8 +56,6 @@ fun validMirrorHost(value: String): Boolean =
                 part.last().isLetterOrDigit() && part.all { it in 'a'..'z' || it in '0'..'9' || it == '-' }
         }
 
-const val MIN_VISIBLE = 1
-const val MAX_VISIBLE = 20
 private const val MIN_HOST_LENGTH = 4
 private const val MAX_HOST_LENGTH = 253
 private const val MAX_LABEL_LENGTH = 63

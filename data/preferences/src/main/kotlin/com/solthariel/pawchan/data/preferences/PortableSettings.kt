@@ -50,7 +50,8 @@ internal class DataStorePortableSettings(
         val target = portableSchema().toMutablePreferences()
         copyPortableTo(target, parsed)
         val normalized = exportPortablePreferences(target)
-        require(values.all { (key, value) -> normalized[key] == value }) { "Недопустимое значение настройки" }
+        val current = values.filterKeys { it !in REMOVED_ROW_LIMIT_KEYS }
+        require(current.all { (key, value) -> normalized[key] == value }) { "Недопустимое значение настройки" }
         validateOwnMarkers(own)
         values["home_board"]?.let { require(it.isEmpty() || parseHomeBoard(it) != null) }
         values["favorite_boards_v2"]?.let { boards ->

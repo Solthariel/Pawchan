@@ -3,6 +3,7 @@ package com.solthariel.pawchan.watch
 import android.content.Context
 import com.solthariel.pawchan.data.database.RoomStorage
 import com.solthariel.pawchan.data.drafts.FileWorkspaceRepository
+import com.solthariel.pawchan.domain.boards.BoardDetailsRepository
 import com.solthariel.pawchan.domain.settings.AutomationPreferences
 import com.solthariel.pawchan.domain.thread.ThreadRepository
 import com.solthariel.pawchan.domain.watch.CheckWatchedThread
@@ -14,12 +15,14 @@ import java.io.File
 
 internal suspend fun runBackgroundChecks(
     context: Context,
-    repository: ThreadRepository,
+    sources: BackgroundSources,
     client: OkHttpClient,
     storage: RoomStorage,
-    automation: AutomationPreferences,
+    checks: BackgroundCheckSettings,
     statistics: com.solthariel.pawchan.domain.statistics.UsageStatisticsRepository,
 ): Boolean {
+    val automation = checks.automation
+    val repository = sources.threads
     val runner =
         ThreadWatchBackgroundRunner(
             storage.watches,
@@ -42,7 +45,26 @@ internal suspend fun runBackgroundChecks(
                     notifier.onNewPosts(ThreadWatchSubscription(address, null, null, 0L), count)
                 }
             }
-    val favorites = !automation.favorites || refreshBackgroundFavorites(context, storage.library, repository)
+    // Бамп-лимит берётся у доски, как и при открытых «Тредах»: иначе в фоне перекат засчитался бы раньше.
+    val rollover =
+        if (checks.followRollovers) {
+            FavoriteRollover(storage.library, repository, bumpLimit = { board -> sources.boards.bumpLimit(board) })
+        } else {
+            null
+        }
+    val favorites = !automation.favorites || refreshBackgroundFavorites(context, storage.library, repository, rollover)
     val watched = !automation.favorites || runner.run() == BackgroundWatchRunResult.SUCCESS
     return archives && replies && favorites && watched
 }
+
+/** Что проверять в фоне: автоматика и автоперекат избранного. */
+internal data class BackgroundCheckSettings(
+    val automation: AutomationPreferences,
+    val followRollovers: Boolean = true,
+)
+
+/** Сеть фоновой проверки: треды и сведения о досках (бамп-лимит для автопереката). */
+internal data class BackgroundSources(
+    val threads: ThreadRepository,
+    val boards: BoardDetailsRepository,
+)

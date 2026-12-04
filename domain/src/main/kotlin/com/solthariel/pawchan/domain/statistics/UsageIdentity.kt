@@ -28,9 +28,6 @@ fun usageMediaIdentity(url: String): String {
     }
 }
 
-/** Prepared attachment bytes, independent of post ID, filename, attachment order or retry. */
-fun usageFileIdentity(content: ByteArray): String = "content:" + digestUsageIdentity(content)
-
 fun usageObjectHash(identity: String): String = digestUsageIdentity(identity.toByteArray(Charsets.UTF_8))
 
 private fun digestUsageIdentity(bytes: ByteArray): String =

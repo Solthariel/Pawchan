@@ -19,7 +19,6 @@ class PostMediaDisplayTest {
         assertEquals(listOf(files[1]), display.visible(true))
         assertSame(display.withoutStickers, display.visible(true))
         assertSame(display.rowsWithoutStickers, display.visibleRows(true))
-        assertEquals(listOf(files[0]), display.stickers)
         assertEquals(2, files.size)
     }
 

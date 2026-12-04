@@ -12,7 +12,6 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.platform.LocalResources
 import com.solthariel.pawchan.core.ui.AppAlertDialog
 import com.solthariel.pawchan.core.ui.CompactSwitch
-import com.solthariel.pawchan.core.ui.UiForwardIndicator
 import com.solthariel.pawchan.domain.settings.AppSettings
 import com.solthariel.pawchan.domain.settings.KeyboardPreferences
 import com.solthariel.pawchan.R.string as L
@@ -47,7 +46,7 @@ private fun KeyboardSettingsRow(
             res.getString(L.ui_keyboard_board).takeIf { value.board },
             res.getString(L.ui_keyboard_composer).takeIf { value.composer },
         ).joinToString(" · ").ifEmpty { res.getString(L.ui_disabled) }
-    SettingsRow(res.getString(L.ui_auto_open_keyboard), selected, onClick = { open = true }) { UiForwardIndicator() }
+    SettingsRow(res.getString(L.ui_auto_open_keyboard), selected, onClick = { open = true })
     if (open) KeyboardSettingsDialog(value, onConfirm) { open = false }
 }
 

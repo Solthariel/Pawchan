@@ -49,14 +49,7 @@ internal fun usageSnapshot(preferences: Preferences): List<UsageDay> {
         keys.filter { it.first == date }.forEach { entry ->
             val metric = entry.second
             val old = totals[entry] ?: 0L
-            val retained =
-                if (metric ==
-                    UsageMetric.BYTES_DOWNLOADED
-                ) {
-                    emptySet()
-                } else {
-                    oldIds[entry].orEmpty().take(old.coerceAtMost(Int.MAX_VALUE.toLong()).toInt()).toSet()
-                }
+            val retained = oldIds[entry].orEmpty().take(old.coerceAtMost(Int.MAX_VALUE.toLong()).toInt()).toSet()
             val known = retained.associateWith { 1L }.toMutableMap()
             objects[entry].orEmpty().forEach { (id, weight) -> known[id] = maxOf(known[id] ?: 0L, weight) }
             val legacy = old - retained.size

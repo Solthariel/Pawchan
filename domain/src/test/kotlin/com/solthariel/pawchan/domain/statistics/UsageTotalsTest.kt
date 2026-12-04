@@ -24,14 +24,14 @@ class UsageTotalsTest {
         assertEquals(6L, usageTotals(days)[metric])
     }
 
-    @Test fun byteVolumeUsesEachFileOnceAndDoesNotOverflow() {
-        val bytes = UsageMetric.BYTES_DOWNLOADED
+    @Test fun timeOfOneRunCountsOnceAtItsLargestValueAndDoesNotOverflow() {
+        val time = UsageMetric.TIME_IN_APP
         val days =
             listOf(
-                UsageDay(1, mapOf(bytes to 10L), mapOf(bytes to mapOf("file" to 10L))),
-                UsageDay(2, mapOf(bytes to 12L), mapOf(bytes to mapOf("file" to 12L))),
+                UsageDay(1, mapOf(time to 10L), mapOf(time to mapOf("run" to 10L))),
+                UsageDay(2, mapOf(time to 12L), mapOf(time to mapOf("run" to 12L))),
             )
-        assertEquals(12L, usageTotals(days)[bytes])
+        assertEquals(12L, usageTotals(days)[time])
         assertEquals(Long.MAX_VALUE, addUsageValues(Long.MAX_VALUE, 1L))
     }
 

@@ -3,11 +3,9 @@ package com.solthariel.pawchan
 import com.solthariel.pawchan.composer.ComposerFailureState
 import com.solthariel.pawchan.composer.ComposerProgressState
 import com.solthariel.pawchan.composer.ReplyError
-import com.solthariel.pawchan.composer.captchaInvalidNotice
 import com.solthariel.pawchan.composer.composerStatusText
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
-import org.junit.Assert.assertNull
 import org.junit.Assert.assertTrue
 import org.junit.Test
 
@@ -68,17 +66,6 @@ class ComposerStatusTextTest {
                 false,
             ).label,
         )
-    }
-
-    @Test
-    fun onlyCaptchaInvalidNoticeMovesInline() {
-        assertEquals("Капча недействительна", captchaInvalidNotice(ComposerFailureState(ReplyError.CAPTCHA)))
-        assertEquals(
-            "Капча невалидна.",
-            captchaInvalidNotice(ComposerFailureState(ReplyError.REJECTED, "Капча невалидна.")),
-        )
-        assertNull(captchaInvalidNotice(ComposerFailureState(ReplyError.REJECTED, "Тред закрыт")))
-        assertNull(captchaInvalidNotice(ComposerFailureState(ReplyError.NETWORK)))
     }
 
     @Test

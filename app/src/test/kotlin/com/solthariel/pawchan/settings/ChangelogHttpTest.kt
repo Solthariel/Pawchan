@@ -30,7 +30,6 @@ class ChangelogHttpTest {
     fun serverFailureIsNotAValidHistory() =
         runTest {
             ChangelogHttp(client(503, "unavailable")).download("https://example.org/history.json", null)
-            Unit
         }
 
     @Test(expected = IllegalArgumentException::class)
@@ -38,7 +37,6 @@ class ChangelogHttpTest {
         runTest {
             ChangelogHttp(client(200, " ".repeat(MAX_HISTORY_BYTES + 1)))
                 .download("https://example.org/history.json", null)
-            Unit
         }
 
     @Test fun knownNewVersionRevalidatesASeparateUrlWithoutLosingExistingParameters() =

@@ -33,7 +33,7 @@ internal fun ThreadSourceIcon(
     val res = LocalResources.current
 
     val color =
-        if (current) MaterialTheme.colorScheme.onSecondaryContainer else MaterialTheme.colorScheme.onSurfaceVariant
+        if (current) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.onSurfaceVariant
     Box(
         Modifier.padding(end = 16.dp).size(24.dp).semantics {
             contentDescription =

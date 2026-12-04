@@ -30,6 +30,7 @@ class VersioningTest(unittest.TestCase):
         (publishing / "manifest").mkdir(parents=True)
         (publishing / "changelogs/ru").mkdir(parents=True)
         (root / "app/src/main/assets").mkdir(parents=True)
+        (root / "README.md").write_text("# Pawchan 0.1.0\n\nКод версии Android (`versionCode`): **1**.\n", encoding="utf-8")
         (publishing / "versions.json").write_text(json.dumps({"versions": [{"code": 1, "name": "0.1.0", "date": "01.10.2026"}]}), encoding="utf-8")
         package = {"version_code": 1, "version_name": "0.1.0", "min_sdk": 30, "length": 123,
                    "source": "https://example.test/old.apk", "changelog": "https://example.test/1.txt", "sha256sum": "original"}

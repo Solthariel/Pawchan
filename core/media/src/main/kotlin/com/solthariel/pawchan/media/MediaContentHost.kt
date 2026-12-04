@@ -12,9 +12,7 @@ import androidx.compose.ui.platform.LocalView
 import androidx.compose.ui.window.DialogProperties
 import androidx.compose.ui.window.DialogWindowProvider
 import com.solthariel.pawchan.media.MediaViewerResources
-import com.solthariel.pawchan.media.video.LocalVideoPosterStore
 import com.solthariel.pawchan.media.video.VideoViewer
-import com.solthariel.pawchan.media.video.rememberVideoPosterStore
 import com.solthariel.pawchan.core.ui.FullScreenModalWindow as Dialog
 
 /**
@@ -59,13 +57,12 @@ fun MediaContentHost(
             viewer = {
                 MediaViewerWindow(onClose, replacesPageScrim = attachment?.viewer == AttachmentViewer.VIDEO) {
                     val chrome = remember { MediaChromeState() }
-                    val posters = rememberVideoPosterStore()
                     MediaRotationScope {
                         CompositionLocalProvider(
                             LocalMediaChromeState provides chrome,
                             LocalMediaPickerPlayback provides mediaSave.pickerPlayback,
                             LocalViewerAutoPlay provides session.autoPlay,
-                            LocalVideoPosterStore provides posters,
+                            LocalViewerStartDelay provides session.startDelayMillis,
                         ) {
                             when (attachment?.viewer) {
                                 AttachmentViewer.IMAGE -> {
@@ -92,9 +89,7 @@ fun MediaContentHost(
                                     )
                                 }
 
-                                AttachmentViewer.NONE, null -> {
-                                    Unit
-                                }
+                                AttachmentViewer.NONE, null -> {}
                             }
                         }
                     }

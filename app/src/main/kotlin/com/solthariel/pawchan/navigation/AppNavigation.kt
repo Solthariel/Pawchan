@@ -258,7 +258,13 @@ private fun NavGraphBuilder.threadDestination(
         ThreadRoute(
             address = address,
             dependencies = dependencies,
-            onBack = { if (!navController.popReading()) navController.navigate(AppRoute.catalog(address.board)) },
+            back =
+                ThreadRouteBack(
+                    route = {
+                        if (!navController.popReading()) navController.navigate(AppRoute.catalog(address.board))
+                    },
+                    toBoard = { navController.navigateBoard(address.board) },
+                ),
             onChallenge = { navController.navigate(AppRoute.challenge(it)) },
             challengeRetryToken = retryToken,
             bottomActions = bottomActions,

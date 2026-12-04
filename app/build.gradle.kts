@@ -10,11 +10,17 @@ plugins {
     alias(libs.plugins.compose.compiler)
 }
 
-/** Fails the build when the APK lacks the video player's native libraries (otherwise video silently breaks). */
+/**
+ * Fails the build when the APK lacks the video player's native libraries (otherwise video silently breaks).
+ * `libraries` are the pinned ones of the packaged ABIs, as `abi/libname.so` rows of the checksum manifest.
+ */
 abstract class VerifyApkNativeLibraries : DefaultTask() {
     @get:InputFiles
     @get:PathSensitive(PathSensitivity.NONE)
     abstract val apkDirectory: DirectoryProperty
+
+    @get:Input
+    abstract val libraries: org.gradle.api.provider.ListProperty<String>
 
     @get:OutputFile
     abstract val report: RegularFileProperty
@@ -29,22 +35,12 @@ abstract class VerifyApkNativeLibraries : DefaultTask() {
                 .filter { it.isFile && it.extension == "apk" }
                 .toList()
         check(apks.isNotEmpty()) { "No APK found in ${apkDirectory.get().asFile}" }
-        val required =
-            listOf(
-                "mpv",
-                "mpvkt_jni",
-                "mpv_avcodec",
-                "mpv_avdevice",
-                "mpv_avfilter",
-                "mpv_avformat",
-                "mpv_avutil",
-                "mpv_swresample",
-                "mpv_swscale",
-                "c++_shared",
-            ).map { "lib/arm64-v8a/lib$it.so" }
-        val obsolete =
-            listOf("player", "pawplayback", "avutil", "swresample", "swscale", "avcodec", "avformat", "avfilter", "dav1d")
-                .map { "lib/arm64-v8a/lib$it.so" }
+        val required = libraries.get().map { "lib/$it" }
+        val abis = libraries.get().map { it.substringBefore('/') }.toSet()
+        // Leftovers of another player bundle or of the other FFmpeg naming scheme are an error.
+        val ffmpeg = listOf("avutil", "swresample", "swscale", "avcodec", "avformat", "avfilter", "avdevice")
+        val names = listOf("player", "pawplayback", "dav1d") + ffmpeg + ffmpeg.map { "mpv_$it" }
+        val obsolete = abis.flatMap { abi -> names.map { "lib/$abi/lib$it.so" } } - required.toSet()
         apks.forEach { apk ->
             val entries =
                 ZipFile(apk).use { zip ->
@@ -54,6 +50,9 @@ abstract class VerifyApkNativeLibraries : DefaultTask() {
                         .map { it.name }
                         .toSet()
                 }
+            val natives = entries.filter { it.startsWith("lib/") && it.endsWith(".so") }
+            val packaged = natives.map { it.split('/')[1] }.toSet()
+            check(packaged == abis) { "${apk.name} packages native ABIs $packaged instead of $abis" }
             val unexpected = obsolete.filter(entries::contains)
             check(unexpected.isEmpty()) { "${apk.name} contains obsolete player libraries: $unexpected" }
             val missing = required.filterNot(entries::contains)
@@ -158,6 +157,8 @@ val releaseStorePassword = providers.environmentVariable("PAWCHAN_STORE_PASSWORD
 val releaseKeyPassword = providers.environmentVariable("PAWCHAN_KEY_PASSWORD").orNull
 val appVersionCode = rootProject.extra["appVersionCode"] as Int
 val appVersionName = rootProject.extra["appVersionName"] as String
+val playerAbis = (rootProject.extra["playerAbis"] as List<*>).map { it as String }
+val playerLibraries = (rootProject.extra["playerLibraries"] as List<*>).map { it as String }
 val updateManifestUrl =
     providers
         .gradleProperty("pawchan.updateManifestUrl")
@@ -185,11 +186,7 @@ kotlin {
     compilerOptions {
         allWarningsAsErrors = true
         progressiveMode = true
-        freeCompilerArgs.addAll(
-            "-Xjsr305=strict",
-            "-Xtype-enhancement-improvements-strict-mode",
-            "-Xenhance-type-parameter-types-to-def-not-null",
-        )
+        freeCompilerArgs.add("-Xjsr305=strict")
     }
 }
 
@@ -204,7 +201,7 @@ android {
                 "Android Gradle Plugin ${libs.versions.agp.get()}",
                 "Kotlin ${libs.versions.kotlin.get()}",
                 "Compose BOM ${libs.versions.compose.bom.get()}",
-                "mpv (mpv-android 2026-09-17)",
+                "mpv-android 2026-09-17",
                 "OkHttp ${libs.versions.okhttp.get()}",
                 "Coil ${libs.versions.coil.get()}",
                 "Google Play Services Cronet ${libs.versions.play.services.cronet.get()}",
@@ -289,15 +286,10 @@ android {
 
     packaging {
         jniLibs {
-            // Native libraries are owned by :video-ffmpeg (arm64-v8a only).
-            // Filter transitive AAR libraries here so no partial non-ARM64 APK is shipped.
-            excludes +=
-                setOf(
-                    "**/armeabi/**",
-                    "**/armeabi-v7a/**",
-                    "**/x86/**",
-                    "**/x86_64/**",
-                )
+            // Native libraries are owned by :video-ffmpeg. Every ABI it does not package is dropped here,
+            // so transitive AAR libraries cannot leave a partial ABI in the APK.
+            val droppedAbis = setOf("armeabi", "armeabi-v7a", "arm64-v8a", "x86", "x86_64", "riscv64") - playerAbis.toSet()
+            excludes += droppedAbis.map { "**/$it/**" }
             keepDebugSymbols +=
                 setOf(
                     "**/libandroidx.graphics.path.so",
@@ -353,6 +345,7 @@ androidComponents {
         val verify =
             tasks.register<VerifyApkNativeLibraries>("verify${name}ApkNativeLibraries") {
                 apkDirectory.set(variant.artifacts.get(SingleArtifact.APK))
+                libraries.set(playerLibraries)
                 report.set(layout.buildDirectory.file("apkNativeLibraries/${variant.name}.txt"))
             }
         tasks.matching { it.name == "assemble$name" }.configureEach { dependsOn(verify) }

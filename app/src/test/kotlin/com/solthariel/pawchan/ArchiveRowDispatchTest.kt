@@ -48,7 +48,7 @@ class ArchiveRowDispatchTest {
                 "№42",
                 model.state.value.rows
                     .single()
-                    .metadata,
+                    .number,
             )
             assertEquals(
                 42L,

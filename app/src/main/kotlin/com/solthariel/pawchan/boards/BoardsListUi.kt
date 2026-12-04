@@ -65,8 +65,7 @@ internal fun BoardsUiState.Content.prepareBoardsList(
     val source = this
     val rows =
         buildList<BoardListItem> {
-            val categories =
-                boardCategories(visible).filter { categoryFilter.isNullOrEmpty() || it.title == categoryFilter }
+            val categories = visibleCategories(visible, categoryFilter)
             for (category in categories) {
                 source.appendCategory(this, category, searching, favoritesOnly, categoryFilter != null)
             }
@@ -78,6 +77,18 @@ internal fun BoardsUiState.Content.prepareBoardsList(
         }
     return BoardsListUi(rows, dimensions, FastScrollItemSizes(heights))
 }
+
+/** null: категории с заголовками; «Все» (""): одна сетка по алфавиту без разрывов; иначе одна категория. */
+private fun visibleCategories(
+    visible: List<BoardDirectoryEntry>,
+    categoryFilter: String?,
+): List<BoardCategoryUi> =
+    when {
+        categoryFilter == null -> boardCategories(visible)
+        categoryFilter.isNotEmpty() -> boardCategories(visible).filter { it.title == categoryFilter }
+        visible.isEmpty() -> emptyList()
+        else -> listOf(BoardCategoryUi(title = ALL_BOARDS_TITLE, boards = visible.sortedBy { it.address.board.value }))
+    }
 
 private fun BoardsUiState.Content.appendCategory(
     rows: MutableList<BoardListItem>,
@@ -126,3 +137,4 @@ internal data class BoardListActions(
 )
 
 internal const val BOARD_GRID_COLUMNS = 3
+private const val ALL_BOARDS_TITLE = "all"

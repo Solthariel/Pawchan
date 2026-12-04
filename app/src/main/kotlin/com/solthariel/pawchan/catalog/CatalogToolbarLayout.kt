@@ -20,7 +20,7 @@ import androidx.compose.ui.unit.dp
 import com.solthariel.pawchan.R
 import com.solthariel.pawchan.core.ui.APP_TOOLBAR_HORIZONTAL_INSET
 import com.solthariel.pawchan.core.ui.UiIconKind
-import com.solthariel.pawchan.core.ui.UiToolbarSearchTransition
+import com.solthariel.pawchan.core.ui.UiToolbarSearchHost
 import com.solthariel.pawchan.domain.model.BoardAddress
 
 @Composable
@@ -41,7 +41,7 @@ internal fun CatalogToolbarRow(
         verticalAlignment = Alignment.CenterVertically,
     ) {
         CatalogLeadingButton(ui.header.searchVisible, actions.onCloseSearch)
-        CatalogAnimatedHeader(
+        CatalogHeaderOrSearch(
             ui.header,
             focusRequester,
             actions.onQueryChange,
@@ -75,17 +75,16 @@ private fun CatalogLeadingButton(
 private val CATALOG_TITLE_START_INSET = 16.dp
 
 @Composable
-private fun RowScope.CatalogAnimatedHeader(
+private fun RowScope.CatalogHeaderOrSearch(
     header: CatalogHeaderUi,
     focusRequester: FocusRequester,
     onQueryChange: (String) -> Unit,
     onOpenSearch: () -> Unit,
     onChooseBoard: (() -> Unit)?,
 ) {
-    UiToolbarSearchTransition(
+    UiToolbarSearchHost(
         searchVisible = header.searchVisible,
         modifier = Modifier.weight(1f),
-        label = "catalog-search",
     ) { active ->
         if (active) {
             CatalogSearchBar(

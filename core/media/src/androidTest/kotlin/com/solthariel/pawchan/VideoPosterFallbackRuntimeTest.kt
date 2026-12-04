@@ -1,6 +1,5 @@
 package com.solthariel.pawchan
 
-import android.graphics.Bitmap
 import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.toPixelMap
@@ -16,9 +15,7 @@ import coil3.network.okhttp.OkHttpNetworkFetcherFactory
 import com.solthariel.pawchan.media.MediaLoadingImage
 import com.solthariel.pawchan.media.thumbnail.LocalThumbnailLoader
 import com.solthariel.pawchan.media.thumbnail.ThumbnailLoader
-import com.solthariel.pawchan.media.video.LocalVideoPosterStore
 import com.solthariel.pawchan.media.video.VideoPosterFallback
-import com.solthariel.pawchan.media.video.VideoPosterStore
 import okhttp3.OkHttpClient
 import okhttp3.Protocol
 import okhttp3.Response
@@ -32,12 +29,11 @@ class VideoPosterFallbackRuntimeTest {
     @get:Rule val compose = createComposeRule()
 
     @Test
-    fun missingThumbnailUsesReservedFrame() {
+    fun videoWithoutThumbnailHasNonBlackPlaceholder() {
         val fixture = PosterFailureFixture()
         try {
-            compose.runOnIdle { fixture.store.capture(fixture.player) }
             show(fixture, null)
-            assertRedReserve()
+            assertPlaceholder()
             assertTrue(fixture.events.contains("missing_url"))
         } finally {
             compose.runOnIdle { fixture.close() }
@@ -45,29 +41,14 @@ class VideoPosterFallbackRuntimeTest {
     }
 
     @Test
-    fun firstVideoWithoutThumbnailHasNonBlackPlaceholder() {
+    fun failedThumbnailAndFailedCoilKeepThePlaceholderVisible() {
         val fixture = PosterFailureFixture()
         try {
-            show(fixture, null)
-            compose.onNodeWithContentDescription("Загрузка видео").assertIsDisplayed()
-            val pixels = compose.onNodeWithTag("poster").captureToImage().toPixelMap()
-            val corner = pixels[pixels.width / 4, pixels.height / 4]
-            assertTrue(corner.red + corner.green + corner.blue > 0f)
-        } finally {
-            compose.runOnIdle { fixture.close() }
-        }
-    }
-
-    @Test
-    fun failedThumbnailAndFailedCoilKeepReservedFrameVisible() {
-        val fixture = PosterFailureFixture()
-        try {
-            compose.runOnIdle { fixture.store.capture(fixture.player) }
             show(fixture, "https://poster.example/failed.png")
             compose.waitUntil(10_000L) {
                 fixture.events.contains("thumbnail_failed") && fixture.events.contains("coil_failed")
             }
-            assertRedReserve()
+            assertPlaceholder()
         } finally {
             compose.runOnIdle { fixture.close() }
         }
@@ -78,10 +59,7 @@ class VideoPosterFallbackRuntimeTest {
         url: String?,
     ) {
         compose.setContent {
-            CompositionLocalProvider(
-                LocalVideoPosterStore provides fixture.store,
-                LocalThumbnailLoader provides fixture.thumbnails,
-            ) {
+            CompositionLocalProvider(LocalThumbnailLoader provides fixture.thumbnails) {
                 MediaLoadingImage(
                     url,
                     fixture.loader,
@@ -93,22 +71,16 @@ class VideoPosterFallbackRuntimeTest {
         }
     }
 
-    private fun assertRedReserve() {
+    private fun assertPlaceholder() {
         compose.onNodeWithContentDescription("Загрузка видео").assertIsDisplayed()
         val pixels = compose.onNodeWithTag("poster").captureToImage().toPixelMap()
-        val center = pixels[pixels.width / 2, pixels.height / 2]
-        assertTrue(center.red > 0.9f && center.green < 0.1f && center.blue < 0.1f)
+        val corner = pixels[pixels.width / 4, pixels.height / 4]
+        assertTrue(corner.red + corner.green + corner.blue > 0f)
     }
 }
 
 private class PosterFailureFixture : AutoCloseable {
     private val context = InstrumentationRegistry.getInstrumentation().targetContext
-    private val bitmap =
-        Bitmap.createBitmap(64, 32, Bitmap.Config.ARGB_8888).apply {
-            eraseColor(android.graphics.Color.RED)
-        }
-    val player = posterTestSession(true, PosterTestEngine(bitmap))
-    val store = VideoPosterStore()
     val events = ConcurrentLinkedQueue<String>()
     private val client =
         OkHttpClient
@@ -131,8 +103,6 @@ private class PosterFailureFixture : AutoCloseable {
             .build()
 
     override fun close() {
-        player.close()
-        store.clear()
         thumbnails.close()
         loader.shutdown()
         client.dispatcher.executorService.shutdown()

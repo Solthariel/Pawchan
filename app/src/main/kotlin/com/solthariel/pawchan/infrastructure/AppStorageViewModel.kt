@@ -17,6 +17,7 @@ import com.solthariel.pawchan.data.drafts.FileThreadHistoryRepository
 import com.solthariel.pawchan.data.drafts.FileWorkspaceRepository
 import com.solthariel.pawchan.data.preferences.DataStoreSettingsRepository
 import com.solthariel.pawchan.data.preferences.PreferencesRecentBoardsRepository
+import com.solthariel.pawchan.domain.filter.ContentFilterStatisticsRepository
 import com.solthariel.pawchan.domain.library.ThreadLibraryRepository
 import com.solthariel.pawchan.domain.postpreferences.PostPreferencesRepository
 import com.solthariel.pawchan.domain.watch.ThreadWatchRepository
@@ -54,10 +55,10 @@ internal class AppStorageViewModel private constructor(
         ).also { archiveController = it }
 
     private val filterStore = SqliteFilterStatisticsRepository(appContext)
-    val filterStatistics = UsageFilterStatistics(filterStore, settings.usage)
+    val filterStatistics: ContentFilterStatisticsRepository = filterStore
     val postPreferences: PostPreferencesRepository = settings
     val drafts = ComposerDraftCoordinator.create(viewModelScope, FileComposerDraftRepository(draftsDirectory))
-    val library: ThreadLibraryRepository = UsageThreadLibrary(storage.library, settings.usage)
+    val library: ThreadLibraryRepository = storage.library
     val watches: ThreadWatchRepository = storage.watches
 
     override fun onCleared() {

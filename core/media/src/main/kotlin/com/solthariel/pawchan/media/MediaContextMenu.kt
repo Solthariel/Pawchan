@@ -311,6 +311,7 @@ private fun MediaMenuEntry(
     if (item == MediaMenuItem.SOFTWARE_DECODER) {
         MediaCheckItem(
             label,
+            item.icon,
             viewer?.softwareDecoder == true,
             handlers.closing { viewer?.onSoftwareDecoder?.invoke() },
         )
@@ -344,14 +345,16 @@ private fun mediaMenuAction(
         MediaMenuItem.PICTURE_IN_PICTURE -> handlers.closing { request.viewer?.onPip?.invoke() }
     }
 
+/** Пункт с галочкой: значок слева, как у остальных пунктов меню. */
 @Composable
 private fun MediaCheckItem(
     label: String,
+    icon: UiIconKind,
     checked: Boolean,
     onClick: () -> Unit,
 ) {
     Row(verticalAlignment = Alignment.CenterVertically) {
-        Box(Modifier.weight(1f)) { ActionMenuItem(label, onClick) }
+        Box(Modifier.weight(1f)) { ActionMenuItem(label, onClick, icon = icon) }
         Checkbox(checked = checked, onCheckedChange = { onClick() })
     }
 }

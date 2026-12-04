@@ -33,9 +33,7 @@ internal fun BindThreadScreenEffects(
                 if (content != null) exports.archive(content)
             }
 
-            null -> {
-                Unit
-            }
+            null -> {}
 
             else -> {
                 Toast.makeText(context, shotNotice(context, notice), Toast.LENGTH_SHORT).show()

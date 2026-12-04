@@ -42,7 +42,6 @@
     <string name="retry">Tentar novamente</string>
     <string name="video_load_failed">Não foi possível reproduzir o vídeo.</string>
     <string name="video_source_failed">Não foi possível carregar ou ler o vídeo.</string>
-    <string name="video_buffer_hint">Carregando…</string>
     <string name="video_pause">Pausar</string>
     <string name="video_play">Reproduzir</string>
     <string name="video_loading">Carregando vídeo</string>

@@ -8,6 +8,7 @@ import kotlinx.coroutines.launch
 import kotlinx.coroutines.runBlocking
 import okhttp3.Call
 import okhttp3.Callback
+import okhttp3.EventListener
 import okhttp3.MediaType
 import okhttp3.OkHttpClient
 import okhttp3.Protocol
@@ -27,6 +28,7 @@ import org.junit.Test
 import java.io.IOException
 import java.net.SocketTimeoutException
 import java.util.concurrent.atomic.AtomicBoolean
+import kotlin.reflect.KClass
 
 class SubmissionAttemptTest {
     @Test
@@ -208,6 +210,22 @@ private class PendingSubmissionCall(
     override fun isExecuted() = enqueued.isCompleted
 
     override fun timeout() = Timeout.NONE
+
+    override fun addEventListener(eventListener: EventListener) = Unit
+
+    override fun <T : Any> tag(type: KClass<T>): T? = request.tag(type)
+
+    override fun <T> tag(type: Class<out T>): T? = request.tag(type)
+
+    override fun <T : Any> tag(
+        type: KClass<T>,
+        computeIfAbsent: () -> T,
+    ): T = request.tag(type) ?: computeIfAbsent()
+
+    override fun <T : Any> tag(
+        type: Class<T>,
+        computeIfAbsent: () -> T,
+    ): T = request.tag(type) ?: computeIfAbsent()
 
     override fun clone(): Call = error("No retry/clone is expected")
 

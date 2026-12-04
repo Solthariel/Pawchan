@@ -20,6 +20,8 @@ import androidx.core.view.doOnLayout
 import androidx.lifecycle.Lifecycle
 import com.solthariel.pawchan.core.media.BuildConfig
 import com.solthariel.pawchan.core.media.R
+import kotlinx.coroutines.CoroutineScope
+import kotlinx.coroutines.Job
 import kotlinx.coroutines.MainScope
 import kotlinx.coroutines.cancel
 import kotlinx.coroutines.flow.distinctUntilChanged
@@ -30,7 +32,7 @@ import kotlinx.coroutines.launch
  * Окно «картинка в картинке»: отдельная задача, но плеер тот же —
  * просмотрщик передаёт играющую сессию, окно лишь переносит её поверхность (без переоткрытия и
  * перемотки), кнопки −10 с / ▶ / +10 с. Разворот возвращает сессию просмотрщику, закрытие
- * останавливает видео.
+ * останавливает видео. Следующее видео, отправленное в PiP при открытом окне, занимает это же окно.
  */
 class VideoPipActivity : LocalizedPipActivity() {
     private val scope = MainScope()
@@ -38,6 +40,8 @@ class VideoPipActivity : LocalizedPipActivity() {
     private var request: VideoPipRequest? = null
     private var container: FrameLayout? = null
     private var entered = false
+    private var watching: Job? = null
+    private val liveWindow = VideoPipWindow { next -> replaceVideo(next) }
     private val privacy =
         VideoPipPrivacy(
             allowed = { request?.access?.isAllowed() != false },
@@ -47,7 +51,7 @@ class VideoPipActivity : LocalizedPipActivity() {
                     session?.engine?.detach(view)
                     view.removeAllViews()
                 }
-                rememberPosition()
+                session?.rememberPipPosition()
                 session?.close()
                 session = null
                 finishAndRemoveTask()
@@ -98,14 +102,15 @@ class VideoPipActivity : LocalizedPipActivity() {
         )
         receiving = true
         updatePipParams(player.status.value)
-        scope.launch {
-            request.access?.changes?.collect { allowed -> if (!allowed) privacy.revoke() }
-        }
-        scope.launch {
-            player.status.map { it.playing to it.videoAspect }.distinctUntilChanged().collect {
-                updatePipParams(player.status.value)
-            }
-        }
+        watching = scope.watchPipVideo(request, { privacy.revoke() }) { status -> updatePipParams(status) }
+    }
+
+    override fun onNewIntent(intent: Intent) {
+        super.onNewIntent(intent)
+        // Запрос пришёл, пока окно ещё сворачивалось: это видео остаётся в своём просмотрщике.
+        val late = VideoPipHandoff.pending ?: return
+        VideoPipHandoff.pending = null
+        if (late.session !== session) late.session.inPip = false
     }
 
     override fun onResume() {
@@ -123,7 +128,7 @@ class VideoPipActivity : LocalizedPipActivity() {
             return
         }
         val status = session?.status?.value
-        val accepted = if (status == null) false else tryEnterPip(status)
+        val accepted = if (status == null) false else tryEnterPip { square -> pipParams(status, square) }
         if (BuildConfig.DEBUG) Log.i("PawMpv", "pip accepted=$accepted")
         if (commitPipTransfer(accepted) {
                 // Keep the viewer surface until Android has actually accepted PiP.
@@ -133,6 +138,7 @@ class VideoPipActivity : LocalizedPipActivity() {
                     player.engine.attach(view)
                     player.redrawPaused()
                 }
+                VideoPipHandoff.window = liveWindow
                 request?.onShown?.invoke()
             }
         ) {
@@ -146,21 +152,32 @@ class VideoPipActivity : LocalizedPipActivity() {
         }
     }
 
-    private fun tryEnterPip(status: VideoPlaybackStatus): Boolean =
-        try {
-            enterPictureInPictureMode(pipParams(status))
-        } catch (_: IllegalArgumentException) {
-            // Like mpv-android, retry square if the device rejects the video aspect.
-            try {
-                enterPictureInPictureMode(pipParams(status, forceSquare = true))
-            } catch (_: IllegalStateException) {
-                false
-            } catch (_: IllegalArgumentException) {
-                false
-            }
-        } catch (_: IllegalStateException) {
-            false
+    /** Следующее видео занимает уже открытое окно: без разворота и без второго окна. */
+    private fun replaceVideo(next: VideoPipRequest): Boolean {
+        val view = container
+        val current = session
+        val open = !isFinishing && privacy.allowed() && next.access?.isAllowed() != false
+        if (view == null || current == null || !open) return false
+        if (next.session !== current) {
+            current.rememberPipPosition()
+            session = next.session
+            request = next
+            next.session.audio(this)
+            replacePipVideo(
+                current,
+                next,
+                release = { old ->
+                    old.engine.detach(view)
+                    view.removeAllViews()
+                },
+                show = { fresh -> fresh.engine.attach(view) },
+            )
+            watching?.cancel()
+            watching = scope.watchPipVideo(next, { privacy.revoke() }) { status -> updatePipParams(status) }
+            updatePipParams(next.session.status.value)
         }
+        return true
+    }
 
     override fun onPictureInPictureModeChanged(
         isInPictureInPictureMode: Boolean,
@@ -173,7 +190,7 @@ class VideoPipActivity : LocalizedPipActivity() {
         if (lifecycle.currentState.isAtLeast(Lifecycle.State.STARTED)) {
             returnToApp()
         } else {
-            rememberPosition()
+            session?.rememberPipPosition()
             finish()
         }
     }
@@ -182,7 +199,7 @@ class VideoPipActivity : LocalizedPipActivity() {
         super.onStop()
         // Окно смахнули: видео останавливается вместе с ним.
         if (!isChangingConfigurations && !isFinishing) {
-            rememberPosition()
+            session?.rememberPipPosition()
             finish()
         }
     }
@@ -206,14 +223,9 @@ class VideoPipActivity : LocalizedPipActivity() {
         finish()
     }
 
-    private fun rememberPosition() {
-        val player = session ?: return
-        val resume = VideoPipResume(player.status.value.position, false, player.sound.value.speed)
-        VideoPipHandoff.remember(player.url, resume)
-    }
-
     override fun onDestroy() {
         if (BuildConfig.DEBUG) Log.i("PawMpv", "pip destroyed, ownsSession=${session != null}")
+        if (VideoPipHandoff.window === liveWindow) VideoPipHandoff.window = null
         if (receiving) unregisterReceiver(controls)
         session?.close()
         session = null
@@ -258,6 +270,42 @@ class VideoPipActivity : LocalizedPipActivity() {
             .setAspectRatio(aspect)
             .apply { container?.videoBounds(aspect.toFloat())?.let(::setSourceRectHint) }
             .build()
+    }
+}
+
+/** Like mpv-android, retry square if the device rejects the video aspect. */
+private fun VideoPipActivity.tryEnterPip(params: (forceSquare: Boolean) -> PictureInPictureParams): Boolean =
+    try {
+        enterPictureInPictureMode(params(false))
+    } catch (_: IllegalArgumentException) {
+        try {
+            enterPictureInPictureMode(params(true))
+        } catch (_: IllegalStateException) {
+            false
+        } catch (_: IllegalArgumentException) {
+            false
+        }
+    } catch (_: IllegalStateException) {
+        false
+    }
+
+/** Позиция, на которой видео ушло из окна: просмотрщик того же файла продолжит с неё. */
+private fun VideoPlaybackSession.rememberPipPosition() {
+    VideoPipHandoff.remember(url, VideoPipResume(status.value.position, false, sound.value.speed))
+}
+
+/** Пока видео в окне: пауза и пропорции обновляют параметры окна, запрет показа закрывает его. */
+private fun CoroutineScope.watchPipVideo(
+    request: VideoPipRequest,
+    onRevoked: () -> Unit,
+    onChanged: (VideoPlaybackStatus) -> Unit,
+): Job {
+    val player = request.session
+    return launch {
+        launch { request.access?.changes?.collect { allowed -> if (!allowed) onRevoked() } }
+        player.status.map { it.playing to it.videoAspect }.distinctUntilChanged().collect {
+            onChanged(player.status.value)
+        }
     }
 }
 

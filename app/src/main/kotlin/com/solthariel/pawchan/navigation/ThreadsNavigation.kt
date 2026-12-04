@@ -1,5 +1,7 @@
 package com.solthariel.pawchan.navigation
 
+import android.content.Context
+import android.widget.Toast
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
@@ -11,20 +13,25 @@ import androidx.lifecycle.ViewModelStoreOwner
 import androidx.lifecycle.compose.LifecycleStartEffect
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.viewmodel.compose.viewModel
+import com.solthariel.pawchan.domain.library.HistoryCleanup
 import com.solthariel.pawchan.domain.model.DomainOutcome
 import com.solthariel.pawchan.domain.model.SiteId
 import com.solthariel.pawchan.domain.model.ThreadAddress
 import com.solthariel.pawchan.domain.settings.AppSettings
 import com.solthariel.pawchan.domain.workspace.WorkspaceState
 import com.solthariel.pawchan.domain.workspace.withRepliesDismissed
+import com.solthariel.pawchan.library.HistoryActions
 import com.solthariel.pawchan.library.HistoryScreen
 import com.solthariel.pawchan.library.LibraryEntryUi
 import com.solthariel.pawchan.library.LibraryUiState
 import com.solthariel.pawchan.library.LibraryViewModel
 import com.solthariel.pawchan.navigation.chrome.AppBottomActions
+import com.solthariel.pawchan.threads.BindFavoriteThreadsWatch
+import com.solthariel.pawchan.threads.LocalThreadsLayout
 import com.solthariel.pawchan.threads.ThreadCounter
 import com.solthariel.pawchan.threads.ThreadRowUi
 import com.solthariel.pawchan.threads.ThreadSourceUi
+import com.solthariel.pawchan.threads.ThreadsHistoryInput
 import com.solthariel.pawchan.threads.ThreadsLinkActions
 import com.solthariel.pawchan.threads.ThreadsPageActions
 import com.solthariel.pawchan.threads.ThreadsScreen
@@ -36,7 +43,10 @@ import com.solthariel.pawchan.threads.pageRows
 import com.solthariel.pawchan.threads.rememberFavoriteThreadsWatch
 import com.solthariel.pawchan.threads.replyRows
 import com.solthariel.pawchan.threads.threadTitle
+import com.solthariel.pawchan.threads.watchedThreads
 import com.solthariel.pawchan.ui.copyPublicLink
+import com.solthariel.pawchan.watch.FavoriteRollover
+import com.solthariel.pawchan.watch.bumpLimit
 import com.solthariel.pawchan.workspace.LocalWorkspace
 import com.solthariel.pawchan.workspace.openThread
 import kotlinx.coroutines.flow.first
@@ -52,7 +62,7 @@ internal data class ThreadsNavigation(
     val onBack: () -> Unit,
 )
 
-/** «Треды»: страницы, избранные треды со счётчиками и ответы. */
+/** «Треды»: вкладки страниц, избранного со счётчиками, ответов и истории. */
 @Composable
 internal fun ThreadsRoute(
     dependencies: AppDependencies,
@@ -80,26 +90,16 @@ internal fun ThreadsRoute(
             ?.value ?: WorkspaceState()
     val favorites = (libraryState as? LibraryUiState.Content)?.favorites
     val addresses = remember(favorites) { favorites.orEmpty().map { it.address } }
-    val watch =
-        rememberFavoriteThreadsWatch(
-            binding?.controller?.history,
-            dependencies.threadRepository,
-            binding?.controller,
-            addresses,
-            workspace.marks.seen,
-        )
+    val watched = remember(addresses, workspace) { watchedThreads(addresses, workspace) }
+    val controller = binding?.controller
+    val watch = rememberFavoriteThreadsWatch(controller?.history, dependencies.threadRepository, controller, owner)
+    val rollover = rememberFavoriteRollover(dependencies, library, app.behavior.client.reading.followRollovers)
+    BindFavoriteThreadsWatch(watch, watched, workspace.marks.seen, rollover)
     val rows = favoriteThreadRows(favorites, watch.counters, sources)
-    val copies =
-        binding
-            ?.archives
-            ?.display
-            ?.collectAsStateWithLifecycle()
-            ?.value
-            ?.size ?: 0
     ThreadsScreen(
         input =
             ThreadsScreenInput(
-                pages = remember(workspace.tabs, sources) { pageRows(workspace).withSources(sources) },
+                pages = pageRows(workspace, watch.counters).withSources(sources),
                 favorites = rows,
                 replies =
                     remember(workspace.posts, workspace.replies, workspace.marks, sources) {
@@ -107,14 +107,14 @@ internal fun ThreadsRoute(
                     },
                 current = navigation.currentThread(),
                 favoriteAddresses = addresses.toSet(),
-                copies = copies,
+                history = ThreadsHistoryInput(libraryState, sources),
                 refreshing = watch.refreshing,
             ),
-        actions = rememberThreadsActions(library, navigation, addresses) { watch.refresh(addresses) },
+        actions = rememberThreadsActions(library, navigation, watched) { watch.refresh(watched, rollover) },
         bottomActions = bottomActions,
         onBack = navigation.onBack,
-        limits = app.behavior.client.reading.navigation,
-        onLimitsChange = rememberThreadLimitsUpdate(binding?.appSettings),
+        layout = LocalThreadsLayout.current,
+        onLayoutChange = rememberThreadsTabsUpdate(binding?.appSettings),
     )
 }
 
@@ -139,8 +139,8 @@ private fun List<ThreadRowUi>.withSources(sources: Map<SiteId, ThreadSourceUi>):
 private fun rememberThreadsActions(
     library: LibraryViewModel,
     navigation: ThreadsNavigation,
-    favorites: List<ThreadAddress>,
-    refreshFavorites: () -> Unit,
+    watched: List<ThreadAddress>,
+    refreshWatched: () -> Unit,
 ): ThreadsScreenActions {
     val res = LocalResources.current
 
@@ -163,12 +163,7 @@ private fun rememberThreadsActions(
         setFavorite = { row, favorite ->
             scope.launch {
                 if (library.setFavoriteAddress(row.address, row.title, favorite) is DomainOutcome.Failure) {
-                    android.widget.Toast
-                        .makeText(
-                            context,
-                            res.getString(L.ui_failed_to_change_favorites),
-                            android.widget.Toast.LENGTH_SHORT,
-                        ).show()
+                    context.shortToast(res.getString(L.ui_failed_to_change_favorites))
                 }
             }
         },
@@ -177,10 +172,50 @@ private fun rememberThreadsActions(
         refresh = {
             library.refresh()
             controller?.reload()
-            if (favorites.isNotEmpty()) refreshFavorites()
+            if (watched.isNotEmpty()) refreshWatched()
         },
-        links = ThreadsLinkActions(navigation.onHistory, navigation.onCopies, navigation.onDownloads),
+        links =
+            ThreadsLinkActions(
+                navigation.onHistory,
+                navigation.onCopies,
+                navigation.onDownloads,
+                historyThread = { address -> binding?.openThread(address, null) },
+                historyCleared = library::refresh,
+                removeHistory = rememberHistoryRemoval(library),
+            ),
     )
+}
+
+/** Автоперекат избранного, пока открыты «Треды»: бамп-лимит берётся у доски, о переходе говорит плашка. */
+@Composable
+private fun rememberFavoriteRollover(
+    dependencies: AppDependencies,
+    library: LibraryViewModel,
+    enabled: Boolean,
+): FavoriteRollover? {
+    val res = LocalResources.current
+
+    val context = LocalContext.current
+    val details = dependencies.repositories.boards.details
+    return remember(dependencies, library, enabled, res) {
+        if (enabled) {
+            FavoriteRollover(
+                dependencies.library,
+                dependencies.threadRepository,
+                bumpLimit = { board -> details.bumpLimit(board) },
+            ) { next ->
+                library.refresh()
+                android.widget.Toast
+                    .makeText(
+                        context,
+                        res.getString(L.ui_rollover_followed, threadTitle(next.address, next.subject)),
+                        android.widget.Toast.LENGTH_SHORT,
+                    ).show()
+            }
+        } else {
+            null
+        }
+    }
 }
 
 @Composable
@@ -209,5 +244,27 @@ internal fun HistoryRoute(
     val state by library.state.collectAsStateWithLifecycle()
     val registered = dependencies.repositories.boards.sources
     val sources = remember(registered) { registered.associate { it.site to ThreadSourceUi(it.title, it.icon) } }
-    HistoryScreen(state, onBack, onThreadClick, bottomActions, library::refresh, sources)
+    val history = HistoryActions(library::refresh, rememberHistoryRemoval(library))
+    HistoryScreen(state, onBack, onThreadClick, bottomActions, history, sources)
+}
+
+/** Убирает выбранные треды из истории и перечитывает списки; при ошибке — короткое сообщение. */
+@Composable
+private fun rememberHistoryRemoval(library: LibraryViewModel): (Set<ThreadAddress>) -> Unit {
+    val res = LocalResources.current
+
+    val context = LocalContext.current
+    val scope = rememberCoroutineScope()
+    val cleanup = LocalWorkspace.current?.library as? HistoryCleanup
+    return { threads ->
+        scope.launch {
+            val removed = cleanup?.removeVisits(threads.toList()) is DomainOutcome.Success
+            library.refresh()
+            if (!removed) context.shortToast(res.getString(L.ui_failed_to_clear_history))
+        }
+    }
+}
+
+private fun Context.shortToast(text: String) {
+    Toast.makeText(this, text, Toast.LENGTH_SHORT).show()
 }

@@ -9,9 +9,7 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
-import androidx.compose.runtime.getValue
 import androidx.compose.runtime.remember
-import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.focus.FocusRequester
@@ -40,6 +38,8 @@ internal data class LibraryToolbarActions(
     val history: Boolean = false,
     val onHistoryCleared: () -> Unit = {},
     val extraMenu: (@Composable () -> Unit)? = null,
+    /** «Выделить» в меню истории: null — выделять нечего. */
+    val onSelect: (() -> Unit)? = null,
 )
 
 /** Верхняя панель списка: назад, заголовок со счётчиком, поиск и обновить; поиск — поле на месте заголовка. */
@@ -80,7 +80,7 @@ internal fun LibraryToolbar(
         actions.onRefresh?.let { refresh ->
             CatalogRefreshButton(isRefreshing = state.refreshing, enabled = !state.refreshing, onClick = refresh)
         }
-        if (actions.history) HistoryOverflowMenu(actions.onHistoryCleared)
+        if (actions.history) HistoryOverflowMenu(actions.onHistoryCleared, actions.onSelect)
         actions.extraMenu?.invoke()
     }
 }

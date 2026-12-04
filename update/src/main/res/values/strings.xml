@@ -1,10 +1,8 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <string name="update_current_version">Установлена: %1$s</string>
     <string name="update_check">Проверить обновления</string>
     <string name="update_checking">Проверяем обновления…</string>
     <string name="update_up_to_date">Установлена актуальная версия.</string>
-    <string name="update_available">Доступна: %1$s</string>
     <string name="update_download">Скачать обновление</string>
     <string name="update_downloading">Загрузка: %1$d%%</string>
     <string name="update_install">Установить обновление</string>

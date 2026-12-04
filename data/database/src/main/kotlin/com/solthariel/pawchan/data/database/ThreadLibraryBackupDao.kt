@@ -20,6 +20,19 @@ internal abstract class ThreadLibraryBackupDao {
     @Query("DELETE FROM thread_library WHERE favorite = 0 AND lastVisitedAtEpochMillis = 0")
     protected abstract suspend fun deleteUnused()
 
+    @Query(
+        """
+        UPDATE thread_library
+        SET lastVisitedAtEpochMillis = 0
+        WHERE site = :site AND board = :board AND threadId = :threadId
+        """,
+    )
+    protected abstract suspend fun clearVisit(
+        site: String,
+        board: String,
+        threadId: Long,
+    )
+
     @Insert(onConflict = OnConflictStrategy.REPLACE)
     protected abstract suspend fun write(entries: List<ThreadLibraryEntity>)
 
@@ -42,6 +55,13 @@ internal abstract class ThreadLibraryBackupDao {
                 )
             },
         )
+        deleteUnused()
+    }
+
+    /** Убирает треды из истории: избранные остаются избранными, остальные строки удаляются. */
+    @Transaction
+    open suspend fun removeVisits(threads: List<ThreadLibraryEntity>) {
+        threads.forEach { clearVisit(it.site, it.board, it.threadId) }
         deleteUnused()
     }
 }

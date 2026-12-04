@@ -27,10 +27,10 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.LocalResources
 import androidx.compose.ui.semantics.Role
+import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.solthariel.pawchan.core.ui.CompactSlider
-import com.solthariel.pawchan.core.ui.UiForwardIndicator
 import com.solthariel.pawchan.core.ui.russianPlural
 import kotlin.math.roundToInt
 import com.solthariel.pawchan.R.string as L
@@ -80,6 +80,7 @@ internal fun SettingsItemRow(item: SettingsItem) {
     }
 }
 
+/** Строка из 0.1.48; описание всегда в одну строку, лишнее обрезается многоточием. */
 @Composable
 internal fun SettingsRow(
     title: String,
@@ -97,7 +98,7 @@ internal fun SettingsRow(
         }
     ListItem(
         headlineContent = { Text(title, color = titleColor) },
-        supportingContent = summary?.let { caption -> { Text(caption) } },
+        supportingContent = summary?.let { text -> { Text(text, maxLines = 1, overflow = TextOverflow.Ellipsis) } },
         trailingContent = trailing,
         modifier = Modifier.fillMaxWidth().then(interaction),
         colors = ListItemDefaults.colors(containerColor = Color.Transparent),
@@ -107,9 +108,7 @@ internal fun SettingsRow(
 @Composable
 private fun ChoiceRow(item: SettingsItem.Choice) {
     var open by remember { mutableStateOf(false) }
-    SettingsRow(item.title, item.options.getOrNull(item.selected), onClick = { open = true }) {
-        UiForwardIndicator()
-    }
+    SettingsRow(item.title, item.options.getOrNull(item.selected), onClick = { open = true })
     if (open) {
         com.solthariel.pawchan.core.ui.AppAlertDialog(
             onDismissRequest = { open = false },
@@ -181,11 +180,7 @@ private fun ActionRow(item: SettingsItem.Action) {
         item.summary,
         titleColor = if (item.danger) MaterialTheme.colorScheme.error else Color.Unspecified,
         onClick = item.onClick,
-    ) {
-        if (item.onClick != null && !item.danger) {
-            UiForwardIndicator()
-        }
-    }
+    )
 }
 
 internal val SETTINGS_DOUBLE_ROW_HEIGHT = 72.dp

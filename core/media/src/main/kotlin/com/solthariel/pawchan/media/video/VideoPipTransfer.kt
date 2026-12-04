@@ -9,3 +9,21 @@ internal fun commitPipTransfer(
     transfer()
     return true
 }
+
+/**
+ * Следующее видео занимает уже открытое окно PiP. Прежнее останавливается и освобождает окно,
+ * новое переносит в него поверхность и закрывает свой просмотрщик.
+ */
+internal fun replacePipVideo(
+    current: VideoPlaybackSession,
+    next: VideoPipRequest,
+    release: (VideoPlaybackSession) -> Unit,
+    show: (VideoPlaybackSession) -> Unit,
+) {
+    current.pause()
+    release(current)
+    current.close()
+    show(next.session)
+    next.session.redrawPaused()
+    next.onShown()
+}

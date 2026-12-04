@@ -2,6 +2,7 @@ package com.solthariel.pawchan.settings
 
 import androidx.activity.compose.BackHandler
 import androidx.compose.foundation.clickable
+import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxSize
@@ -27,12 +28,12 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalResources
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import com.solthariel.pawchan.R
 import com.solthariel.pawchan.catalog.CatalogSearchState
 import com.solthariel.pawchan.catalog.rememberCatalogSearchState
 import com.solthariel.pawchan.core.ui.LocalBottomOverlayInset
-import com.solthariel.pawchan.core.ui.UiForwardIndicator
 import com.solthariel.pawchan.core.ui.UiIcon
 import com.solthariel.pawchan.data.network.proxy.proxyRouter
 import com.solthariel.pawchan.data.network.proxy.viaProxyRouter
@@ -52,6 +53,7 @@ internal fun SettingsScreen(
     bottomActions: AppBottomActions,
 ) {
     var section by rememberSaveable { mutableStateOf<SettingsSection?>(null) }
+    var proxy by rememberSaveable { mutableStateOf(false) }
     var query by rememberSaveable { mutableStateOf("") }
     val search = rememberCatalogSearchState(query) { query = it }
     val history = rememberChangelogHistory()
@@ -75,16 +77,18 @@ internal fun SettingsScreen(
     val environment =
         rememberSettingsEnvironment { AboutUpdateRow(updates) }
             .copy(
-                changelog = { ChangelogSettings(history, showVersion = true) },
+                changelog = { ChangelogSettings(history) },
                 openProxy = {
                     search.close()
                     section = SettingsSection.NETWORK
+                    proxy = true
                 },
             )
     val content = settingsContent(state, actions, environment)
-    BackHandler(enabled = section != null) { section = null }
+    BackHandler(enabled = section != null) { if (proxy) proxy = false else section = null }
     val openSection: (SettingsSection?) -> Unit = { next ->
         search.close()
+        proxy = false
         section = next
     }
     AppNavigationWorkspace(
@@ -92,19 +96,29 @@ internal fun SettingsScreen(
         selected = AppBottomDestination.SETTINGS,
         floatingTop = true,
     ) {
-        com.solthariel.pawchan.core.ui.UiPageTransition(
-            section,
-            depth = { if (it == null) 0 else 1 },
-            modifier = Modifier.fillMaxSize(),
-        ) { activeSection ->
-            SettingsSectionSurface(activeSection, state, actions, search, content, openSection)
+        SettingsPageHost(SettingsPage(section, proxy && section == SettingsSection.NETWORK)) { page ->
+            SettingsSectionSurface(page, state, actions, search, content, openSection)
         }
+    }
+}
+
+/**
+ * Страницы настроек сменяются сразу, без анимации перехода. У каждой страницы своё состояние:
+ * прокрутка раздела и верхняя панель не переходят к соседней.
+ */
+@Composable
+private fun SettingsPageHost(
+    page: SettingsPage,
+    content: @Composable (SettingsPage) -> Unit,
+) {
+    Box(Modifier.fillMaxSize(), propagateMinConstraints = true) {
+        key(page) { content(page) }
     }
 }
 
 @Composable
 private fun SettingsSectionSurface(
-    active: SettingsSection?,
+    page: SettingsPage,
     state: SettingsUiState,
     actions: SettingsActions,
     search: CatalogSearchState,
@@ -113,13 +127,14 @@ private fun SettingsSectionSurface(
 ) {
     val res = LocalResources.current
 
-    when (active) {
-        SettingsSection.AUTOHIDE -> {
+    val active = page.section
+    when {
+        active == SettingsSection.AUTOHIDE -> {
             ContentFilterSettings(state, actions) { openSection(null) }
         }
 
-        SettingsSection.NETWORK -> {
-            ProxyCatalogSettings(state.app.behavior.client.mirror) { openSection(null) }
+        page.proxy -> {
+            ProxyCatalogSettings(state.app.behavior.client.mirror) { openSection(SettingsSection.NETWORK) }
         }
 
         else -> {
@@ -191,6 +206,7 @@ private fun SettingsBody(
     }
 }
 
+/** Главный список: у каждого раздела название и описание в одну строку, без значка перехода справа. */
 @Composable
 private fun SettingsSectionList(onOpen: (SettingsSection) -> Unit) {
     SettingsGroupFrame(Modifier.padding(vertical = 12.dp)) {
@@ -216,9 +232,10 @@ private fun SettingsSectionList(onOpen: (SettingsSection) -> Unit) {
                             .settingsLabel(section.summary),
                         color = MaterialTheme.colorScheme.onSurfaceVariant,
                         style = MaterialTheme.typography.bodyMedium,
+                        maxLines = 1,
+                        overflow = TextOverflow.Ellipsis,
                     )
                 }
-                UiForwardIndicator()
             }
         }
     }

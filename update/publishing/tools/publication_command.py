@@ -91,7 +91,7 @@ def prepare(change, notes, retry, expected=None):
     name, code = prepare_release(ROOT, change, notes.read_text(encoding='utf-8'), date.today())
     return name, ['update/publishing/versions.json', 'update/publishing/manifest/data-v1.json',
                   'update/publishing/release-request.json', f'update/publishing/changelogs/ru/{code}.txt',
-                  'app/src/main/assets/settings-changelog.txt']
+                  'app/src/main/assets/settings-changelog.txt', 'README.md']
 
 
 def commit_and_push(name, paths, retry):

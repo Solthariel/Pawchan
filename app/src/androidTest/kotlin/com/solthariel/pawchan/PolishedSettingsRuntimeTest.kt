@@ -11,6 +11,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.semantics.SemanticsActions
 import androidx.compose.ui.test.assertHeightIsAtLeast
 import androidx.compose.ui.test.assertIsOn
+import androidx.compose.ui.test.assertTextEquals
 import androidx.compose.ui.test.junit4.v2.createComposeRule
 import androidx.compose.ui.test.onNodeWithContentDescription
 import androidx.compose.ui.test.onNodeWithTag
@@ -19,6 +20,7 @@ import androidx.compose.ui.test.performClick
 import androidx.compose.ui.test.performSemanticsAction
 import androidx.compose.ui.text.TextLayoutResult
 import androidx.compose.ui.unit.dp
+import com.solthariel.pawchan.settings.AboutVersionRow
 import com.solthariel.pawchan.settings.ChangelogList
 import com.solthariel.pawchan.settings.ChangelogRelease
 import com.solthariel.pawchan.settings.ChangelogSettings
@@ -51,18 +53,25 @@ class PolishedSettingsRuntimeTest {
         assertTrue(first.bottom < divider.top && divider.bottom < second.top)
     }
 
-    @Test fun versionAndNumberShareOneLineWithChangelogAction() {
+    @Test fun versionAndChangelogAreSeparateRows() {
         compose.setContent {
-            MaterialTheme { Column(Modifier.width(600.dp)) { ChangelogSettings(rememberBundledTestChangelogHistory(), true) } }
+            MaterialTheme {
+                Column(Modifier.width(600.dp)) {
+                    AboutVersionRow()
+                    ChangelogSettings(rememberBundledTestChangelogHistory())
+                }
+            }
         }
         val layouts = mutableListOf<TextLayoutResult>()
         val version = compose.onNodeWithTag("about-version", useUnmergedTree = true)
+        version.assertTextEquals(BuildConfig.VERSION_NAME)
         version.performSemanticsAction(SemanticsActions.GetTextLayoutResult) { it(layouts) }
-        val label = version.fetchSemanticsNode().boundsInRoot
-        val button = compose.onNodeWithText("Список изменений").fetchSemanticsNode().boundsInRoot
+        val number = version.fetchSemanticsNode().boundsInRoot
+        val title = compose.onNodeWithText("Версия", useUnmergedTree = true).fetchSemanticsNode().boundsInRoot
+        val changelog = compose.onNodeWithText("Список изменений").fetchSemanticsNode().boundsInRoot
         assertEquals(1, layouts.single().lineCount)
-        assertTrue(label.right <= button.left)
-        assertTrue(label.top < button.bottom && button.top < label.bottom)
+        assertTrue(title.right <= number.left)
+        assertTrue(number.bottom <= changelog.top)
     }
 
     @Test fun resourceRowsHaveRoomAndRemainToggleable() {

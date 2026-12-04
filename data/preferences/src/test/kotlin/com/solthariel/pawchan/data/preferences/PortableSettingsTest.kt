@@ -105,6 +105,33 @@ class PortableSettingsTest {
             assertEquals(99999, store.data.first()[intPreferencesKey("app_text_size")])
         }
 
+    @Test
+    fun backupOfAnOlderVersionIsRestoredWithoutTheRemovedRowLimits() =
+        runBlocking {
+            val limits =
+                mapOf(
+                    "navigation_pages_limit" to "7",
+                    "navigation_favorites_limit" to "9",
+                    "navigation_replies_limit" to "3",
+                )
+            val store = memoryStore()
+            val portable = DataStorePortableSettings(store) {}
+            val backup = limits + ("navigation_top_bar_transparency_percent" to "40")
+            portable.validate(backup, emptyMap())
+            portable.replace(backup, null)
+            val saved = store.data.first()
+            assertEquals(40, saved[intPreferencesKey("navigation_top_bar_transparency_percent")])
+            assertFalse(saved.asMap().keys.any { it.name in limits.keys })
+            assertFalse(portable.export().keys.any { it in limits.keys })
+        }
+
+    @Test
+    fun settingsThatNeverExistedAreStillRejected() {
+        assertThrows(IllegalArgumentException::class.java) {
+            DataStorePortableSettings(memoryStore()) {}.validate(mapOf("navigation_rows_limit" to "7"), emptyMap())
+        }
+    }
+
     private fun memoryStore(initial: Preferences = emptyPreferences()): DataStore<Preferences> =
         object : DataStore<Preferences> {
             private val state = MutableStateFlow(initial)

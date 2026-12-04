@@ -55,19 +55,27 @@ private fun SavedCopiesBody(onBack: () -> Unit) {
             ?.busy
             ?.collectAsStateWithLifecycle()
             ?.value == true
+    val picking = rememberListPicking(remember(data.copies, query) { data.copies.addresses(query.orEmpty()) })
     com.solthariel.pawchan.core.ui.FloatingTopChrome(toolbar = {
-        LibraryToolbar(
-            LibraryToolbarState(res.getString(L.ui_saved_copies), data.copies.size, query, busy),
-            LibraryToolbarActions(
-                onBack = onBack,
-                onQuery = { query = it },
-                onRefresh = { data.binding?.archives?.updateAll() },
-                extraMenu = { SavedCopiesMenu(data.binding?.archives, data.copies.size, busy) },
-            ),
-        )
+        if (picking.state.active) {
+            SelectionToolbar(picking)
+        } else {
+            LibraryToolbar(
+                LibraryToolbarState(res.getString(L.ui_saved_copies), data.copies.size, query, busy),
+                LibraryToolbarActions(
+                    onBack = onBack,
+                    onQuery = { query = it },
+                    onRefresh = { data.binding?.archives?.updateAll() },
+                    extraMenu = {
+                        SavedCopiesMenu(data.binding?.archives, data.copies.size, busy, picking.state::start)
+                    },
+                ),
+            )
+        }
     }) {
-        SavedCopiesList(data, LibraryView(query.orEmpty(), zipRoutes) { viewer = it })
+        SavedCopiesList(data, LibraryView(query.orEmpty(), zipRoutes, picking.picker) { viewer = it })
     }
+    SelectionDeleteHost(picking) { addresses -> data.binding?.archives?.remove(addresses) }
     data.binding?.let { binding ->
         val save = rememberMediaSaveActions(binding.loaders.mediaDownloadQueue)
         WorkspaceMediaViewer(viewer?.firstOrNull(), viewer.orEmpty(), binding.loaders, save) { viewer = null }

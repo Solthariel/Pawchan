@@ -7,10 +7,21 @@ internal enum class ImageGestureMode { WAITING, PAN, TRANSFORM, PAGE, CLOSE }
 
 internal enum class ImageRelease { RESTORE, FLING, PREVIOUS, NEXT, CLOSE }
 
+/** На сколько файлов это отпускание сдвигает страницу. */
+internal val ImageRelease.pageStep: Int
+    get() =
+        when (this) {
+            ImageRelease.NEXT -> 1
+            ImageRelease.PREVIOUS -> -1
+            else -> 0
+        }
+
 /**
- * One gesture claims paging, common panning/scaling or vertical close; a claimed close cannot become pinch.
- * Paging wins every doubt: a swipe flatter than 45 degrees pages at once, closing needs a near-vertical
- * swipe ([decisionDistance] long, steeper than ~63 degrees), and any real sideways move turns it into paging.
+ * One gesture claims paging, common panning/scaling or vertical close, like the reference viewer: the
+ * direction is chosen once, at the touch slop, and never changes until the finger lifts. A swipe flatter
+ * than 30 degrees pages, a swipe steeper than 60 degrees at the vertical edge closes, and the arc between
+ * is a neutral pan that only a sharp sideways move turns into paging. A claimed close cannot become paging
+ * or pinch: once the file started following the finger vertically, sideways motion is ignored for good.
  */
 internal class ImageViewerGestureSession(
     initial: ImageTransform,
@@ -26,12 +37,23 @@ internal class ImageViewerGestureSession(
     var travelY: Float = 0f
         private set
 
+    /** Сдвиг страницы, пойманной касанием на ходу: ход самого пальца считается от него. */
+    private var grabbedX = 0f
+    private var grabbed = false
+
+    /** Второй палец не превращает в масштабирование ни закрытие, ни страницу, которая уже поехала. */
+    val pinchLocked: Boolean
+        get() {
+            val paging = mode == ImageGestureMode.PAGE && (grabbed || abs(travelX) >= decisionDistance)
+            return paging || mode == ImageGestureMode.CLOSE
+        }
+
     fun move(
         sample: ImageGestureSample,
         viewport: ImageViewport,
         slop: Float,
     ): Boolean {
-        if (mode == ImageGestureMode.CLOSE && sample.pointers > 1) return true
+        if (pinchLocked && sample.pointers > 1) return true
         return if (sample.pointers > 1 || mode == ImageGestureMode.TRANSFORM) {
             mode = ImageGestureMode.TRANSFORM
             travelX = 0f
@@ -50,12 +72,10 @@ internal class ImageViewerGestureSession(
                 }
 
                 else -> {
+                    // Направление выбрано на пороге касания и не пересматривается: закрытие не станет
+                    // листанием, листание не станет закрытием, сколько бы палец ни уходил в сторону.
                     travelX += sample.dx
                     travelY += sample.dy
-                    val sideways = mode == ImageGestureMode.CLOSE && movedSideways()
-                    if (sideways && transform.atHorizontalEdge(travelX, viewport)) {
-                        mode = ImageGestureMode.PAGE
-                    }
                     true
                 }
             }
@@ -69,37 +89,31 @@ internal class ImageViewerGestureSession(
     ): Boolean {
         travelX += sample.dx
         travelY += sample.dy
-        val distance = hypot(travelX, travelY)
-        val accepted = distance >= slop
+        val accepted = hypot(travelX, travelY) >= slop
         if (accepted) {
-            mode = chooseMode(viewport, distance)
-            if (mode == ImageGestureMode.PAN) pan(sample.copy(dx = travelX, dy = travelY), viewport)
+            mode = chooseMode(viewport)
+            if (mode == ImageGestureMode.PAN) {
+                pan(sample.copy(dx = travelX, dy = travelY), viewport)
+            }
         }
         return accepted
     }
 
-    /** WAITING after the touch slop means "not decided yet": the gesture is ours, the direction is not. */
-    private fun chooseMode(
-        viewport: ImageViewport,
-        distance: Float,
-    ): ImageGestureMode {
-        val flat = abs(travelX) >= abs(travelY)
+    /**
+     * The reference angle split, measured on the accumulated travel: flatter than 30 degrees pages,
+     * steeper than 60 degrees closes at the vertical edge, and between them the gesture pans; for a
+     * fitted page that pan is a neutral zone that only a sharp sideways move turns into paging.
+     */
+    private fun chooseMode(viewport: ImageViewport): ImageGestureMode {
+        val flat = abs(travelY) < abs(travelX) * PAGE_FLATNESS
         val closing = abs(travelY) >= abs(travelX) * CLOSE_STEEPNESS && transform.atVerticalEdge(travelY, viewport)
-        val decided = distance >= decisionDistance
         return when {
             flat && transform.atHorizontalEdge(travelX, viewport) -> ImageGestureMode.PAGE
-            closing && !decided -> ImageGestureMode.WAITING
             closing -> ImageGestureMode.CLOSE
             transform.scale > viewport.minimumScale -> ImageGestureMode.PAN
-            flat || decided -> ImageGestureMode.PAGE
-            else -> ImageGestureMode.WAITING
+            flat -> ImageGestureMode.PAGE
+            else -> ImageGestureMode.PAN
         }
-    }
-
-    /** A thumb arc or a sideways correction: no longer the near-vertical motion that closes the viewer. */
-    private fun movedSideways(): Boolean {
-        val sideways = abs(travelX)
-        return sideways >= decisionDistance && abs(travelY) < sideways * CLOSE_STEEPNESS
     }
 
     private fun pan(
@@ -109,11 +123,40 @@ internal class ImageViewerGestureSession(
         val proposed = transform.copy(x = transform.x + sample.dx, y = transform.y + sample.dy)
         transform = proposed.bounded(viewport)
         val residual = proposed.x - transform.x
-        if (abs(residual) > 1f && abs(sample.dx) >= abs(sample.dy)) {
+        // Как в эталонном пейджере: листание забирает жест только у резкого движения вбок (положе 30°).
+        if (abs(residual) > 1f && abs(sample.dy) < abs(sample.dx) * PAGE_FLATNESS) {
             mode = ImageGestureMode.PAGE
             travelX = residual
             travelY = 0f
         }
+    }
+
+    /**
+     * Касание поймало страницу или закрытие на ходу: жест продолжает их с того же места.
+     * [closeTravel] не null, когда поймано закрытие; иначе [pageOffset] задаёт сдвиг пойманной страницы.
+     */
+    fun grab(
+        pageOffset: Float,
+        closeTravel: Float?,
+    ) {
+        grabbed = true
+        if (closeTravel == null) {
+            mode = ImageGestureMode.PAGE
+            travelX = pageOffset
+            grabbedX = pageOffset
+        } else {
+            mode = ImageGestureMode.CLOSE
+            travelY = closeTravel
+        }
+    }
+
+    /** Страница не уходит за первый и последний файл: ход стоит на границе, и обратное движение отвечает сразу. */
+    fun confine(
+        minimum: Float,
+        maximum: Float,
+    ): Float {
+        travelX = travelX.coerceIn(minimum, maximum)
+        return travelX
     }
 
     fun release(
@@ -128,9 +171,7 @@ internal class ImageViewerGestureSession(
             }
 
             ImageGestureMode.CLOSE -> {
-                if (abs(travelY) >= abs(travelX) * CLOSE_STEEPNESS &&
-                    closeCommitted(travelY, viewport.height, velocityY)
-                ) {
+                if (closeCommitted(travelY, viewport.height, velocityY)) {
                     ImageRelease.CLOSE
                 } else {
                     ImageRelease.RESTORE
@@ -150,17 +191,19 @@ internal class ImageViewerGestureSession(
         width: Float,
         velocity: Float,
         minVelocity: Float,
-    ): ImageRelease =
-        when {
-            abs(travelX) >= flingDistance && abs(velocity) >= minVelocity && travelX * velocity <= 0f -> {
+    ): ImageRelease {
+        // Решает ход самого пальца: сдвиг пойманной страницы достался от прошлого свайпа.
+        val travel = travelX - grabbedX
+        return when {
+            abs(travel) >= flingDistance && abs(velocity) >= minVelocity && travel * velocity <= 0f -> {
                 ImageRelease.RESTORE
             }
 
-            !pageCommitted(travelX, width, velocity, minVelocity, flingDistance) -> {
+            !pageCommitted(travel, width, velocity, minVelocity, flingDistance) -> {
                 ImageRelease.RESTORE
             }
 
-            travelX > 0f -> {
+            travel > 0f -> {
                 ImageRelease.PREVIOUS
             }
 
@@ -168,6 +211,7 @@ internal class ImageViewerGestureSession(
                 ImageRelease.NEXT
             }
         }
+    }
 }
 
 private fun pageCommitted(
@@ -181,8 +225,8 @@ private fun pageCommitted(
         (abs(travel) >= flingDistance && abs(velocity) >= minVelocity && travel * velocity > 0f)
 
 /**
- * Reference dismissal moves at quarter speed and varies its threshold with release velocity; a fast flick
- * still needs [MIN_CLOSE_FRACTION] of the height, so a short jitter never closes the viewer.
+ * Reference dismissal moves at quarter speed and varies its threshold with release velocity: a fast flick
+ * closes almost without travel, a slow drag needs half of the height, a backward flick only restores.
  */
 private fun closeCommitted(
     travel: Float,
@@ -196,14 +240,16 @@ private fun closeCommitted(
         } else {
             speed.coerceAtLeast(1f)
         }
-    return abs(travel) >= maxOf(height * IMAGE_SWIPE_FRACTION * thresholdFactor, height * MIN_CLOSE_FRACTION)
+    return abs(travel) >= height * IMAGE_SWIPE_FRACTION * thresholdFactor
 }
 
 internal const val IMAGE_CLOSE_RESISTANCE = 0.25f
 private const val IMAGE_SWIPE_FRACTION = 0.5f
 
-/** tan(63.4 degrees): closing needs a swipe at least twice as long vertically as sideways. */
-private const val CLOSE_STEEPNESS = 2f
-private const val MIN_CLOSE_FRACTION = 0.12f
+/** tan(60 degrees): the reference viewer closes only for a swipe at least this steep from horizontal. */
+private const val CLOSE_STEEPNESS = 1.7320508f
+
+/** tan(30 degrees): the reference pager claims only a swipe at most this flat from horizontal. */
+private const val PAGE_FLATNESS = 0.57735026f
 private const val CLOSE_VELOCITY_FACTOR = 1000f
 private const val CLOSE_MAX_VELOCITY_REDUCTION = 0.9f

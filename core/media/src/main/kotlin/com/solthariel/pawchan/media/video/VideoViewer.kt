@@ -12,7 +12,6 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.key
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
-import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clipToBounds
 import androidx.compose.ui.graphics.graphicsLayer
@@ -61,7 +60,6 @@ internal fun VideoViewer(
             )
         }
     BindVideoSessionDiagnostics(video, player, videoSessionOrigin(adopted, pooled))
-    val posterNavigation = rememberPosterNavigation(player, navigation)
     val status by key(player) { player.status.collectAsStateWithLifecycle() }
     BindVideoPlaybackLifecycle(
         player,
@@ -76,7 +74,7 @@ internal fun VideoViewer(
         VideoSurface(
             player = player,
             video = video,
-            navigation = posterNavigation,
+            navigation = navigation,
             state = status,
             actions =
                 VideoSurfaceActions(
@@ -102,8 +100,6 @@ internal fun VideoSurface(
     navigation: MediaViewerNavigation,
 ) {
     val scope = rememberCoroutineScope()
-    val localSource =
-        resolvedMediaUrl(video.originalUrl)
     val context = LocalContext.current
     val seekColors = MaterialTheme.colorScheme
     val chrome = LocalMediaChromeState.current ?: remember { MediaChromeState() }
@@ -120,6 +116,9 @@ internal fun VideoSurface(
     ) {
         MediaBackdrop(motion, opacity = ModalScrimStrength.MEDIA.alpha())
         MediaNeighborPages(navigation, actions.imageLoader, motion)
+        val hasFrame by player.hasVideoOutput.collectAsStateWithLifecycle()
+        // Под поверхностью, которая до первого кадра прозрачна: кадр сменяет превью без пустого фона между ними.
+        VideoOwnPreview(video, actions.imageLoader, motion, hasFrame, state.stage)
         // при скрытых панелях «Обновить» появляется в самом меню.
         val metadata = remember(player, video.byteSize) { videoMetadataSource(player, video.byteSize) }
         val menu = { anchored: Boolean ->
@@ -137,10 +136,10 @@ internal fun VideoSurface(
             Unit
         }
         VideoGestureSurface(player, video, motion, navigation, actions.onClose) { menu(false) }
-        val hasFrame by player.hasVideoOutput.collectAsStateWithLifecycle()
-        VideoStateOverlay(state, waitingForFrame = !hasFrame, onRetry = actions.onRetry)
+        VideoStateOverlay(state, onRetry = actions.onRetry)
         val frameAspect = videoFrameAspect(state, video)
-        VideoEdgeProgress(state, motion.controlsVisible, seekColors, frameAspect, speed = rememberVideoSpeed(player))
+        val follow = Modifier.followingVideo(motion)
+        VideoEdgeProgress(state, motion.controlsVisible, frameAspect, follow, rememberVideoSpeed(player))
         MediaViewerChrome(
             motion,
             // Ошибка загрузки не убирает кнопки, время и переход к соседним вложениям.

@@ -2,15 +2,18 @@
 from pathlib import Path
 from contextlib import redirect_stdout, redirect_stderr
 from types import SimpleNamespace
+from unittest import mock
 from zipfile import ZipFile
 import io
 import json
 import os
 import sys
 import tempfile
+import time
 import unittest
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
+import check_device_regressions
 from check_device_regressions import CASES, class_runs, run_regressions, selected_cases, verify_reports
 
 
@@ -162,3 +165,30 @@ class DeviceRegressionRunnerTests(unittest.TestCase):
         self.assertEqual((1, 'FAIL'), (code, summary['result']))
         self.assertIn('app/p.Screen.html', names)
         self.assertIn('p.Screen#closes: additional test in this class failed', summary['runs'][0]['issues'])
+
+    def run_with_file_clock(self, lag_ns):
+        """One class run starting 0.4 ms into a second; its page is stamped `lag_ns` before that second began."""
+        second = 1_800_000_000
+        clock = mock.Mock(wraps=time)
+        clock.time.return_value = second + 0.0004
+
+        def gradle(*args, **kwargs):
+            page = self.pages('app') / 'p.Screen.html'
+            self.write_page(page, [('shows', 'success', 'passed')])
+            stamp = second * 1_000_000_000 - lag_ns
+            os.utime(page, ns=(stamp, stamp))
+            return SimpleNamespace(returncode=0)
+
+        with mock.patch.object(check_device_regressions, 'time', clock):
+            return self.execute({'app': {'p.Screen': ['shows']}}, gradle)
+
+    def test_page_stamped_by_a_lagging_file_clock_at_a_second_boundary_is_fresh(self):
+        # File times come from a coarser clock than time.time(): half a millisecond behind is the previous second.
+        code, summary, names = self.run_with_file_clock(lag_ns=500_000)
+        self.assertEqual((0, 'PASS', 1), (code, summary['result'], summary['confirmed']))
+        self.assertIn('app/p.Screen.html', names)
+
+    def test_page_older_than_the_clock_slack_is_still_stale(self):
+        code, summary, names = self.run_with_file_clock(lag_ns=1_500_000_000)
+        self.assertEqual((1, 0, {'summary.json'}), (code, summary['confirmed'], names))
+        self.assertIn('stale class report: p.Screen', summary['runs'][0]['issues'])

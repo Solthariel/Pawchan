@@ -1,5 +1,6 @@
 package com.solthariel.pawchan.settings
 
+import android.content.res.Resources
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.platform.LocalResources
 import com.solthariel.pawchan.domain.settings.AppSettings
@@ -10,10 +11,14 @@ internal data class SettingsEnvironment(
     val cacheSize: String?,
     val onClearCache: () -> Unit,
     val updates: @Composable () -> Unit = {},
-    val changelog: @Composable () -> Unit = { ChangelogSettings(showVersion = true) },
+    val changelog: @Composable () -> Unit = { ChangelogSettings() },
     val openProxy: () -> Unit = {},
 )
 
+/**
+ * Разделы по смыслу: «Интерфейс» — как выглядит приложение, «Треды и каталог» — что показано в постах и как
+ * они обновляются, «Сеть» — зеркало сайта и прокси, статистика лежит в «О программе».
+ */
 @Composable
 internal fun settingsContent(
     state: SettingsUiState,
@@ -24,62 +29,64 @@ internal fun settingsContent(
 
     val update = actions.onUpdate
     return linkedMapOf(
-        SettingsSection.GENERAL to readingGroups(state.app, update) + generalNavigationGroups(state.app, update) +
-            listOf(
-                SettingsGroup(
-                    res.getString(L.ui_security),
-                    listOf(
-                        SettingsItem.Custom(res.getString(L.ui_app_lock)) {
-                            com.solthariel.pawchan.security
-                                .AppLockSettings()
-                        },
-                    ),
-                ),
-            ),
+        SettingsSection.GENERAL to readingGroups(state.app, update) + securityGroup(res),
         SettingsSection.INTERFACE to interfaceGroups(state, actions, update),
         SettingsSection.THREADS to
-            threadGroups(state.app, update) +
-            automationGroups(state.app, update),
-        SettingsSection.MEDIA to mediaGroups(
-            state.app,
-            update,
-        ) + mediaBehaviorGroups(state.app, update) + downloadGroups(state.app, update),
+            threadDisplayGroups(state.app, update) +
+            automationGroups(state.app, update) +
+            threadGroups(state.app, update),
+        SettingsSection.MEDIA to mediaBehaviorGroups(state.app, update) + downloadGroups(state.app, update),
         SettingsSection.POSTING to postingGroups(state.app, update),
-        SettingsSection.AUTOHIDE to
-            listOf(
-                SettingsGroup(
-                    res.getString(L.ui_rules),
-                    listOf(
-                        SettingsItem.Action(
-                            res.getString(L.ui_auto_hide_rules),
-                            res.getString(L.ui_phrases_and_fragments_in_order),
-                        ),
-                    ),
-                ),
-            ),
-        SettingsSection.NETWORK to
-            listOf(
-                SettingsGroup(
-                    res.getString(L.ui_proxy),
-                    listOf(SettingsItem.Action(res.getString(L.ui_proxy), null, onClick = environment.openProxy)),
-                ),
-            ),
-        SettingsSection.STORAGE to storageGroups(state.app, update, environment) +
-            listOf(
-                SettingsGroup(
-                    res.getString(L.ui_backups),
-                    listOf(SettingsItem.Custom(res.getString(L.ui_data_backup)) { ClientBackupSettings() }),
-                ),
-                SettingsGroup(
-                    res.getString(L.ui_statistics),
-                    listOf(
-                        SettingsItem.Action(res.getString(L.ui_statistics), null, onClick = actions.onStatistics),
-                    ),
-                ),
-            ),
-        SettingsSection.ABOUT to aboutGroups(environment),
+        SettingsSection.AUTOHIDE to listOf(autohideGroup(res)),
+        SettingsSection.NETWORK to connectionGroups(state.app, update) + proxyGroup(res, environment.openProxy),
+        SettingsSection.STORAGE to storageGroups(state.app, update, environment) + backupGroup(res),
+        SettingsSection.ABOUT to aboutGroups(environment, actions.onStatistics),
     ).mapValues { (_, groups) -> groups.localized(res) }
 }
+
+private fun securityGroup(res: Resources): SettingsGroup =
+    SettingsGroup(
+        res.getString(L.ui_security),
+        listOf(
+            SettingsItem.Custom(res.getString(L.ui_app_lock)) {
+                com.solthariel.pawchan.security
+                    .AppLockSettings()
+            },
+        ),
+    )
+
+private fun autohideGroup(res: Resources): SettingsGroup =
+    SettingsGroup(
+        res.getString(L.ui_rules),
+        listOf(
+            SettingsItem.Action(
+                res.getString(L.ui_auto_hide_rules),
+                res.getString(L.ui_phrases_and_fragments_in_order),
+            ),
+        ),
+    )
+
+/** Строка раздела «Сеть» и результата поиска: открывает экран прокси. */
+private fun proxyGroup(
+    res: Resources,
+    openProxy: () -> Unit,
+): SettingsGroup =
+    SettingsGroup(
+        res.getString(L.ui_proxy),
+        listOf(
+            SettingsItem.Action(
+                res.getString(L.ui_proxy),
+                res.getString(L.ui_proxy_for_forums_vocaroo_and),
+                onClick = openProxy,
+            ),
+        ),
+    )
+
+private fun backupGroup(res: Resources): SettingsGroup =
+    SettingsGroup(
+        res.getString(L.ui_backups),
+        listOf(SettingsItem.Custom(res.getString(L.ui_data_backup)) { ClientBackupSettings() }),
+    )
 
 @Composable
 private fun interfaceGroups(
@@ -87,8 +94,6 @@ private fun interfaceGroups(
     actions: SettingsActions,
     update: ((AppSettings) -> AppSettings) -> Unit,
 ): List<SettingsGroup> {
-    val res = LocalResources.current
-
     val app = state.app
     return listOf(
         interfaceLanguageGroup(),
@@ -97,6 +102,18 @@ private fun interfaceGroups(
         bottomNavigationSettingsGroup(app, update),
         bottomBarOrderGroup(app, update),
         keyboardSettingsGroup(app, update),
+    )
+}
+
+/** Вид постов и списков: что скрыто, шапка поста, вкладки «Тредов» и жесты каталога. */
+@Composable
+private fun threadDisplayGroups(
+    app: AppSettings,
+    update: ((AppSettings) -> AppSettings) -> Unit,
+): List<SettingsGroup> {
+    val res = LocalResources.current
+
+    return listOf(
         displaySettingsGroup(app, update),
         SettingsGroup(
             res.getString(L.ui_post_header),
@@ -113,6 +130,8 @@ private fun interfaceGroups(
                 },
             ),
         ),
+        threadsTabsGroup(app, update),
+        catalogSettingsGroup(app, update),
     )
 }
 
@@ -135,34 +154,20 @@ private fun threadGroups(
         ),
     )
 
-private fun mediaGroups(
-    app: AppSettings,
-    update: ((AppSettings) -> AppSettings) -> Unit,
+internal fun aboutGroups(
+    environment: SettingsEnvironment,
+    onStatistics: () -> Unit = {},
 ): List<SettingsGroup> =
-    listOf(
-        SettingsGroup(
-            "Просмотр",
-            listOf(
-                SettingsItem.Toggle(
-                    "Видео без звука",
-                    "Плеер запоминает выбор",
-                    app.behavior.videoStartMuted,
-                ) { on ->
-                    update { it.copy(behavior = it.behavior.copy(videoStartMuted = on)) }
-                },
-            ),
-        ),
-    )
-
-internal fun aboutGroups(environment: SettingsEnvironment): List<SettingsGroup> =
     listOf(
         SettingsGroup(
             "Приложение",
             listOf(
-                SettingsItem.Custom("Версия", environment.changelog),
+                SettingsItem.Custom("Версия") { AboutVersionRow() },
+                SettingsItem.Custom("Список изменений", environment.changelog),
                 SettingsItem.Custom("Проверить обновления", environment.updates),
             ),
         ),
+        SettingsGroup("Статистика", listOf(SettingsItem.Action("Статистика", null, onClick = onStatistics))),
         SettingsGroup(
             "Проект",
             listOf(

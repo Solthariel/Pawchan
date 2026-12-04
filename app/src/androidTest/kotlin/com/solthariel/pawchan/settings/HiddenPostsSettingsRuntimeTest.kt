@@ -34,7 +34,7 @@ class HiddenPostsSettingsRuntimeTest {
                         SettingsUiState(app = settings),
                         SettingsActions({}, { change -> settings = change(settings) }, {}),
                         SettingsEnvironment(null, {}),
-                    ).getValue(SettingsSection.INTERFACE)
+                    ).getValue(SettingsSection.THREADS)
                 SideEffect { sections = groups }
                 Column(Modifier.verticalScroll(rememberScrollState())) {
                     SettingsGroupCard(groups.single { it.title == "Отображение" })

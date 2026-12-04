@@ -35,6 +35,9 @@ class RoomThreadLibrary internal constructor(
 
     override suspend fun clearVisitHistory(): DomainOutcome<Unit> = guarded { dao.clearVisitHistory() }
 
+    override suspend fun removeVisits(threads: List<ThreadAddress>): DomainOutcome<Unit> =
+        guarded { requireNotNull(backupDao).removeVisits(threads.map { it.toEntity(null, 0L, favorite = false) }) }
+
     override suspend fun recordVisit(
         address: ThreadAddress,
         subject: String?,

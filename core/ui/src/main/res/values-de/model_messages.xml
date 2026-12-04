@@ -46,7 +46,6 @@
     <string name="msg_5cc948b119">PIN eingeben</string>
     <string name="msg_08f77addb7">Komponentenversionen</string>
     <string name="msg_97c248cbe0">Version</string>
-    <string name="msg_6f9af85dad">Version und Aktualisierungen</string>
     <string name="msg_c4143a718c">App-Version: %1$s</string>
     <string name="msg_9de2ccb035">Erwachsene</string>
     <string name="msg_8e7b9894c7">Video</string>
@@ -64,6 +63,8 @@
     <string name="msg_14a658ce61">Ordner auswählen</string>
     <string name="msg_1fb53a2ef9">Ausgeblendete Beiträge anzeigen</string>
     <string name="msg_45ff8bee1a">Ausgeblendete Threads anzeigen</string>
+    <string name="msg_d65c5fef0c">Java-Ausdruck mit den Flags m und i. Jede Zeile ist ein eigener Ausdruck, ein beliebiger genügt.</string>
+    <string name="msg_ef8cd4ea14">Der Ausdruck hat zu lange gesucht und ist bis zum Neustart deaktiviert. Vereinfachen Sie ihn</string>
     <string name="msg_e872c7ba83">GB</string>
     <string name="msg_51f2f516f6">Galerie und Video</string>
     <string name="msg_3f68c3a0a7">Kiesel</string>
@@ -89,7 +90,6 @@
     <string name="msg_b6819e91ff">Laden…</string>
     <string name="msg_dbf2a0e234">Downloads</string>
     <string name="msg_8d02d7183f">Seite schließen</string>
-    <string name="msg_4d6a1d2448">Videoton, Seitenwechsel, Galerie</string>
     <string name="msg_89bbd88080">Threads, in denen du geschrieben hast, werden hier angezeigt</string>
     <string name="msg_8f3082525e">Spiegel der Website</string>
     <string name="msg_56ddf27980">Aus den Gerätehintergründen</string>
@@ -101,7 +101,6 @@
     <string name="msg_2386d954f7">Prüfintervall</string>
     <string name="msg_8d7038f840">Oberfläche</string>
     <string name="msg_518b2be145">Die eingegebene Phrase zusammenhängend suchen. Kommas, Leerzeichen und Zeilenumbrüche sind Teil der Phrase.</string>
-    <string name="msg_d0d8b70a97">Verwendet zusätzlichen Datenverkehr</string>
     <string name="msg_e877e727f2">Original</string>
     <string name="msg_6d6781f955">KB</string>
     <string name="msg_b911219aa8">Frames</string>
@@ -125,7 +124,6 @@
     <string name="msg_66ec3e6a0f">Radiergummi</string>
     <string name="msg_63e93d0f99">Der Radierer erzeugt keine Striche</string>
     <string name="msg_c330aac674">Heller</string>
-    <string name="msg_7558c00c10">Cache-Limit und -Löschung, Sicherungen, Statistiken</string>
     <string name="msg_903ea9c1c0">Cache-Limit</string>
     <string name="msg_488dd14a85">Lizenzen</string>
     <string name="msg_d35b28d5b3">Lokale Kopie gelöscht</string>
@@ -244,7 +242,6 @@
     <string name="msg_b3865b5827">Antworten</string>
     <string name="msg_e9a9154040">Antworten auf Ihre Beiträge</string>
     <string name="msg_26f4387239">Offenen Thread</string>
-    <string name="msg_38c8f77ab6">Offener Thread, Favoriten, Antworten und Benachrichtigungen</string>
     <string name="msg_8a28af5a2c">Keine offenen Threads</string>
     <string name="msg_cf52adeac3">Beitrag öffnen</string>
     <string name="msg_98ca5ed1c3">Thread öffnen</string>
@@ -257,6 +254,7 @@
     <string name="msg_09176fd3e4">Cache leeren — %1$s</string>
     <string name="msg_3409515768">Cache beim Beenden leeren</string>
     <string name="msg_daf72daee8">TLS-Fehler der Ressource</string>
+    <string name="msg_e786e776eb">Fehler im regulären Ausdruck</string>
     <string name="msg_b1df78ccc8">Schreibfehler der Bibliothek</string>
     <string name="msg_a920b1af56">Fehler bei der Bewertung: HTTP %1$s</string>
     <string name="msg_3d3622747d">Serverfehler</string>
@@ -282,9 +280,6 @@
     <string name="msg_79e350f743">Verbindung</string>
     <string name="msg_2e2acffe3b">Fingerabdruck bestätigen</string>
     <string name="msg_447e183769">Thread-Position nach der Galerie</string>
-    <string name="msg_73e6c6a1eb">Eingeklappte Karten im Katalog anzeigen</string>
-    <string name="msg_68e954cc54">Eingeklappte Karten von Antworten anzeigen, die durch Auto-Ausblendregeln verborgen sind</string>
-    <string name="msg_19ac5fc829">Standardformularfelder und Anhangsverarbeitung</string>
     <string name="msg_e7108a2ce0">Nach der Verarbeitung wurde das Dateilimit überschritten oder ein ungültiges Format ausgewählt</string>
     <string name="msg_7ac63b1cc0">Nach der Verarbeitung wurde das lokale Anhangsspeicherlimit überschritten</string>
     <string name="msg_1d64154545">Nach dem Videoende</string>
@@ -311,7 +306,6 @@
     <string name="msg_926d2bea5a">Deckkraft der oberen Leiste</string>
     <string name="msg_b2a8fabc00">Deckkraft der unteren Leiste</string>
     <string name="msg_dafb7f79db">Deckkraft der Leisten</string>
-    <string name="msg_1dfa4517d8">Proxy für Foren, Vocaroo und GitHub</string>
     <string name="msg_f37d0cca6d">Proxy ist noch nicht bereit</string>
     <string name="msg_47de385149">Proxy unterstützt das ausgewählte Protokoll nicht</string>
     <string name="msg_1d58baca39">Proxy konnte keine Verbindung zur Ressource herstellen</string>
@@ -328,6 +322,7 @@
     <string name="msg_b70e318770">Auflösung</string>
     <string name="msg_8d38a23567">Rahmen</string>
     <string name="msg_c936f98809">Entpackte Kopie ist zu groß</string>
+    <string name="msg_d0de9cdeeb">Regulärer Ausdruck</string>
     <string name="msg_2c3944532b">Bearbeitung ist nur für Standbilder verfügbar</string>
     <string name="msg_d5f48a8360">Themenmodus</string>
     <string name="msg_72f931bda2">Sicherungskopie</string>
@@ -376,9 +371,7 @@
     <string name="msg_31d15ed6fa">Tag für neuen Thread</string>
     <string name="msg_12c95ead2a">Beitragstext bleibt erhalten</string>
     <string name="msg_6dcfc798dd">Thema des neuen Threads</string>
-    <string name="msg_47f8a197e9">Design, Textgröße, Beitragssymbole</string>
     <string name="msg_0065ab2fca">Technische Informationen</string>
-    <string name="msg_85470f70f7">Nur auf Дваче. Die Frage des Autors und Links zu Beiträgen bleiben erhalten.</string>
     <string name="msg_a1b7b5ddae">Thread geschlossen</string>
     <string name="msg_e3ba33c4a1">Thread an Архивач gesendet</string>
     <string name="msg_b582193825">Thread existiert bereits auf Архивач</string>
@@ -410,7 +403,6 @@
     <string name="msg_50abee79ae">Bildrate</string>
     <string name="msg_ecdd5c3dc1">Der Entwurf überschreitet die sichere Speichergröße.</string>
     <string name="msg_9e4c01239f">Anhänge werden gelesen …</string>
-    <string name="msg_95fe4f8082">Lesen, Verlauf und App-Sperre</string>
     <string name="msg_951e816a78">Verschlüsselung nicht verfügbar</string>
     <string name="msg_df12865c09">Schriftart</string>
     <string name="msg_3110202e1f">App-Schriftart</string>

@@ -32,8 +32,8 @@ internal fun MirrorSetting(
     val host = app.behavior.client.mirror
     val options =
         listOf(
-            "2ch.su",
             "2ch.org",
+            "2ch.su",
             "2ch.life",
             if (host in DEFAULT_MIRRORS) res.getString(L.ui_own_domain) else host,
         )

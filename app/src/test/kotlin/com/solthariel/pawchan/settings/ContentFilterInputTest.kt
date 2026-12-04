@@ -12,7 +12,7 @@ import org.junit.Test
 class ContentFilterInputTest {
     private val base = newContentFilterRule(defaultBoardAddress(), "голова дай денег")
 
-    @Test fun newRulesApplyToBothPostKindsWithNoRegexMode() {
+    @Test fun newRulesApplyToBothPostKindsAndStartAsAPhrase() {
         assertEquals(ContentFilterMode.PHRASE, base.mode)
         assertEquals(listOf("голова дай денег"), base.values)
         assertTrue(base.threads && base.comments)

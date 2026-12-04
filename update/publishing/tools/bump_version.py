@@ -12,6 +12,8 @@ from release_notes_format import explicit_sections, validate_notes
 
 SEMVER = re.compile(r"(0|[1-9][0-9]*)\.(0|[1-9][0-9]*)\.(0|[1-9][0-9]*)")
 MAX_VERSION_CODE = 2_100_000_000
+README_TITLE = re.compile(r"^# Pawchan .+$", re.MULTILINE)
+README_CODE = re.compile(r"^(Код версии Android \(`versionCode`\): \*\*)[0-9]+(\*\*\.)$", re.MULTILINE)
 
 
 def next_version(name, change):
@@ -26,6 +28,19 @@ def next_version(name, change):
     if change == "patch":
         return f"{major}.{minor}.{patch + 1}"
     raise ValueError("Change must be major, minor or patch")
+
+
+def readme_for(text, name, code):
+    """README title and versionCode follow the release; a README that cannot follow it is rejected before writes."""
+    if len(README_TITLE.findall(text)) != 1 or len(README_CODE.findall(text)) != 1:
+        raise ValueError("README.md must contain one '# Pawchan X.Y.Z' title and one versionCode line")
+    updated = README_TITLE.sub(f"# Pawchan {name}", text)
+    updated = README_CODE.sub(lambda match: f"{match.group(1)}{code}{match.group(2)}", updated)
+    if updated == text:
+        # README.md is one of the release files: an unchanged one would leave the release half prepared.
+        raise ValueError(f"README.md already names {name} ({code}); put the published version back, this command writes the new one")
+    # Resume rebuilds the previous README from `git show`, which drops outer blank lines: keep one canonical ending.
+    return updated.strip() + "\n"
 
 
 def prepare_release(project, change, notes, release_date):
@@ -51,6 +66,8 @@ def prepare_release(project, change, notes, release_date):
     if code > MAX_VERSION_CODE:
         raise ValueError("Android versionCode limit reached")
     notes = validate_notes(explicit_sections(notes.strip()))
+    readme_path = project / "README.md"
+    readme = readme_for(readme_path.read_text(encoding="utf-8"), name, code)
     changelog = publishing / "changelogs" / "ru" / f"{code}.txt"
     if changelog.exists():
         raise ValueError(f"Changelog already exists: {changelog.name}")
@@ -74,6 +91,7 @@ def prepare_release(project, change, notes, release_date):
     manifest_path.write_text(json.dumps(manifest, ensure_ascii=False, indent=2) + "\n", encoding="utf-8", newline="\n")
     (publishing / "release-request.json").write_text(
         json.dumps({"version": name, "code": code, "revision": 1}, indent=2) + "\n", encoding="utf-8", newline="\n")
+    readme_path.write_text(readme, encoding="utf-8", newline="\n")
     return name, code
 
 

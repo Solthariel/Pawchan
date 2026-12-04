@@ -14,10 +14,9 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.drawWithCache
 import androidx.compose.ui.graphics.drawOutline
 import androidx.compose.ui.platform.LocalResources
-import androidx.compose.ui.unit.dp
 import com.solthariel.pawchan.core.ui.CompactStatusNotice
-import com.solthariel.pawchan.core.ui.LocalBottomOverlayInset
 import com.solthariel.pawchan.core.ui.NoticeAction
+import com.solthariel.pawchan.core.ui.noticeBottomInset
 import com.solthariel.pawchan.core.ui.postContainerShape
 import kotlinx.coroutines.coroutineScope
 import kotlinx.coroutines.delay
@@ -74,8 +73,9 @@ internal fun BoxScope.FreshPostHighlight(fresh: Boolean) {
 }
 
 /**
- * Плашка о новых постах использует общий слой уведомлений поверх ленты,
- * не отнимает место у постов. Действие «Показать» ведёт к первому новому посту.
+ * Плашка о новых постах использует общий слой уведомлений поверх ленты, не отнимает место у постов и стоит
+ * на уровне экрана: там, где останавливается нижний индикатор обновления. Действие «Показать» ведёт к
+ * первому новому посту.
  */
 @Composable
 internal fun BoxScope.ThreadRefreshNoticeBar(
@@ -95,7 +95,7 @@ internal fun BoxScope.ThreadRefreshNoticeBar(
                     onShow(id)
                 }
             },
-        bottomInset = LocalBottomOverlayInset.current + 12.dp,
+        bottomInset = noticeBottomInset(),
         onDismiss = fresh::dismiss,
     )
 }

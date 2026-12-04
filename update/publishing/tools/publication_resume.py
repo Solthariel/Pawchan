@@ -11,7 +11,7 @@ from release_sequence import identity, read_history, validate_local
 def release_paths(code):
     return ['update/publishing/versions.json', 'update/publishing/manifest/data-v1.json',
             'update/publishing/release-request.json', f'update/publishing/changelogs/ru/{code}.txt',
-            'app/src/main/assets/settings-changelog.txt']
+            'app/src/main/assets/settings-changelog.txt', 'README.md']
 
 
 def changed_paths(git):
@@ -25,7 +25,7 @@ def reconstruct(root, git, base, latest, paths):
     """Require byte-equivalence (apart from CRLF) to the standard generator output."""
     with tempfile.TemporaryDirectory(prefix='pawchan-resume-check-') as folder:
         check = Path(folder)
-        inputs = paths[:3] + ['update/feed/history-v1.json']
+        inputs = paths[:3] + ['update/feed/history-v1.json', 'README.md']
         for name in inputs:
             p = check / name
             p.parent.mkdir(parents=True, exist_ok=True)
@@ -62,7 +62,7 @@ def inspect(root, git):
         raise ValueError('Unrelated source/staged/untracked changes; resume refuses to touch them')
     if changed:
         reconstruct(root, git, 'HEAD', latest, paths)
-        # Exactly these five files must comprise the pending release; no arbitrary staging.
+        # Exactly these six files must comprise the pending release; no arbitrary staging.
         if changed != set(paths):
             raise ValueError('Incomplete pending new release; inspect the files, do not bump again')
         if git('merge-base', 'origin/master', 'HEAD') != git('rev-parse', 'origin/master'):

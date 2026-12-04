@@ -113,6 +113,22 @@ class BoardsListUiTest {
     }
 
     @Test
+    fun allChipFillsEveryRowInAlphabeticalOrderAcrossCategories() {
+        val source = state()
+        val boards =
+            source.boards.take(7).mapIndexed { index, entry ->
+                entry.copy(category = if (index % 2 == 0) "Творчество" else "Тематика")
+            }
+        val all = source.copy(boards = boards).prepareBoardsList("", dimensions, 1f, categoryFilter = "")
+        val rows = all.rows.filterIsInstance<BoardListItem.GridRow>()
+        assertEquals(listOf(3, 3, 1), rows.map { it.boards.size })
+        assertEquals(
+            boards.map { it.address.board.value }.sorted(),
+            rows.flatMap { it.boards }.map { it.entry.address.board.value },
+        )
+    }
+
+    @Test
     fun categoryFilterCombinesWithSearchAndFavorites() {
         val source = state()
         val target = source.boards.first().copy(category = "Творчество")

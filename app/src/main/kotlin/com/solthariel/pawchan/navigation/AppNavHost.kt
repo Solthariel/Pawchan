@@ -173,7 +173,7 @@ private fun BindTabNavigation(
         pending?.let { url ->
             workspace?.ready?.first { it }
             incomingForumLink(url)?.let { navController.openIncomingLink(it, workspace) }
-            incoming?.consume(url)
+            incoming.consume(url)
         }
     }
     BackHandler(enabled = destinationRoute in TAB_ROUTES) { navController.navigateCatalogTab() }

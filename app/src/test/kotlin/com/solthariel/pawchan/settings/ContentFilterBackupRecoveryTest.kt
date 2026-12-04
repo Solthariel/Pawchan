@@ -4,7 +4,7 @@ import com.solthariel.pawchan.domain.filter.ContentFilterConditionSpec
 import com.solthariel.pawchan.domain.filter.ContentFilterMode
 import com.solthariel.pawchan.domain.filter.FilterBoundary
 import com.solthariel.pawchan.domain.filter.FilterTextMatch
-import com.solthariel.pawchan.domain.filter.isBuilderMode
+import com.solthariel.pawchan.domain.filter.isCurrentFilterMode
 import com.solthariel.pawchan.navigation.defaultBoardAddress
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertThrows
@@ -22,7 +22,7 @@ class ContentFilterBackupRecoveryTest {
     }
 
     @Test fun oldModesCannotBeExportedAsNewRules() {
-        ContentFilterMode.entries.filterNot { it.isBuilderMode }.forEach { mode ->
+        ContentFilterMode.entries.filterNot { it.isCurrentFilterMode }.forEach { mode ->
             val old = base.copy(condition = ContentFilterConditionSpec(mode, listOf("кот")))
             assertThrows(IllegalArgumentException::class.java) { encodeContentFilterBackup(listOf(old)) }
         }

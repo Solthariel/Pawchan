@@ -6,6 +6,7 @@ import com.solthariel.pawchan.domain.settings.AppSettings
 import com.solthariel.pawchan.domain.settings.AttachmentDefaults
 import com.solthariel.pawchan.domain.settings.ClientPreferences
 import com.solthariel.pawchan.domain.settings.ComposerField
+import com.solthariel.pawchan.domain.settings.ComposerPreferences
 import com.solthariel.pawchan.domain.settings.UploadNameMode
 import com.solthariel.pawchan.R.string as L
 
@@ -41,7 +42,7 @@ internal fun postingGroups(
                 }
             },
         ),
-        sageDefaultsGroup(preferences.defaultSage, update),
+        replyDefaultsGroup(preferences, update),
         SettingsGroup(
             res.getString(L.ui_new_attachments_by_default),
             listOf(
@@ -73,16 +74,25 @@ internal fun postingGroups(
     )
 }
 
-private fun sageDefaultsGroup(
-    enabled: Boolean,
+private fun replyDefaultsGroup(
+    preferences: ComposerPreferences,
     update: ((AppSettings) -> AppSettings) -> Unit,
 ): SettingsGroup =
     SettingsGroup(
         "Ответы",
         listOf(
-            SettingsItem.Toggle("Sage по умолчанию", "Если поддерживается сайтом", enabled) { on ->
+            SettingsItem.Toggle("Sage по умолчанию", "Если поддерживается сайтом", preferences.defaultSage) { on ->
                 update { current ->
                     current.withClient { it.copy(composer = it.composer.copy(defaultSage = on)) }
+                }
+            },
+            SettingsItem.Toggle(
+                "Начинать с заглавной",
+                "Первая буква предложения",
+                preferences.capitalizeSentences,
+            ) { on ->
+                update { current ->
+                    current.withClient { it.copy(composer = it.composer.copy(capitalizeSentences = on)) }
                 }
             },
         ),

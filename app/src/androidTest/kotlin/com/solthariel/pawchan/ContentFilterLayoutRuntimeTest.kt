@@ -25,7 +25,7 @@ import org.junit.Test
 class ContentFilterLayoutRuntimeTest {
     @get:Rule val compose = createComposeRule()
 
-    @Test fun builderOffersOnlyThreeModesAndNoRemovedTargets() {
+    @Test fun builderOffersThreeLiteralModesTheExpressionModeAndNoRemovedTargets() {
         val rule = newContentFilterRule(defaultBoardAddress(), "кот")
         compose.setContent {
             MaterialTheme {
@@ -44,7 +44,7 @@ class ContentFilterLayoutRuntimeTest {
         compose.onNodeWithText("Комментарии").performScrollTo().assertExists()
         compose.onNodeWithText("Все посты").performScrollTo().assertExists()
         compose.onNodeWithText("Ответы").assertDoesNotExist()
-        compose.onNodeWithText("Регулярное выражение").assertDoesNotExist()
+        compose.onNodeWithText("Регулярное выражение").performScrollTo().assertExists()
         compose.onNodeWithContentDescription("Копировать").assertDoesNotExist()
     }
 

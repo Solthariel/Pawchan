@@ -13,8 +13,11 @@ data class ClientPreferences(
     val mirror: String get() = connection.preferredHost
 }
 
+/** Домен 2ch, с которого начинает новая установка; уже сохранённый домен при обновлении не меняется. */
+const val DEFAULT_FORUM_HOST = "2ch.org"
+
 data class ForumConnectionPreferences(
-    val preferredHost: String = "2ch.su",
+    val preferredHost: String = DEFAULT_FORUM_HOST,
     val automaticFallback: Boolean = true,
 )
 
@@ -28,6 +31,8 @@ data class ComposerPreferences(
     val hiddenFields: Set<ComposerField> = emptySet(),
     val attachments: AttachmentDefaults = AttachmentDefaults(),
     val defaultSage: Boolean = false,
+    /** Клавиатура начинает предложения с заглавной; по умолчанию выключено, как раньше. */
+    val capitalizeSentences: Boolean = false,
 )
 
 data class AttachmentDefaults(
@@ -58,6 +63,8 @@ data class MediaPreferences(
     val clearCacheOnExit: Boolean = false,
     val preloadVideo: Boolean = false,
     val preloadImages: ImagePreload = ImagePreload.ALWAYS,
+    /** Видео, открытое нажатием, запускается сразу; выключено — ждёт кнопки воспроизведения. */
+    val playOnOpen: Boolean = true,
 )
 
 data class ReadingPreferences(
@@ -65,4 +72,6 @@ data class ReadingPreferences(
     val rememberPosition: Boolean = true,
     val navigation: NavigationPreferences = NavigationPreferences(),
     val typography: TypographyPreferences = TypographyPreferences(),
+    /** Избранный тред сам сменяется новым, когда в нём объявляют перекат. */
+    val followRollovers: Boolean = true,
 )

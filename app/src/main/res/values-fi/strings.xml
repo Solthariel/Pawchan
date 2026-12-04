@@ -85,7 +85,6 @@
     <string name="interface_language">Käyttöliittymän kieli</string>
     <string name="ui_replies_6b38">%1$s, vastauksia: %2$d</string>
     <string name="ui_retry_e94c">%1$s. Yritä uudelleen</string>
-    <string name="ui_count">%1$s: määrä</string>
     <string name="ui_postcount_statistics_on_sending">/postcount — tilastot lähetyksen yhteydessä</string>
     <string name="ui_jpeg_png_without_rotating_the">JPEG/PNG, älä kierrä kuvaa</string>
     <string name="ui_sage_by_default">Sage oletuksena</string>
@@ -95,10 +94,10 @@
     <string name="ui_zip_files_and_regular_uploads">ZIP-tiedostot ja tavalliset lataukset säilyvät.</string>
     <string name="ui_auto_select_mirror">Valitse peilipalvelin automaattisesti</string>
     <string name="ui_autostart_when_swiping">Käynnistä automaattisesti pyyhkäistäessä</string>
+    <string name="ui_autostart_when_opened">Käynnistä automaattisesti avattaessa</string>
     <string name="ui_auto_hide">Piilota automaattisesti</string>
     <string name="ui_address">Osoite</string>
     <string name="ui_archiver">Arkistoija</string>
-    <string name="ui_no_tabs_drafts_downloaded_files">Ei välilehtiä, luonnoksia, ladattuja tiedostoja, kirjautumista eikä sovelluksen PIN-koodia.</string>
     <string name="ui_no_media">Ei mediaa</string>
     <string name="ui_no_mobile_data">Ei mobiilidataa</string>
     <string name="ui_security">Turvallisuus</string>
@@ -119,11 +118,8 @@
     <string name="ui_enter_tag">Anna tunniste…</string>
     <string name="ui_component_versions">Komponenttiversiot</string>
     <string name="ui_version_be04">Versio</string>
-    <string name="ui_version">"Versio "</string>
-    <string name="ui_version_and_updates">Versio ja päivitykset</string>
     <string name="ui_video_without_sound">Äänetön video</string>
     <string name="ui_including_watched_threads">Seuratut viestiketjut mukaan lukien</string>
-    <string name="ui_enabled">Käytössä</string>
     <string name="ui_enable_rule">Ota sääntö ”%1$s” käyttöön</string>
     <string name="ui_instead_of_pin">PIN-koodin sijaan</string>
     <string name="ui_restore_last_screen">Palauta viimeinen näyttö</string>
@@ -191,13 +187,19 @@
     <string name="ui_backup_protection">Varmuuskopion suojaus</string>
     <string name="ui_four_digit_pin_protection">Nelinumeroisen PIN-koodin suojaus</string>
     <string name="ui_protect_backup_with_a_password">Suojaa varmuuskopio salasanalla</string>
-    <string name="ui_video_sound_page_flipping_gallery">Videon ääni, sivujen selaus, galleria</string>
     <string name="ui_green">Vihreä</string>
     <string name="ui_mirror_unavailable_switched_to">Peilipalvelin ei ole käytettävissä. Vaihdettiin palvelimeen %1$s</string>
     <string name="ui_site_mirror">Sivuston peili</string>
     <string name="ui_post_badges">Viestien merkit</string>
     <string name="ui_favorites_open_pages_drafts_and">Suosikit, avoimet sivut, luonnokset ja tallennetut ketjut säilyvät.</string>
-    <string name="ui_favorite_threads">Suosikkiketjut</string>
+    <string name="ui_favorites_tab">Suosikit</string>
+    <string name="ui_follow_rollovers">Seuraa jatkoketjuja</string>
+    <string name="ui_follow_rollovers_summary">Korvaa suosikkiketju</string>
+    <string name="ui_forum_swipe">Vaihda foorumia pyyhkäisemällä</string>
+    <string name="ui_forum_swipe_summary">Luettelossa ja lautaluettelossa</string>
+    <string name="ui_capitalize_sentences">Aloita isolla kirjaimella</string>
+    <string name="ui_capitalize_hint">Virkkeen ensimmäinen kirjain</string>
+    <string name="ui_rollover_followed">Jatko: ”%1$s” on nyt suosikeissa</string>
     <string name="ui_changes_will_be_lost">Muutokset menetetään.</string>
     <string name="ui_change_pin">Vaihda PIN</string>
     <string name="ui_change_hash">Vaihda tiiviste</string>
@@ -210,7 +212,7 @@
     <string name="ui_check_interval">Tarkistusväli</string>
     <string name="ui_interface">Käyttöliittymä</string>
     <string name="ui_separate_exceptions_with_commas_or">Erota poikkeukset pilkuilla tai uusilla riveillä.</string>
-    <string name="ui_uses_additional_traffic">Käyttää lisäliikennettä</string>
+    <string name="ui_uses_additional_traffic">Käyttää enemmän dataa</string>
     <string name="ui_history">Historia</string>
     <string name="ui_history_cleared">Historia tyhjennetty</string>
     <string name="ui_history_empty">Historia on tyhjä</string>
@@ -228,7 +230,6 @@
     <string name="ui_red">Punainen</string>
     <string name="ui_cache">Välimuisti</string>
     <string name="ui_lighter">Vaaleampi</string>
-    <string name="ui_cache_limit_and_clearing_backups">Välimuistin raja ja tyhjennys, varmuuskopiot, tilastot</string>
     <string name="ui_cache_limit">Välimuistin raja</string>
     <string name="ui_licenses">Käyttöoikeudet</string>
     <string name="ui_foss_licenses">FOSS-käyttöoikeudet</string>
@@ -244,6 +245,7 @@
     <string name="ui_proxy_menu">Välityspalvelinvalikko</string>
     <string name="ui_saved_copies_menu">Tallennettujen kopioiden valikko</string>
     <string name="ui_statistics_menu">Tilastovalikko</string>
+    <string name="ui_statistics_since">Ensimmäiset tiedot: %1$s</string>
     <string name="ui_pages_menu">Sivuvalikko</string>
     <string name="ui_thread_menu">Ketjuvalikko</string>
     <string name="ui_month">Kuukausi</string>
@@ -311,7 +313,6 @@
     <string name="ui_replies">Vastaukset</string>
     <string name="ui_open_media_saved_threads_drafts">Avoimet mediat, tallennetut ketjut, luonnokset ja ladatut tiedostot säilyvät.</string>
     <string name="ui_open_thread">Avoin ketju</string>
-    <string name="ui_open_thread_favorites_replies_and">Avoin ketju, suosikit, vastaukset ja ilmoitukset</string>
     <string name="ui_open">Avaa</string>
     <string name="ui_open_on_github">Avaa GitHubissa</string>
     <string name="ui_open_saved_copy">Avaa tallennettu kopio</string>
@@ -364,9 +365,8 @@
     <string name="ui_show_password">Näytä salasana</string>
     <string name="ui_show_anonymous">Näytä ”Anonyymi”</string>
     <string name="ui_show_form_fields">Näytä lomakekentät</string>
-    <string name="ui_show_collapsed_cards_in_catalog">Näytä luettelon kutistetut kortit</string>
-    <string name="ui_show_collapsed_cards_of_replies">Näytä automaattisten piilotussääntöjen piilottamien vastausten kutistetut kortit</string>
-    <string name="ui_default_form_fields_and_attachment">Lomakekentät ja liitteiden oletuskäsittely</string>
+    <string name="ui_show_collapsed_cards_in_catalog">Kutistetut kortit luettelossa</string>
+    <string name="ui_show_collapsed_cards_of_replies">Kutistetut kortit ketjussa</string>
     <string name="ui_got_it">Selvä</string>
     <string name="ui_port">Portti</string>
     <string name="ui_after_video_ends">Videon päätyttyä</string>
@@ -380,7 +380,6 @@
     <string name="ui_auto_hide_rules">Automaattiset piilotussäännöt</string>
     <string name="ui_post_and_thread_hiding_rules">Viestien ja ketjujen piilotussäännöt</string>
     <string name="ui_auto_hide_rule">Automaattinen piilotussääntö</string>
-    <string name="ui_rule_enabled">Sääntö käytössä</string>
     <string name="ui_preload_next_video">Esilataa seuraava video</string>
     <string name="ui_preload_images">Esilataa kuvat</string>
     <string name="ui_preview">Esikatselu</string>
@@ -413,8 +412,6 @@
     <string name="ui_proxy">Välityspalvelin</string>
     <string name="ui_proxy_for_forums_vocaroo_and">Välityspalvelin foorumeille, Vocaroolle ja GitHubille</string>
     <string name="ui_no_proxies_found">Välityspalvelimia ei löytynyt</string>
-    <string name="ui_view">Näkymä</string>
-    <string name="ui_expand_remaining">Laajenna loput (%1$d)</string>
     <string name="ui_image_size">Kuvan koko</string>
     <string name="ui_text_size">Tekstin koko</string>
     <string name="ui_allow_notifications">Salli ilmoitukset</string>
@@ -435,7 +432,6 @@
     <string name="ui_reset_statistics">Nollaa tilastot</string>
     <string name="ui_reset_statistics_8e37">Nollataanko tilastot?</string>
     <string name="ui_reset_counters">Nollaa laskurit</string>
-    <string name="ui_collapse">Kutista</string>
     <string name="ui_collapse_auto_hidden_threads">Kutista automaattisesti piilotetut ketjut</string>
     <string name="ui_light">Vaalea</string>
     <string name="ui_own_domain">Oma verkkotunnus</string>
@@ -485,10 +481,9 @@
     <string name="ui_this_is_what_the_text">Tältä teksti näyttää</string>
     <string name="ui_post_text_remains">Viestien teksti säilyy</string>
     <string name="ui_text_from_image">Kuvan teksti</string>
-    <string name="ui_theme_text_size_post_icons">Teema, tekstin koko, viestikuvakkeet</string>
     <string name="ui_technical_information">Tekniset tiedot</string>
     <string name="ui_wi_fi_only">Vain Wi-Fi</string>
-    <string name="ui_only_on_the_author_s">Vain Дваче. Tekijän kysymys ja linkit viesteihin säilyvät.</string>
+    <string name="ui_only_on_the_author_s">Tekijän kysymys säilyy</string>
     <string name="ui_thread_no">Viestiketju nro %1$d</string>
     <string name="ui_threads">Ketjut</string>
     <string name="ui_threads_and_catalog">Ketjut ja luettelo</string>
@@ -519,7 +514,6 @@
     <string name="ui_part_of_word">Sanan osa</string>
     <string name="ui_reading_and_history">Lukeminen ja historia</string>
     <string name="ui_reading_folder">Luetaan kansiota…</string>
-    <string name="ui_reading_history_and_app_lock">Lukeminen, historia ja sovelluksen lukitus</string>
     <string name="ui_what_to_restore">Mitä palautetaan?</string>
     <string name="ui_what_to_search">Mitä haetaan</string>
     <string name="ui_what_to_save">Mitä tallennetaan?</string>
@@ -546,7 +540,6 @@
     <string name="ui_keyboard_group">Näppäimistö</string>
     <string name="ui_auto_open_keyboard">Avaa näppäimistö heti</string>
     <string name="ui_show_on_screen_named">Näytä näytöllä: %1$s</string>
-    <string name="ui_hidden_in_menu_hint">Piilotetut linkit jäävät valikkoon ⋮</string>
     <string name="ui_cookies">Evästeet</string>
     <string name="ui_cookies_summary">Näytä, estä ja poista</string>
     <string name="ui_cookies_empty">Ei evästeitä</string>
@@ -563,4 +556,17 @@
     <string name="ui_keyboard_search">Haku</string>
     <string name="ui_keyboard_board">Laudan valinta</string>
     <string name="ui_keyboard_composer">Uusi viesti</string>
+    <string name="ui_section_general_summary">Käynnistys, lukeminen ja lukitus</string>
+    <string name="ui_section_interface_summary">Kieli, teema, fontti ja palkit</string>
+    <string name="ui_section_threads_summary">Viestit, päivitys ja ilmoitukset</string>
+    <string name="ui_section_media_summary">Video, galleria ja lataukset</string>
+    <string name="ui_section_posting_summary">Vastauslomake ja liitteet</string>
+    <string name="ui_section_network_summary">Sivuston peili ja välityspalvelin</string>
+    <string name="ui_section_storage_summary">Välimuisti ja varmuuskopiot</string>
+    <string name="ui_section_about_summary">Versio, päivitykset ja tilastot</string>
+    <string name="ui_select">Valitse</string>
+    <string name="ui_selected">Valittu: %1$d</string>
+    <string name="ui_clear_selection">Tyhjennä valinta</string>
+    <string name="ui_select_all">Valitse kaikki</string>
+    <string name="ui_delete_selected">Poistetaanko valitut?</string>
 </resources>

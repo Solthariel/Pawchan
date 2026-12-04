@@ -2,7 +2,6 @@
 <resources>
     <string name="ui_replies_6b38">%1$s, ответов: %2$d</string>
     <string name="ui_retry_e94c">%1$s. Повторить</string>
-    <string name="ui_count">%1$s: количество</string>
     <string name="ui_postcount_statistics_on_sending">/postcount — статистика при отправке</string>
     <string name="ui_jpeg_png_without_rotating_the">JPEG/PNG, без поворота снимка</string>
     <string name="ui_sage_by_default">Sage по умолчанию</string>
@@ -12,10 +11,10 @@
     <string name="ui_zip_files_and_regular_uploads">ZIP-файлы и обычные загрузки останутся.</string>
     <string name="ui_auto_select_mirror">Автовыбор зеркала</string>
     <string name="ui_autostart_when_swiping">Автозапуск при перелистывании</string>
+    <string name="ui_autostart_when_opened">Автозапуск при открытии</string>
     <string name="ui_auto_hide">Автоскрытие</string>
     <string name="ui_address">Адрес</string>
     <string name="ui_archiver">Архивач</string>
-    <string name="ui_no_tabs_drafts_downloaded_files">Без вкладок, черновиков, скачанных файлов, авторизации и PIN приложения.</string>
     <string name="ui_no_media">Без медиа</string>
     <string name="ui_no_mobile_data">Без мобильного интернета</string>
     <string name="ui_security">Безопасность</string>
@@ -36,11 +35,8 @@
     <string name="ui_enter_tag">Введите тег…</string>
     <string name="ui_component_versions">Версии компонентов</string>
     <string name="ui_version_be04">Версия</string>
-    <string name="ui_version">"Версия "</string>
-    <string name="ui_version_and_updates">Версия и обновления</string>
     <string name="ui_video_without_sound">Видео без звука</string>
     <string name="ui_including_watched_threads">Включая отслеживаемые треды</string>
-    <string name="ui_enabled">Включено</string>
     <string name="ui_enable_rule">Включить правило «%1$s»</string>
     <string name="ui_instead_of_pin">Вместо PIN-кода</string>
     <string name="ui_restore_last_screen">Восстанавливать последний экран</string>
@@ -108,13 +104,19 @@
     <string name="ui_backup_protection">Защита резервной копии</string>
     <string name="ui_four_digit_pin_protection">Защита четырёхзначным PIN-кодом</string>
     <string name="ui_protect_backup_with_a_password">Защитить копию паролем</string>
-    <string name="ui_video_sound_page_flipping_gallery">Звук видео, перелистывание, галерея</string>
     <string name="ui_green">Зелёный</string>
     <string name="ui_mirror_unavailable_switched_to">Зеркало недоступно. Переключено на %1$s</string>
     <string name="ui_site_mirror">Зеркало сайта</string>
     <string name="ui_post_badges">Значки постов</string>
     <string name="ui_favorites_open_pages_drafts_and">Избранное, открытые страницы, черновики и сохранённые треды останутся.</string>
-    <string name="ui_favorite_threads">Избранные треды</string>
+    <string name="ui_favorites_tab">Избранное</string>
+    <string name="ui_follow_rollovers">Следовать за перекатами</string>
+    <string name="ui_follow_rollovers_summary">Заменять тред в избранном</string>
+    <string name="ui_forum_swipe">Смена форума свайпом</string>
+    <string name="ui_forum_swipe_summary">В каталоге и на экране досок</string>
+    <string name="ui_capitalize_sentences">Начинать с заглавной</string>
+    <string name="ui_capitalize_hint">Первая буква предложения</string>
+    <string name="ui_rollover_followed">Перекат: в избранном «%1$s»</string>
     <string name="ui_changes_will_be_lost">Изменения будут потеряны.</string>
     <string name="ui_change_pin">Изменить PIN-код</string>
     <string name="ui_change_hash">Изменять хэш</string>
@@ -127,7 +129,7 @@
     <string name="ui_check_interval">Интервал проверки</string>
     <string name="ui_interface">Интерфейс</string>
     <string name="ui_separate_exceptions_with_commas_or">Исключения разделяйте запятыми или с новой строки.</string>
-    <string name="ui_uses_additional_traffic">Использует дополнительный трафик</string>
+    <string name="ui_uses_additional_traffic">Тратит больше трафика</string>
     <string name="ui_history">История</string>
     <string name="ui_history_cleared">История очищена</string>
     <string name="ui_history_empty">История пуста</string>
@@ -145,7 +147,6 @@
     <string name="ui_red">Красный</string>
     <string name="ui_cache">Кэш</string>
     <string name="ui_lighter">Легче</string>
-    <string name="ui_cache_limit_and_clearing_backups">Лимит и очистка кэша, резервные копии, статистика</string>
     <string name="ui_cache_limit">Лимит кэша</string>
     <string name="ui_licenses">Лицензии</string>
     <string name="ui_foss_licenses">Лицензии FOSS</string>
@@ -161,6 +162,7 @@
     <string name="ui_proxy_menu">Меню прокси</string>
     <string name="ui_saved_copies_menu">Меню сохранённых копий</string>
     <string name="ui_statistics_menu">Меню статистики</string>
+    <string name="ui_statistics_since">Первые данные: %1$s</string>
     <string name="ui_pages_menu">Меню страниц</string>
     <string name="ui_thread_menu">Меню треда</string>
     <string name="ui_month">Месяц</string>
@@ -228,7 +230,6 @@
     <string name="ui_replies">Ответы</string>
     <string name="ui_open_media_saved_threads_drafts">Открытые медиа, сохранённые треды, черновики и скачанные документы останутся.</string>
     <string name="ui_open_thread">Открытый тред</string>
-    <string name="ui_open_thread_favorites_replies_and">Открытый тред, избранное, ответы и уведомления</string>
     <string name="ui_open">Открыть</string>
     <string name="ui_open_on_github">Открыть на GitHub</string>
     <string name="ui_open_saved_copy">Открыть сохранённую копию</string>
@@ -281,9 +282,8 @@
     <string name="ui_show_password">Показать пароль</string>
     <string name="ui_show_anonymous">Показывать «Аноним»</string>
     <string name="ui_show_form_fields">Показывать поля формы</string>
-    <string name="ui_show_collapsed_cards_in_catalog">Показывать свёрнутые карточки в каталоге</string>
-    <string name="ui_show_collapsed_cards_of_replies">Показывать свёрнутые карточки ответов, скрытых правилами автоскрытия</string>
-    <string name="ui_default_form_fields_and_attachment">Поля формы и обработка вложений по умолчанию</string>
+    <string name="ui_show_collapsed_cards_in_catalog">Свёрнутые карточки в каталоге</string>
+    <string name="ui_show_collapsed_cards_of_replies">Свёрнутые карточки в треде</string>
     <string name="ui_got_it">Понятно</string>
     <string name="ui_port">Порт</string>
     <string name="ui_after_video_ends">После окончания видео</string>
@@ -297,7 +297,6 @@
     <string name="ui_auto_hide_rules">Правила автоскрытия</string>
     <string name="ui_post_and_thread_hiding_rules">Правила скрытия постов и тредов</string>
     <string name="ui_auto_hide_rule">Правило автоскрытия</string>
-    <string name="ui_rule_enabled">Правило включено</string>
     <string name="ui_preload_next_video">Предзагружать следующее видео</string>
     <string name="ui_preload_images">Предзагрузка изображений</string>
     <string name="ui_preview">Предпросмотр</string>
@@ -330,8 +329,6 @@
     <string name="ui_proxy">Прокси</string>
     <string name="ui_proxy_for_forums_vocaroo_and">Прокси для форумов, Vocaroo и GitHub</string>
     <string name="ui_no_proxies_found">Прокси не найдены</string>
-    <string name="ui_view">Просмотр</string>
-    <string name="ui_expand_remaining">Развернуть остальные (%1$d)</string>
     <string name="ui_image_size">Размер изображения</string>
     <string name="ui_text_size">Размер текста</string>
     <string name="ui_allow_notifications">Разрешить уведомления</string>
@@ -352,7 +349,6 @@
     <string name="ui_reset_statistics">Сбросить статистику</string>
     <string name="ui_reset_statistics_8e37">Сбросить статистику?</string>
     <string name="ui_reset_counters">Сбросить счётчики</string>
-    <string name="ui_collapse">Свернуть</string>
     <string name="ui_collapse_auto_hidden_threads">Свернуть автоскрытые треды</string>
     <string name="ui_light">Светлый</string>
     <string name="ui_own_domain">Свой домен</string>
@@ -402,10 +398,9 @@
     <string name="ui_this_is_what_the_text">Так выглядит текст</string>
     <string name="ui_post_text_remains">Текст постов остаётся</string>
     <string name="ui_text_from_image">Текст с картинки</string>
-    <string name="ui_theme_text_size_post_icons">Тема, размер текста, значки постов</string>
     <string name="ui_technical_information">Техническая информация</string>
     <string name="ui_wi_fi_only">Только Wi-Fi</string>
-    <string name="ui_only_on_the_author_s">Только на Дваче. Вопрос автора и ссылки на посты остаются.</string>
+    <string name="ui_only_on_the_author_s">Вопрос автора остаётся</string>
     <string name="ui_thread_no">Тред №%1$d</string>
     <string name="ui_threads">Треды</string>
     <string name="ui_threads_and_catalog">Треды и каталог</string>
@@ -436,7 +431,6 @@
     <string name="ui_part_of_word">Часть слова</string>
     <string name="ui_reading_and_history">Чтение и история</string>
     <string name="ui_reading_folder">Чтение папки…</string>
-    <string name="ui_reading_history_and_app_lock">Чтение, история и блокировка приложения</string>
     <string name="ui_what_to_restore">Что восстановить?</string>
     <string name="ui_what_to_search">Что искать</string>
     <string name="ui_what_to_save">Что сохранить?</string>
@@ -463,7 +457,6 @@
     <string name="ui_keyboard_group">Клавиатура</string>
     <string name="ui_auto_open_keyboard">Сразу открывать клавиатуру</string>
     <string name="ui_show_on_screen_named">Показывать на экране: %1$s</string>
-    <string name="ui_hidden_in_menu_hint">Скрытые ссылки остаются в меню ⋮</string>
     <string name="ui_cookies">Куки</string>
     <string name="ui_cookies_summary">Просмотр, блокировка и удаление</string>
     <string name="ui_cookies_empty">Куки нет</string>
@@ -480,4 +473,17 @@
     <string name="ui_keyboard_search">Поиск</string>
     <string name="ui_keyboard_board">Выбор доски</string>
     <string name="ui_keyboard_composer">Новое сообщение</string>
+    <string name="ui_section_general_summary">Запуск, чтение и блокировка</string>
+    <string name="ui_section_interface_summary">Язык, тема, шрифт и панели</string>
+    <string name="ui_section_threads_summary">Посты, обновление и уведомления</string>
+    <string name="ui_section_media_summary">Видео, галерея и загрузки</string>
+    <string name="ui_section_posting_summary">Форма ответа и вложения</string>
+    <string name="ui_section_network_summary">Зеркало сайта и прокси</string>
+    <string name="ui_section_storage_summary">Кэш и резервные копии</string>
+    <string name="ui_section_about_summary">Версия, обновления и статистика</string>
+    <string name="ui_select">Выделить</string>
+    <string name="ui_selected">Выбрано: %1$d</string>
+    <string name="ui_clear_selection">Отменить выделение</string>
+    <string name="ui_select_all">Выделить все</string>
+    <string name="ui_delete_selected">Удалить выбранное?</string>
 </resources>

@@ -5,6 +5,7 @@ import android.content.Context
 import android.content.Intent
 import android.graphics.Bitmap
 import android.util.LruCache
+import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -43,21 +44,21 @@ import androidx.lifecycle.viewmodel.compose.viewModel
 import androidx.work.WorkInfo
 import androidx.work.WorkManager
 import com.solthariel.pawchan.PawchanApplication
-import com.solthariel.pawchan.catalog.CatalogIconButton
-import com.solthariel.pawchan.core.ui.ActionMenuItem
 import com.solthariel.pawchan.core.ui.AppAlertDialog
 import com.solthariel.pawchan.core.ui.FloatingTopChrome
 import com.solthariel.pawchan.core.ui.LocalBottomOverlayInset
 import com.solthariel.pawchan.core.ui.LocalTopOverlayInset
-import com.solthariel.pawchan.core.ui.ModalDropdownMenu
 import com.solthariel.pawchan.core.ui.TransientNotice
-import com.solthariel.pawchan.core.ui.UiIconKind
 import com.solthariel.pawchan.domain.model.ThreadAddress
 import com.solthariel.pawchan.infrastructure.media.MediaDownloadQueue
 import com.solthariel.pawchan.library.LibraryEmpty
-import com.solthariel.pawchan.library.LibraryToolbar
 import com.solthariel.pawchan.library.LibraryToolbarActions
 import com.solthariel.pawchan.library.LibraryToolbarState
+import com.solthariel.pawchan.library.RowPicker
+import com.solthariel.pawchan.library.SelectionDeleteHost
+import com.solthariel.pawchan.library.SelectionMark
+import com.solthariel.pawchan.library.rememberListPicking
+import com.solthariel.pawchan.library.selectionRowColor
 import com.solthariel.pawchan.navigation.AppRoute
 import com.solthariel.pawchan.navigation.chrome.AppBottomActions
 import com.solthariel.pawchan.navigation.chrome.AppBottomDestination
@@ -99,18 +100,15 @@ internal fun DownloadsScreen(
     val resolved = prepared?.resolved.orEmpty()
     ReconcileDownloads(store, prepared?.source.orEmpty(), resolved)
     val visible = prepared?.visible
+    val picking = rememberListPicking(remember(visible) { visible.orEmpty().finishedIds() })
     AppNavigationWorkspace(actions = bottomActions, selected = AppBottomDestination.THREADS, floatingTop = true) {
         FloatingTopChrome(toolbar = {
-            LibraryToolbar(
+            DownloadsToolbar(
                 LibraryToolbarState(stringResource(L.ui_downloads), visible?.size, query, false),
-                LibraryToolbarActions(
-                    onBack,
-                    { query = it },
-                    extraMenu = {
-                        DownloadsMenu(resolved.any { it.status in FINISHED_STATUSES }) { confirmClear = true }
-                    },
-                ),
-            )
+                LibraryToolbarActions(onBack, { query = it }),
+                picking,
+                resolved.any { it.status in FINISHED_STATUSES },
+            ) { confirmClear = true }
         }) {
             DownloadList(
                 visible = if (history is DownloadHistoryState.Content) visible else null,
@@ -118,9 +116,11 @@ internal fun DownloadsScreen(
                 thumbnails = thumbnails,
                 onSelect = { selected = it },
                 onOpen = { record -> openDownloadedFile(context, record, scope) { notice = it } },
+                picker = picking.picker,
             )
         }
     }
+    SelectionDeleteHost(picking) { ids -> scope.launch(Dispatchers.IO) { ids.forEach(store::remove) } }
     selected?.let { item ->
         DownloadSelection(item, resolved, queue, DownloadNavigation(onThread, onArchive), { selected = null }) {
             notice = it
@@ -152,6 +152,9 @@ private fun DownloadRefreshNotice(
     }
 }
 
+/** Убрать из списка можно только завершённые загрузки, как и в «Очистить историю»; файлы остаются. */
+private fun List<DownloadRecord>.finishedIds(): List<String> = filter { it.status in FINISHED_STATUSES }.map { it.id }
+
 @Composable
 private fun DownloadSelection(
     item: DownloadRecord,
@@ -173,6 +176,7 @@ internal fun DownloadList(
     onSelect: (DownloadRecord) -> Unit,
     onOpen: (DownloadRecord) -> Unit,
     loadError: Boolean = false,
+    picker: RowPicker<String>? = null,
 ) {
     val res = LocalResources.current
 
@@ -193,7 +197,11 @@ internal fun DownloadList(
                 ),
         ) {
             items(visible, key = { it.id }, contentType = { "download-row" }) { record ->
-                DownloadRow(record, thumbnails, { onSelect(record) }, { onOpen(record) })
+                val selected = picker != null && record.id in picker.keys
+                val pick: (() -> Unit)? = picker?.let { chosen -> { chosen.toggle(record.id) } }
+                Column(Modifier.background(selectionRowColor(selected))) {
+                    DownloadRow(record, thumbnails, pick ?: { onSelect(record) }, pick ?: { onOpen(record) }, selected)
+                }
             }
         }
     }
@@ -331,6 +339,7 @@ private fun DownloadRow(
     thumbnails: LruCache<String, Bitmap>,
     onClick: () -> Unit,
     onOpen: () -> Unit,
+    selected: Boolean,
 ) {
     val res = LocalResources.current
 
@@ -380,27 +389,9 @@ private fun DownloadRow(
                 color = MaterialTheme.colorScheme.onSurfaceVariant,
             )
         }
+        SelectionMark(selected, Modifier.padding(start = 8.dp))
     }
     HorizontalDivider()
-}
-
-@Composable
-private fun DownloadsMenu(
-    canClear: Boolean,
-    onClear: () -> Unit,
-) {
-    val res = LocalResources.current
-
-    var open by remember { mutableStateOf(false) }
-    Box {
-        CatalogIconButton(UiIconKind.MORE, res.getString(L.ui_menu)) { open = true }
-        ModalDropdownMenu(open, { open = false }) {
-            ActionMenuItem(res.getString(L.ui_clear_history), {
-                open = false
-                onClear()
-            }, enabled = canClear)
-        }
-    }
 }
 
 private val FINISHED_STATUSES = setOf(DownloadStatus.SUCCEEDED, DownloadStatus.FAILED, DownloadStatus.CANCELLED)

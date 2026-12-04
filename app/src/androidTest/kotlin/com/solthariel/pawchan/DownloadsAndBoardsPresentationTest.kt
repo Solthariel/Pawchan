@@ -36,6 +36,7 @@ import com.solthariel.pawchan.downloads.DownloadThumbnail
 import com.solthariel.pawchan.library.LibraryToolbar
 import com.solthariel.pawchan.library.LibraryToolbarActions
 import com.solthariel.pawchan.library.LibraryToolbarState
+import com.solthariel.pawchan.library.RowPicker
 import org.junit.Assert.assertEquals
 import org.junit.Rule
 import org.junit.Test
@@ -71,6 +72,31 @@ class DownloadsAndBoardsPresentationTest {
         }
         compose.onNodeWithContentDescription("Предпросмотр недоступен").performClick()
         compose.runOnIdle { assertEquals(1, opened) }
+    }
+
+    @Test fun selectionModeTogglesADownloadInsteadOfOpeningItsMenu() {
+        var menus = 0
+        val toggled = mutableListOf<String>()
+        val record =
+            DownloadRecord(
+                "1",
+                "https://example.test/a.jpg",
+                "content://missing/a",
+                "a.jpg",
+                DownloadOrigin(null, null),
+                0L,
+                DownloadStatus.SUCCEEDED,
+            )
+        compose.setContent {
+            MaterialTheme {
+                DownloadList(listOf(record), LruCache(4), { menus++ }, {}, picker = RowPicker(setOf("1")) { toggled += it })
+            }
+        }
+        compose.onNodeWithText("a.jpg").performClick()
+        compose.runOnIdle {
+            assertEquals(listOf("1"), toggled)
+            assertEquals(0, menus)
+        }
     }
 
     @Test fun initialDownloadsStateDoesNotClaimHistoryIsEmpty() {

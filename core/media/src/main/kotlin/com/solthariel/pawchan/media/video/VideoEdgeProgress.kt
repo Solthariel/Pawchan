@@ -7,11 +7,12 @@ import androidx.compose.foundation.layout.absoluteOffset
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.navigationBarsIgnoringVisibility
 import androidx.compose.foundation.layout.size
-import androidx.compose.material3.ColorScheme
 import androidx.compose.runtime.Composable
+import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.geometry.Size
+import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.platform.LocalLayoutDirection
 import androidx.compose.ui.platform.LocalResources
@@ -36,7 +37,6 @@ import com.solthariel.pawchan.core.media.R.string as L
 internal fun VideoEdgeProgress(
     state: VideoPlaybackStatus,
     controlsVisible: Boolean,
-    colors: ColorScheme,
     aspect: Double?,
     modifier: Modifier = Modifier,
     speed: Float = 1f,
@@ -45,8 +45,6 @@ internal fun VideoEdgeProgress(
     if (!showVideoEdgeProgress(state, controlsVisible)) return
     val position = rememberSmoothVideoPosition(state, speed)
     val target = videoEdgeProgressFraction(state.timeline)
-    val active = videoEdgeActiveColor(colors)
-    val inactive = videoEdgeInactiveColor(colors)
     val density = LocalDensity.current
     val direction = LocalLayoutDirection.current
     val bars = WindowInsets.navigationBarsIgnoringVisibility
@@ -67,16 +65,19 @@ internal fun VideoEdgeProgress(
                     progressBarRangeInfo = ProgressBarRangeInfo(target, 0f..1f)
                 },
         ) {
-            drawRect(inactive)
+            drawRect(VIDEO_EDGE_INACTIVE_COLOR)
             val filled = size.width * videoEdgeProgressFraction(VideoTimeline(position.value, state.duration))
             val begin = videoSeekTrackBoundary(size.width, 0f, layoutDirection == LayoutDirection.Rtl)
             val left = if (layoutDirection == LayoutDirection.Rtl) begin - filled else begin
-            drawRect(active, topLeft = Offset(left, 0f), size = Size(filled, size.height))
+            drawRect(VIDEO_EDGE_ACTIVE_COLOR, topLeft = Offset(left, 0f), size = Size(filled, size.height))
         }
     }
 }
 
-/** Нижний край кадра по его ширине; кадр вписан по центру, как в [videoContentSize]. */
+/**
+ * Нижний край кадра по его ширине: линия прилегает к нему вплотную.
+ * Кадр вписан по центру, как в [videoContentSize], и стоит там же, куда его ставит Box с Alignment.Center.
+ */
 internal fun videoEdgeProgressRect(
     container: IntSize,
     aspect: Double?,
@@ -84,10 +85,11 @@ internal fun videoEdgeProgressRect(
     thickness: Int,
 ): IntRect {
     val content = videoContentSize(container.width, container.height, aspect)
-    val frameLeft = (container.width - content.width) / 2
-    val left = maxOf(frameLeft, safe.left)
-    val right = minOf(frameLeft + content.width, safe.right)
-    val bottom = minOf((container.height + content.height) / 2, safe.bottom)
+    // Нечётный остаток Alignment.Center округляет вверх; деление нацело оставляло под линией пиксель кадра.
+    val frame = Alignment.Center.align(content, container, LayoutDirection.Ltr)
+    val left = maxOf(frame.x, safe.left)
+    val right = minOf(frame.x + content.width, safe.right)
+    val bottom = minOf(frame.y + content.height, safe.bottom)
     return IntRect(left, bottom - thickness, maxOf(left, right), bottom)
 }
 
@@ -103,8 +105,9 @@ internal fun videoEdgeProgressFraction(timeline: VideoTimeline): Float =
         0f
     }
 
-internal fun videoEdgeActiveColor(colors: ColorScheme) = videoSeekActiveColor(colors, true).copy(alpha = 0.65f)
+/** Не зависит от темы: чёрное заполнение видно на светлом кадре, светлый остаток на тёмном. */
+internal val VIDEO_EDGE_ACTIVE_COLOR = Color.Black
 
-internal fun videoEdgeInactiveColor(colors: ColorScheme) = videoSeekInactiveColor(colors, true).copy(alpha = 0.25f)
+internal val VIDEO_EDGE_INACTIVE_COLOR = Color.White.copy(alpha = 0.3f)
 
 private val EDGE_PROGRESS_HEIGHT = 2.dp

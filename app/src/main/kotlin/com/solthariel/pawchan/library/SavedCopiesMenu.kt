@@ -38,6 +38,7 @@ internal fun SavedCopiesMenu(
     controller: ArchiveController?,
     count: Int,
     busy: Boolean,
+    onSelect: () -> Unit,
 ) {
     val res = LocalResources.current
 
@@ -56,6 +57,10 @@ internal fun SavedCopiesMenu(
     Box {
         CatalogIconButton(UiIconKind.MORE, res.getString(L.ui_saved_copies_menu)) { menu = true }
         ModalDropdownMenu(menu, { menu = false }) {
+            ActionMenuItem(res.getString(L.ui_select), {
+                menu = false
+                onSelect()
+            }, enabled = controller != null && count > 0 && !busy, icon = UiIconKind.SELECT_ALL)
             ActionMenuItem(res.getString(L.ui_zip_files), {
                 menu = false
                 registry.refresh()

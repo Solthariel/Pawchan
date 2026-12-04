@@ -1,7 +1,11 @@
 package com.solthariel.pawchan.threads
 
+import com.solthariel.pawchan.core.ui.UiIconKind
+
+/** Кнопка в правой ячейке строки: крестик, а в режиме выделения — галочка выбранной строки. */
 internal data class ThreadRowCloseAction(
     val label: String,
+    val icon: UiIconKind = UiIconKind.CLOSE,
     val onClick: () -> Unit,
 )
 

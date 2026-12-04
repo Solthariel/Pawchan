@@ -46,7 +46,7 @@ class ThreadSourceRowsRuntimeTest {
                             index == 0,
                             { opened = row.address },
                             {},
-                            ThreadRowCloseAction(section.title) { closed = row.address },
+                            ThreadRowCloseAction("close-${section.name}") { closed = row.address },
                             40.dp,
                         )
                     }
@@ -66,7 +66,7 @@ class ThreadSourceRowsRuntimeTest {
             compose.onNodeWithText(row.title).performClick()
             compose.runOnIdle { assertEquals(row.address, opened) }
         }
-        compose.onNodeWithContentDescription("Страницы").performClick()
+        compose.onNodeWithContentDescription("close-PAGES").performClick()
         compose.runOnIdle { assertEquals(rows.first().address, closed) }
     }
 

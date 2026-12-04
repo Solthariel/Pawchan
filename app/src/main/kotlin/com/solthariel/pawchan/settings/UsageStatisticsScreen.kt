@@ -1,13 +1,9 @@
 package com.solthariel.pawchan.settings
 
-import androidx.compose.foundation.layout.PaddingValues
-import androidx.compose.foundation.layout.Row
-import androidx.compose.foundation.layout.fillMaxWidth
-import androidx.compose.foundation.layout.heightIn
+import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.lazy.LazyColumn
-import androidx.compose.foundation.lazy.items
-import androidx.compose.material3.MaterialTheme
+import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
@@ -15,15 +11,17 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.setValue
-import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalResources
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.solthariel.pawchan.core.ui.LocalBottomOverlayInset
+import com.solthariel.pawchan.core.ui.LocalTopOverlayInset
 import com.solthariel.pawchan.domain.settings.AppSettings
 import com.solthariel.pawchan.domain.statistics.UsageMetric
 import com.solthariel.pawchan.domain.statistics.UsageStatisticsRepository
+import com.solthariel.pawchan.domain.statistics.usageLabel
+import com.solthariel.pawchan.domain.statistics.usageValueText
 import com.solthariel.pawchan.navigation.chrome.AppBottomActions
 import com.solthariel.pawchan.navigation.chrome.AppBottomDestination
 import com.solthariel.pawchan.navigation.chrome.AppNavigationWorkspace
@@ -59,6 +57,7 @@ internal fun UsageStatisticsScreen(
             SettingsPageToolbar(res.getString(L.ui_statistics), onBack) {
                 UsageStatisticsMenu(
                     app.postCountEnabled,
+                    days.takeIf { available },
                     { enabled ->
                         scope.launch {
                             val result =
@@ -73,17 +72,13 @@ internal fun UsageStatisticsScreen(
             UsagePeriodOptions(pager.currentPage) { selected ->
                 scope.launch { pager.animateScrollToPage(selected) }
             }
-            if (available) UsageDataStart(days)
         }) {
             if (available) {
                 UsageStatisticsPager(pager, days, today)
             } else {
                 Text(
                     res.getString(L.ui_failed_to_read_or_save),
-                    Modifier
-                        .padding(
-                            top = com.solthariel.pawchan.core.ui.LocalTopOverlayInset.current,
-                        ).padding(20.dp),
+                    Modifier.padding(top = LocalTopOverlayInset.current).padding(20.dp),
                 )
             }
         }
@@ -97,62 +92,17 @@ internal fun UsageStatisticsScreen(
     }
 }
 
+/** Та же карточка строк «название — значение», что и в «Версиях компонентов». */
 @Composable
 internal fun UsageStatisticsList(
     values: Map<UsageMetric, Long>,
     modifier: Modifier = Modifier,
 ) {
-    LazyColumn(
-        modifier,
-        contentPadding =
-            PaddingValues(
-                top = com.solthariel.pawchan.core.ui.LocalTopOverlayInset.current,
-                bottom = LocalBottomOverlayInset.current + 8.dp,
-            ),
+    Column(
+        modifier
+            .verticalScroll(rememberScrollState())
+            .padding(top = LocalTopOverlayInset.current + 12.dp, bottom = LocalBottomOverlayInset.current + 12.dp),
     ) {
-        items(UsageMetric.entries, key = { it.name }) { metric ->
-            UsageValueRow(metric.usageLabel(), usageValue(metric, values[metric] ?: 0L))
-        }
+        SettingsValueCard(UsageMetric.entries.map { it.usageLabel() to usageValueText(it, values[it] ?: 0L) })
     }
-}
-
-@Composable
-internal fun UsageValueRow(
-    label: String,
-    value: String,
-) {
-    Row(
-        Modifier.fillMaxWidth().heightIn(min = 40.dp).padding(horizontal = 20.dp, vertical = 8.dp),
-        verticalAlignment = Alignment.CenterVertically,
-    ) {
-        Text(label, Modifier.weight(1f).padding(end = 16.dp), style = MaterialTheme.typography.bodyMedium)
-        Text(
-            value,
-            style = MaterialTheme.typography.bodyMedium.copy(fontFeatureSettings = "tnum"),
-            color = MaterialTheme.colorScheme.onSurfaceVariant,
-        )
-    }
-}
-
-@Composable
-private fun UsageDataStart(days: List<com.solthariel.pawchan.domain.statistics.UsageDay>) {
-    val res = LocalResources.current
-
-    val first = days.minOfOrNull { it.epochDay }
-    val label =
-        if (first == null) {
-            res.getString(L.ui_no_saved_entries_yet)
-        } else {
-            val date = LocalDate.ofEpochDay(first)
-            "Первые сохранённые данные: ${date.format(
-                java.time.format.DateTimeFormatter
-                    .ofPattern("dd.MM.yyyy"),
-            )}"
-        }
-    Text(
-        label,
-        Modifier.padding(horizontal = 20.dp, vertical = 4.dp),
-        style = MaterialTheme.typography.bodySmall,
-        color = MaterialTheme.colorScheme.onSurfaceVariant,
-    )
 }

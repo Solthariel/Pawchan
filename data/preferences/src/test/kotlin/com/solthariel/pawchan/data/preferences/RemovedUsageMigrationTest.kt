@@ -42,6 +42,38 @@ class RemovedUsageMigrationTest {
             assertFalse(UsageMetric.entries.any { it.name == "POSTS_VIEWED" })
         }
 
+    @Test fun rareCountersAreRemovedWhileTheKeptOnesStay() =
+        runBlocking {
+            val removed =
+                listOf(
+                    "REPLIES_SENT",
+                    "IMAGES_SENT",
+                    "VIDEOS_SENT",
+                    "THREADS_FAVORITED",
+                    "THREADS_HIDDEN",
+                    "THREADS_AUTO_HIDDEN",
+                    "STICKERS_HIDDEN",
+                    "BYTES_DOWNLOADED",
+                )
+            val old =
+                emptyPreferences().toMutablePreferences().apply {
+                    removed.forEach { name ->
+                        this[longPreferencesKey("usage|1|$name")] = 9L
+                        this[stringSetPreferencesKey("usage_seen|1|$name")] = setOf("old")
+                        this[stringSetPreferencesKey("usage_unique|2|$name")] = setOf("new:1")
+                    }
+                    this[stringSetPreferencesKey("usage_stickers_seen")] = setOf("sticker")
+                    this[stringSetPreferencesKey("usage_unique|2|THREADS_OPENED")] = setOf("thread:1")
+                    this[longPreferencesKey("usage|1|POSTS_SENT")] = 3L
+                }
+            assertTrue(RemovedUsageMigration.shouldMigrate(old))
+            val migrated = RemovedUsageMigration.migrate(old)
+            assertFalse(RemovedUsageMigration.shouldMigrate(migrated))
+            val kept = migrated.asMap().keys.map { it.name }
+            assertEquals(setOf("usage_unique|2|THREADS_OPENED", "usage|1|POSTS_SENT"), kept.toSet())
+            assertFalse(UsageMetric.entries.any { it.name in removed })
+        }
+
     @Test fun migrationIsPersistedOnDiskAndDoesNotResetRemainingStatistics() =
         runBlocking {
             val file = File(temporary.root, "usage.preferences_pb")

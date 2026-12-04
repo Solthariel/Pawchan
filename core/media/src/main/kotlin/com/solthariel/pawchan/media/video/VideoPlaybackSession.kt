@@ -32,6 +32,9 @@ internal class VideoPlaybackSession(
     /** The PiP window holds this session: the viewer must not pause, close or re-attach it. */
     @Volatile var inPip = false
 
+    /** Играло, когда страницу с ним унесли листанием за экран: такое видео ставится на паузу заранее. */
+    internal var pausedBySwipe = false
+
     private val opening =
         VideoSessionOpening(
             scope,
@@ -74,17 +77,24 @@ internal class VideoPlaybackSession(
             },
         )
 
-    /** Запуск с заданной позиции — например, после возврата из «картинки в картинке». */
+    /**
+     * Запуск с заданной позиции — например, после возврата из «картинки в картинке».
+     * [delayMillis] — пауза перед открытием источника, пока листают быстро.
+     */
     fun startAt(
         position: Long,
         playing: Boolean = true,
+        delayMillis: Long = 0L,
     ) {
         pendingSeek = position.takeIf { it > 0L }
         requestedPlaying = playing
-        start()
+        opening.start(delayMillis)
     }
 
     fun start() = opening.start()
+
+    /** Источник уже открывался; false, пока идёт пауза быстрого листания. */
+    val opened: Boolean get() = opening.opened
 
     private fun onEvent(
         type: VideoEvent,
@@ -227,4 +237,19 @@ internal fun VideoPlaybackSession.reattach(playing: Boolean) {
 internal fun VideoPlaybackSession.redrawPaused() {
     val current = status.value
     if (!current.playing && current.seekable) seekTo(current.position)
+}
+
+/**
+ * Страницу с видео унесли листанием целиком за экран: оно замолкает сразу, не дожидаясь конца перехода.
+ * Вернули страницу на место: играет дальше.
+ */
+internal fun VideoPlaybackSession.swipedAway(away: Boolean) {
+    if (inPip) return
+    if (away && wantsPlayback) {
+        pausedBySwipe = true
+        pause()
+    } else if (!away && pausedBySwipe) {
+        pausedBySwipe = false
+        if (!wantsPlayback) togglePlay()
+    }
 }

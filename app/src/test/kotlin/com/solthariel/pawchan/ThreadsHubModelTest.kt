@@ -10,6 +10,7 @@ import com.solthariel.pawchan.domain.model.PostMetadata
 import com.solthariel.pawchan.domain.model.PostTextRun
 import com.solthariel.pawchan.domain.model.ThreadFlags
 import com.solthariel.pawchan.domain.model.ThreadSnapshot
+import com.solthariel.pawchan.domain.workspace.OpenThread
 import com.solthariel.pawchan.domain.workspace.WorkspaceState
 import com.solthariel.pawchan.domain.workspace.observe
 import com.solthariel.pawchan.domain.workspace.storePost
@@ -18,8 +19,10 @@ import com.solthariel.pawchan.navigation.threadAddress
 import com.solthariel.pawchan.threads.ThreadCounter
 import com.solthariel.pawchan.threads.firstUnreadReply
 import com.solthariel.pawchan.threads.newPostsCount
+import com.solthariel.pawchan.threads.pageRows
 import com.solthariel.pawchan.threads.replyRows
 import com.solthariel.pawchan.threads.unreadReplies
+import com.solthariel.pawchan.threads.watchedThreads
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertTrue
 import org.junit.Test
@@ -39,6 +42,20 @@ class ThreadsHubModelTest {
 
     private fun snapshot(vararg posts: BoardPost): ThreadSnapshot =
         ThreadSnapshot(address, "Тред", ThreadFlags(false, false, false), posts.toList())
+
+    @Test
+    fun pagesAndThreadsWithYourPostsAreCheckedTogetherWithFavorites() {
+        val own = post(101)
+        val page = requireNotNull(threadAddress("dvach", "b", 200L))
+        val favorite = requireNotNull(threadAddress("dvach", "b", 300L))
+        val state =
+            WorkspaceState(tabs = listOf(OpenThread(page, "Страница"), OpenThread(favorite, "Избранный")))
+                .storePost(own, "Тред", own = true)
+        assertEquals(listOf(favorite, page, address), watchedThreads(listOf(favorite), state))
+        val rows = pageRows(state, mapOf(page to ThreadCounter(3)))
+        assertEquals(3, rows.single { it.address == page }.counter.count)
+        assertEquals(0, rows.single { it.address == favorite }.counter.count)
+    }
 
     @Test
     fun repliesSectionCountsUnreadRepliesAndHidesDismissed() {

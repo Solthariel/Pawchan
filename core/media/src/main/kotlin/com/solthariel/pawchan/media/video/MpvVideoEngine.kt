@@ -166,6 +166,16 @@ internal class MpvVideoEngine(
                             Log.w("PawMpv", "source failure: ${error.javaClass.simpleName}")
                             main.post { if (current == token && !closed) events.sourceError() }
                         }
+
+                        override fun retryAfterMillis(
+                            error: IOException,
+                            waitedMillis: Long,
+                        ): Long? {
+                            val pause =
+                                rateLimitPauseMillis(error, waitedMillis) { serverCooldownMillis(client, source) }
+                            if (pause != null) Log.i("PawMpv", "source waits for the server: $pause ms")
+                            return pause
+                        }
                     },
                 )
             this.source = download

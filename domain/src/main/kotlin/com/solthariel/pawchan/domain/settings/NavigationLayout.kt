@@ -1,32 +1,32 @@
 package com.solthariel.pawchan.domain.settings
 
-/** Где что стоит: кнопки нижней панели и разделы «Тредов». По умолчанию всё как было до настройки. */
+/** Где что стоит: кнопки нижней панели и вкладки «Тредов». По умолчанию всё как было до настройки. */
 data class NavigationLayout(
     val bottomBar: List<BottomBarButton> = BottomBarButton.entries,
-    /** Разделы экрана «Треды» сверху вниз. */
+    /** Порядок вкладок «Тредов» слева направо; копии и загрузки всегда в ⋮, их место в списке не важно. */
     val threads: List<ThreadsHubItem> = ThreadsHubItem.entries,
-    /** Ссылки, убранные с экрана в меню ⋮. */
+    /** Вкладки, скрытые с переключателя; скрытая «История» открывается из ⋮. */
     val threadsInMenu: Set<ThreadsHubItem> = emptySet(),
 ) {
     fun normalized(): NavigationLayout =
         NavigationLayout(
             normalizedBottomBarOrder(bottomBar),
             (threads + ThreadsHubItem.entries).distinct(),
-            threadsInMenu.filterTo(linkedSetOf()) { it.movableToMenu },
+            threadsInMenu.filterTo(linkedSetOf()) { it.tab },
         )
 }
 
-/** Разделы «Тредов»; [id] хранится в настройках. В ⋮ можно убрать только ссылки. */
+/** Разделы «Тредов»; [id] хранится в настройках. [tab] — вкладка переключателя, иначе пункт меню ⋮. */
 enum class ThreadsHubItem(
     val id: String,
-    val movableToMenu: Boolean,
+    val tab: Boolean,
 ) {
-    PAGES("pages", false),
-    FAVORITES("favorites", false),
-    REPLIES("replies", false),
+    PAGES("pages", true),
+    FAVORITES("favorites", true),
+    REPLIES("replies", true),
     HISTORY("history", true),
-    COPIES("copies", true),
-    DOWNLOADS("downloads", true),
+    COPIES("copies", false),
+    DOWNLOADS("downloads", false),
 }
 
 fun parseThreadsHubItems(value: String): List<ThreadsHubItem> =

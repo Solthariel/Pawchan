@@ -33,8 +33,6 @@ internal fun NavController.openIncomingLink(
             navigateThread(link.thread)
         }
 
-        is ForumWebLink.Media -> {
-            Unit
-        }
+        is ForumWebLink.Media -> {}
     }
 }

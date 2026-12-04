@@ -6,12 +6,29 @@ import org.junit.Assert.assertNull
 import org.junit.Test
 
 class ContentFilterValidationTest {
-    @Test fun onlyThreeNewModesExecute() {
+    @Test fun onlyCurrentModesExecute() {
         for (mode in ContentFilterMode.entries) {
             val rule = builderRule(mode)
-            assertEquals(mode.isBuilderMode, contentFilterValidationError(rule) == null)
-            assertEquals(mode.isBuilderMode, ContentFilterEngine(listOf(rule)).comment(builderBoard, "кот") != null)
+            val current = mode.isCurrentFilterMode
+            assertEquals(current, contentFilterValidationError(rule) == null)
+            assertEquals(current, ContentFilterEngine(listOf(rule)).comment(builderBoard, "кот") != null)
         }
+        val expected =
+            listOf(
+                ContentFilterMode.PHRASE,
+                ContentFilterMode.ANY_TERM,
+                ContentFilterMode.ALL_TERMS,
+                ContentFilterMode.JAVA_REGEX,
+            )
+        assertEquals(expected, ContentFilterMode.entries.filter { it.isCurrentFilterMode })
+    }
+
+    @Test fun removedRegexRecordsStayRejectedNextToTheNewExpressionMode() {
+        assertEquals(
+            "Старый формат правил больше не поддерживается",
+            contentFilterValidationError(builderRule(ContentFilterMode.REGEX)),
+        )
+        assertNull(contentFilterValidationError(builderRule(ContentFilterMode.JAVA_REGEX)))
     }
 
     @Test fun emptyAndOversizeInputsAreRejectedWithoutTruncating() {

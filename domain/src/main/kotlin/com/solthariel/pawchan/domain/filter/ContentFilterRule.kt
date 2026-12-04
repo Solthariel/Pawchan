@@ -2,6 +2,7 @@ package com.solthariel.pawchan.domain.filter
 
 import com.solthariel.pawchan.domain.model.BoardAddress
 
+/** [JAVA_REGEX] is a new name on purpose: records of the removed [REGEX] mode stay rejected, not revived. */
 enum class ContentFilterMode {
     ANY_PHRASE,
     ALL_WORDS,
@@ -11,6 +12,7 @@ enum class ContentFilterMode {
     PHRASE,
     ANY_TERM,
     ALL_TERMS,
+    JAVA_REGEX,
 }
 
 enum class ContentFilterFields {

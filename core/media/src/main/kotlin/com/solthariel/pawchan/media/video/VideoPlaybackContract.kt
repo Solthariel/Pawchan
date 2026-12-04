@@ -6,7 +6,6 @@ import kotlinx.coroutines.flow.StateFlow
 internal enum class VideoEvent {
     OPENING,
     PLAYING,
-    PAUSED,
     ENDED,
     BUFFERING,
     PROGRESS,
@@ -181,7 +180,10 @@ internal interface VideoEngineBackend : AutoCloseable {
 
     fun stop()
 
-    /** Explicit, bounded main-thread snapshot of the rendered texture; no native decoder readback. */
+    /**
+     * Explicit, bounded main-thread snapshot of the rendered texture; no native decoder readback.
+     * Decoder checks read it; the viewer neither keeps it nor shows it on another page.
+     */
     val posterFrame: android.graphics.Bitmap? get() = null
 
     /** Сведения о потоках открытого файла; пусто, пока файл не открыт. */

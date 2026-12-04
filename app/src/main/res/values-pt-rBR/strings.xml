@@ -88,7 +88,6 @@
     <string name="interface_language">Idioma da interface</string>
     <string name="ui_replies_6b38">%1$s, respostas: %2$d</string>
     <string name="ui_retry_e94c">%1$s. Tentar novamente</string>
-    <string name="ui_count">%1$s: quantidade</string>
     <string name="ui_postcount_statistics_on_sending">/postcount — estatísticas ao enviar</string>
     <string name="ui_jpeg_png_without_rotating_the">JPEG/PNG, sem girar a imagem</string>
     <string name="ui_sage_by_default">Sage por padrão</string>
@@ -98,10 +97,10 @@
     <string name="ui_zip_files_and_regular_uploads">Os arquivos ZIP e os uploads comuns permanecerão.</string>
     <string name="ui_auto_select_mirror">Selecionar espelho automaticamente</string>
     <string name="ui_autostart_when_swiping">Início automático ao deslizar</string>
+    <string name="ui_autostart_when_opened">Início automático ao abrir</string>
     <string name="ui_auto_hide">Ocultar automaticamente</string>
     <string name="ui_address">Endereço</string>
     <string name="ui_archiver">Arquivador</string>
-    <string name="ui_no_tabs_drafts_downloaded_files">Sem abas, rascunhos, arquivos baixados, autenticação e PIN do app.</string>
     <string name="ui_no_media">Sem mídia</string>
     <string name="ui_no_mobile_data">Sem dados móveis</string>
     <string name="ui_security">Segurança</string>
@@ -122,11 +121,8 @@
     <string name="ui_enter_tag">Digite a tag…</string>
     <string name="ui_component_versions">Versões dos componentes</string>
     <string name="ui_version_be04">Versão</string>
-    <string name="ui_version">"Versão "</string>
-    <string name="ui_version_and_updates">Versão e atualizações</string>
     <string name="ui_video_without_sound">Vídeo sem som</string>
     <string name="ui_including_watched_threads">Incluindo threads acompanhados</string>
-    <string name="ui_enabled">Ativado</string>
     <string name="ui_enable_rule">Ativar regra “%1$s”</string>
     <string name="ui_instead_of_pin">Em vez do PIN</string>
     <string name="ui_restore_last_screen">Restaurar última tela</string>
@@ -194,13 +190,19 @@
     <string name="ui_backup_protection">Proteção do backup</string>
     <string name="ui_four_digit_pin_protection">Proteção por PIN de quatro dígitos</string>
     <string name="ui_protect_backup_with_a_password">Proteger o backup com senha</string>
-    <string name="ui_video_sound_page_flipping_gallery">Som do vídeo, troca de páginas, galeria</string>
     <string name="ui_green">Verde</string>
     <string name="ui_mirror_unavailable_switched_to">Espelho indisponível. Alternado para %1$s</string>
     <string name="ui_site_mirror">Espelho do site</string>
     <string name="ui_post_badges">Emblemas das postagens</string>
     <string name="ui_favorites_open_pages_drafts_and">Favoritos, páginas abertas, rascunhos e tópicos salvos permanecerão.</string>
-    <string name="ui_favorite_threads">Tópicos favoritos</string>
+    <string name="ui_favorites_tab">Favoritos</string>
+    <string name="ui_follow_rollovers">Seguir continuações</string>
+    <string name="ui_follow_rollovers_summary">Substituir o tópico favorito</string>
+    <string name="ui_forum_swipe">Deslizar para trocar de fórum</string>
+    <string name="ui_forum_swipe_summary">No catálogo e na lista de boards</string>
+    <string name="ui_capitalize_sentences">Começar com maiúscula</string>
+    <string name="ui_capitalize_hint">Primeira letra da frase</string>
+    <string name="ui_rollover_followed">Continuação: “%1$s” agora está nos favoritos</string>
     <string name="ui_changes_will_be_lost">As alterações serão perdidas.</string>
     <string name="ui_change_pin">Alterar PIN</string>
     <string name="ui_change_hash">Alterar hash</string>
@@ -213,7 +215,7 @@
     <string name="ui_check_interval">Intervalo de verificação</string>
     <string name="ui_interface">Interface</string>
     <string name="ui_separate_exceptions_with_commas_or">Separe as exceções por vírgulas ou por novas linhas.</string>
-    <string name="ui_uses_additional_traffic">Usa tráfego adicional</string>
+    <string name="ui_uses_additional_traffic">Usa mais dados</string>
     <string name="ui_history">Histórico</string>
     <string name="ui_history_cleared">Histórico limpo</string>
     <string name="ui_history_empty">O histórico está vazio</string>
@@ -231,7 +233,6 @@
     <string name="ui_red">Vermelho</string>
     <string name="ui_cache">Cache</string>
     <string name="ui_lighter">Mais claro</string>
-    <string name="ui_cache_limit_and_clearing_backups">Limite e limpeza do cache, backups, estatísticas</string>
     <string name="ui_cache_limit">Limite do cache</string>
     <string name="ui_licenses">Licenças</string>
     <string name="ui_foss_licenses">Licenças FOSS</string>
@@ -247,6 +248,7 @@
     <string name="ui_proxy_menu">Menu do proxy</string>
     <string name="ui_saved_copies_menu">Menu de cópias salvas</string>
     <string name="ui_statistics_menu">Menu de estatísticas</string>
+    <string name="ui_statistics_since">Primeiros dados: %1$s</string>
     <string name="ui_pages_menu">Menu de páginas</string>
     <string name="ui_thread_menu">Menu do tópico</string>
     <string name="ui_month">Mês</string>
@@ -314,7 +316,6 @@
     <string name="ui_replies">Respostas</string>
     <string name="ui_open_media_saved_threads_drafts">As mídias abertas, os threads salvos, os rascunhos e os documentos baixados permanecerão.</string>
     <string name="ui_open_thread">Thread aberto</string>
-    <string name="ui_open_thread_favorites_replies_and">Thread aberto, favoritos, respostas e notificações</string>
     <string name="ui_open">Abrir</string>
     <string name="ui_open_on_github">Abrir no GitHub</string>
     <string name="ui_open_saved_copy">Abrir cópia salva</string>
@@ -367,9 +368,8 @@
     <string name="ui_show_password">Mostrar senha</string>
     <string name="ui_show_anonymous">Mostrar “Anônimo”</string>
     <string name="ui_show_form_fields">Mostrar campos do formulário</string>
-    <string name="ui_show_collapsed_cards_in_catalog">Mostrar cartões recolhidos no catálogo</string>
-    <string name="ui_show_collapsed_cards_of_replies">Mostrar cartões recolhidos de respostas ocultadas pelas regras de ocultação automática</string>
-    <string name="ui_default_form_fields_and_attachment">Campos de formulário e processamento de anexos padrão</string>
+    <string name="ui_show_collapsed_cards_in_catalog">Cartões recolhidos no catálogo</string>
+    <string name="ui_show_collapsed_cards_of_replies">Cartões recolhidos no tópico</string>
     <string name="ui_got_it">Entendi</string>
     <string name="ui_port">Porta</string>
     <string name="ui_after_video_ends">Após o fim do vídeo</string>
@@ -383,7 +383,6 @@
     <string name="ui_auto_hide_rules">Regras de ocultação automática</string>
     <string name="ui_post_and_thread_hiding_rules">Regras de ocultação de postagens e tópicos</string>
     <string name="ui_auto_hide_rule">Regra de ocultação automática</string>
-    <string name="ui_rule_enabled">Regra ativada</string>
     <string name="ui_preload_next_video">Pré-carregar o próximo vídeo</string>
     <string name="ui_preload_images">Pré-carregar imagens</string>
     <string name="ui_preview">Visualização</string>
@@ -416,8 +415,6 @@
     <string name="ui_proxy">Proxy</string>
     <string name="ui_proxy_for_forums_vocaroo_and">Proxy para fóruns, Vocaroo e GitHub</string>
     <string name="ui_no_proxies_found">Nenhum proxy encontrado</string>
-    <string name="ui_view">Visualização</string>
-    <string name="ui_expand_remaining">Expandir restantes (%1$d)</string>
     <string name="ui_image_size">Tamanho da imagem</string>
     <string name="ui_text_size">Tamanho do texto</string>
     <string name="ui_allow_notifications">Permitir notificações</string>
@@ -438,7 +435,6 @@
     <string name="ui_reset_statistics">Redefinir estatísticas</string>
     <string name="ui_reset_statistics_8e37">Redefinir estatísticas?</string>
     <string name="ui_reset_counters">Redefinir contadores</string>
-    <string name="ui_collapse">Recolher</string>
     <string name="ui_collapse_auto_hidden_threads">Recolher tópicos ocultados automaticamente</string>
     <string name="ui_light">Claro</string>
     <string name="ui_own_domain">Domínio próprio</string>
@@ -488,10 +484,9 @@
     <string name="ui_this_is_what_the_text">Assim o texto fica</string>
     <string name="ui_post_text_remains">O texto dos posts permanece</string>
     <string name="ui_text_from_image">Texto da imagem</string>
-    <string name="ui_theme_text_size_post_icons">Tema, tamanho do texto, ícones dos posts</string>
     <string name="ui_technical_information">Informações técnicas</string>
     <string name="ui_wi_fi_only">Somente Wi-Fi</string>
-    <string name="ui_only_on_the_author_s">Somente no Дваче. A pergunta do autor e os links para os posts permanecem.</string>
+    <string name="ui_only_on_the_author_s">A pergunta do autor permanece</string>
     <string name="ui_thread_no">N.º do thread %1$d</string>
     <string name="ui_threads">Threads</string>
     <string name="ui_threads_and_catalog">Threads e catálogo</string>
@@ -522,7 +517,6 @@
     <string name="ui_part_of_word">Parte da palavra</string>
     <string name="ui_reading_and_history">Leitura e histórico</string>
     <string name="ui_reading_folder">Lendo pasta…</string>
-    <string name="ui_reading_history_and_app_lock">Leitura, histórico e bloqueio do app</string>
     <string name="ui_what_to_restore">O que restaurar?</string>
     <string name="ui_what_to_search">O que pesquisar</string>
     <string name="ui_what_to_save">O que salvar?</string>
@@ -549,7 +543,6 @@
     <string name="ui_keyboard_group">Teclado</string>
     <string name="ui_auto_open_keyboard">Abrir o teclado imediatamente</string>
     <string name="ui_show_on_screen_named">Mostrar na tela: %1$s</string>
-    <string name="ui_hidden_in_menu_hint">Links ocultos ficam no menu ⋮</string>
     <string name="ui_cookies">Cookies</string>
     <string name="ui_cookies_summary">Ver, bloquear e excluir</string>
     <string name="ui_cookies_empty">Nenhum cookie</string>
@@ -566,4 +559,17 @@
     <string name="ui_keyboard_search">Pesquisa</string>
     <string name="ui_keyboard_board">Escolher board</string>
     <string name="ui_keyboard_composer">Nova mensagem</string>
+    <string name="ui_section_general_summary">Inicialização, leitura e bloqueio</string>
+    <string name="ui_section_interface_summary">Idioma, tema, fonte e barras</string>
+    <string name="ui_section_threads_summary">Posts, atualização e notificações</string>
+    <string name="ui_section_media_summary">Vídeo, galeria e downloads</string>
+    <string name="ui_section_posting_summary">Formulário de resposta e anexos</string>
+    <string name="ui_section_network_summary">Espelho do site e proxy</string>
+    <string name="ui_section_storage_summary">Cache e backups</string>
+    <string name="ui_section_about_summary">Versão, atualizações e estatísticas</string>
+    <string name="ui_select">Selecionar</string>
+    <string name="ui_selected">Selecionado: %1$d</string>
+    <string name="ui_clear_selection">Limpar seleção</string>
+    <string name="ui_select_all">Selecionar tudo</string>
+    <string name="ui_delete_selected">Excluir os selecionados?</string>
 </resources>

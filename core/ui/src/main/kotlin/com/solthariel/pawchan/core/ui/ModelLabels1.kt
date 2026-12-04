@@ -5,6 +5,8 @@ internal val modelLabels1 =
         "Выбрать папку" to R.string.msg_14a658ce61,
         "Выводить скрытые посты" to R.string.msg_1fb53a2ef9,
         "Выводить скрытые треды" to R.string.msg_45ff8bee1a,
+        LABEL_MSG_D65C5FEF0C to R.string.msg_d65c5fef0c,
+        "Выражение искало слишком долго и отключено до перезапуска. Упростите его" to R.string.msg_ef8cd4ea14,
         "ГБ" to R.string.msg_e872c7ba83,
         "Галерея и видео" to R.string.msg_51f2f516f6,
         "Галечная" to R.string.msg_3f68c3a0a7,
@@ -29,7 +31,6 @@ internal val modelLabels1 =
         "Загрузка…" to R.string.msg_b6819e91ff,
         "Загрузки" to R.string.msg_dbf2a0e234,
         "Закрыть страницу" to R.string.msg_8d02d7183f,
-        "Звук видео, перелистывание, галерея" to R.string.msg_4d6a1d2448,
         "Здесь появятся треды, где вы писали" to R.string.msg_89bbd88080,
         "Зеркало сайта" to R.string.msg_8f3082525e,
         "Из обоев устройства" to R.string.msg_56ddf27980,
@@ -41,7 +42,6 @@ internal val modelLabels1 =
         "Интервал проверки" to R.string.msg_2386d954f7,
         "Интерфейс" to R.string.msg_8d7038f840,
         "Искать введённую фразу подряд. Запятые, пробелы и переносы — часть фразы." to R.string.msg_518b2be145,
-        "Использует дополнительный трафик" to R.string.msg_d0d8b70a97,
         "Исходный" to R.string.msg_e877e727f2,
         "КБ" to R.string.msg_6d6781f955,
         "Кадры" to R.string.msg_b911219aa8,
@@ -65,3 +65,6 @@ private const val LABEL_MSG_CE69D848D9 =
 
 private const val LABEL_MSG_D1E1C7EEB9 =
     "Каждая строка — обязательное условие. Варианты внутри строки разделяйте запятыми. Порядок не важен."
+
+private const val LABEL_MSG_D65C5FEF0C =
+    "Выражение Java с флагами m и i. Каждая строка — отдельное выражение, достаточно любого."

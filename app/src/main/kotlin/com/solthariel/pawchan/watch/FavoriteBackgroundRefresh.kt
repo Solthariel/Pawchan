@@ -14,6 +14,7 @@ internal suspend fun refreshBackgroundFavorites(
     context: Context,
     library: ThreadLibraryRepository,
     repository: ThreadRepository,
+    rollover: FavoriteRollover? = null,
 ): Boolean {
     val entries =
         when (val loaded = library.loadFavorites()) {
@@ -28,7 +29,7 @@ internal suspend fun refreshBackgroundFavorites(
             if (repository.isThreadDeleted(entry.address)) continue
             when (val result = repository.loadThread(entry.address)) {
                 is DomainOutcome.Success -> {
-                    history.mergeAndSave(result.value)
+                    val merged = history.mergeAndSave(result.value)
                     val last = result.value.posts.maxOfOrNull { it.address.post.value }
                     workspace.update { state ->
                         if (last != null && state.marks.seen[entry.address] == null) {
@@ -37,6 +38,7 @@ internal suspend fun refreshBackgroundFavorites(
                             state
                         }
                     }
+                    rollover?.follow(merged)
                 }
 
                 is DomainOutcome.Failure -> {

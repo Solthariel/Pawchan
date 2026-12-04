@@ -9,14 +9,18 @@ import androidx.compose.ui.test.assertHasNoClickAction
 import androidx.compose.ui.test.assertIsDisplayed
 import androidx.compose.ui.test.hasScrollAction
 import androidx.compose.ui.test.junit4.v2.createComposeRule
+import androidx.compose.ui.test.onAllNodesWithText
+import androidx.compose.ui.test.onFirst
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
 import androidx.compose.ui.test.performScrollTo
 import androidx.compose.ui.test.performScrollToKey
+import androidx.test.espresso.Espresso
 import com.solthariel.pawchan.settings.AboutLicenses
 import com.solthariel.pawchan.settings.AboutLink
 import com.solthariel.pawchan.settings.AboutVersions
 import com.solthariel.pawchan.settings.RELEASE_URL
+import com.solthariel.pawchan.settings.componentVersionRows
 import org.junit.Assert.assertEquals
 import org.junit.Rule
 import org.junit.Test
@@ -57,8 +61,15 @@ class AboutDetailsRuntimeTest {
             }
         }
         compose.onNodeWithText("Версии компонентов").performClick()
-        compose.onNodeWithText(BuildConfig.COMPONENT_VERSIONS).assertIsDisplayed()
-        compose.onNodeWithText("Закрыть").performClick()
+        val rows = componentVersionRows(BuildConfig.COMPONENT_VERSIONS)
+        rows.forEach { (name, _) ->
+            val row = compose.onAllNodesWithText(name).onFirst()
+            row.performScrollTo().assertIsDisplayed()
+        }
+        val firstVersion = rows.first().second
+        compose.onAllNodesWithText(firstVersion).onFirst().assertIsDisplayed()
+        compose.onNodeWithText(BuildConfig.COMPONENT_VERSIONS).assertDoesNotExist()
+        Espresso.pressBack()
         compose.onNodeWithText("Лицензии").performClick()
         compose.onNodeWithText("Лицензии FOSS").assertIsDisplayed()
         compose.onNodeWithText("Лицензии приложения", substring = true).assertDoesNotExist()

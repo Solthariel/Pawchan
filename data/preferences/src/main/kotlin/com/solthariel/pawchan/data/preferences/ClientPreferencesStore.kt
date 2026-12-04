@@ -10,6 +10,7 @@ import com.solthariel.pawchan.domain.settings.AttachmentDefaults
 import com.solthariel.pawchan.domain.settings.ClientPreferences
 import com.solthariel.pawchan.domain.settings.ComposerField
 import com.solthariel.pawchan.domain.settings.ComposerPreferences
+import com.solthariel.pawchan.domain.settings.DEFAULT_FORUM_HOST
 import com.solthariel.pawchan.domain.settings.ImageEncodingDefaults
 import com.solthariel.pawchan.domain.settings.ImagePreload
 import com.solthariel.pawchan.domain.settings.MediaPreferences
@@ -27,7 +28,7 @@ internal fun Preferences.readClientPreferences(): ClientPreferences =
                     this[MIRROR]?.takeIf {
                         com.solthariel.pawchan.domain.settings
                             .validMirrorHost(it)
-                    } ?: "2ch.su",
+                    } ?: DEFAULT_FORUM_HOST,
                 automaticFallback = this[AUTO_MIRROR] ?: true,
             ),
         automation = readAutomation(),
@@ -42,6 +43,7 @@ internal fun Preferences.readClientPreferences(): ClientPreferences =
                         }.toSet(),
                 attachments = readAttachmentDefaults(),
                 defaultSage = this[DEFAULT_SAGE] ?: false,
+                capitalizeSentences = this[CAPITALIZE_SENTENCES] ?: false,
             ),
         media =
             MediaPreferences(
@@ -55,6 +57,7 @@ internal fun Preferences.readClientPreferences(): ClientPreferences =
                     ImagePreload.entries
                         .firstOrNull { it.name == this[PRELOAD_IMAGES] }
                         ?: ImagePreload.ALWAYS,
+                playOnOpen = this[PLAY_ON_OPEN] ?: true,
             ),
         reading =
             ReadingPreferences(
@@ -62,6 +65,7 @@ internal fun Preferences.readClientPreferences(): ClientPreferences =
                 typography = readTypography(),
                 restoreLastScreen = this[RESTORE_SCREEN] ?: true,
                 rememberPosition = this[READING_POSITION] ?: true,
+                followRollovers = this[FOLLOW_ROLLOVERS] ?: true,
             ),
     )
 
@@ -90,12 +94,13 @@ internal fun MutablePreferences.writeClientPreferences(value: ClientPreferences)
     this[MIRROR] = value.mirror.takeIf {
         com.solthariel.pawchan.domain.settings
             .validMirrorHost(it)
-    } ?: "2ch.su"
+    } ?: DEFAULT_FORUM_HOST
     this[HIDDEN_FIELDS] =
         value.composer.hiddenFields
             .map { it.name }
             .toSet()
     this[DEFAULT_SAGE] = value.composer.defaultSage
+    this[CAPITALIZE_SENTENCES] = value.composer.capitalizeSentences
     writeAttachmentDefaults(value.composer.attachments)
     writeAutomation(value.automation)
     writeDownloads(value.downloads)
@@ -106,8 +111,10 @@ internal fun MutablePreferences.writeClientPreferences(value: ClientPreferences)
     this[COMPLETION] = value.media.completion.name
     this[CLEAR_ON_EXIT] = value.media.clearCacheOnExit
     this[PRELOAD_VIDEO] = value.media.preloadVideo
+    this[PLAY_ON_OPEN] = value.media.playOnOpen
     this[RESTORE_SCREEN] = value.reading.restoreLastScreen
     this[READING_POSITION] = value.reading.rememberPosition
+    this[FOLLOW_ROLLOVERS] = value.reading.followRollovers
 }
 
 private fun MutablePreferences.writeAttachmentDefaults(value: AttachmentDefaults) {
@@ -123,6 +130,8 @@ private fun MutablePreferences.writeAttachmentDefaults(value: AttachmentDefaults
 
 private val AUTO_MIRROR = booleanPreferencesKey("forum_auto_mirror")
 private val DEFAULT_SAGE = booleanPreferencesKey("composer_default_sage")
+private val CAPITALIZE_SENTENCES = booleanPreferencesKey("composer_capitalize_sentences")
+private val FOLLOW_ROLLOVERS = booleanPreferencesKey("reading_follow_rollovers")
 private val HIDDEN_FIELDS = stringSetPreferencesKey("composer_hidden_fields")
 private val UNIQUE_HASH = booleanPreferencesKey("attachment_unique_hash")
 private val REMOVE_METADATA = booleanPreferencesKey("attachment_remove_metadata")
@@ -138,6 +147,7 @@ private val COMPLETION = stringPreferencesKey("media_video_completion")
 private val CLEAR_ON_EXIT = booleanPreferencesKey("media_clear_cache_on_exit")
 private val PRELOAD_VIDEO = booleanPreferencesKey("media_preload_video")
 private val PRELOAD_IMAGES = stringPreferencesKey("media_preload_images")
+private val PLAY_ON_OPEN = booleanPreferencesKey("media_play_on_open")
 private val RESTORE_SCREEN = booleanPreferencesKey("reading_restore_screen")
 private val READING_POSITION = booleanPreferencesKey("reading_position")
 

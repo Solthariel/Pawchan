@@ -1,5 +1,7 @@
 package com.solthariel.pawchan.media
 
+import kotlin.math.max
+
 data class MediaViewerSelection(
     val attachment: MediaAttachmentUi?,
     val items: List<MediaAttachmentUi>,
@@ -38,4 +40,37 @@ data class MediaViewerNavigation(
     val previousItem: MediaAttachmentUi? = null,
     val nextItem: MediaAttachmentUi? = null,
     val group: MediaViewerGroup? = null,
-)
+) {
+    /** На сколько файлов назад можно уйти одним листанием; без группы только на соседний. */
+    internal val before: Int get() = reach(previous, position - 1)
+
+    /** На сколько файлов вперёд можно уйти одним листанием; без группы только на соседний. */
+    internal val after: Int get() = reach(next, total - position)
+
+    /** Файл на странице [offset] относительно открытого; null, если такой страницы нет. */
+    internal fun neighbor(offset: Int): MediaAttachmentUi? =
+        when (offset) {
+            -1 -> previousItem
+            1 -> nextItem
+            else -> group?.items?.getOrNull(position - 1 + offset)
+        }
+
+    /** Переход на [steps] файлов: на соседний готовым действием, дальше выбором файла в группе. */
+    internal fun turn(steps: Int): (() -> Unit)? =
+        when (steps) {
+            0 -> null
+            1 -> next
+            -1 -> previous
+            else -> group?.let { all -> neighbor(steps)?.let { item -> { all.onSelect(item) } } }
+        }
+
+    private fun reach(
+        action: (() -> Unit)?,
+        files: Int,
+    ): Int =
+        when {
+            action == null -> 0
+            group == null -> 1
+            else -> max(1, files)
+        }
+}

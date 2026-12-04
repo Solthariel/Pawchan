@@ -24,6 +24,7 @@ internal fun automationGroups(
                 ) { on ->
                     change { it.copy(favorites = on) }
                 },
+                rolloverToggle(app, update),
                 SettingsItem.Toggle(
                     "Проверять ответы мне",
                     "На отслеживаемые посты",
@@ -76,3 +77,16 @@ private fun foregroundRefreshGroup(
         ),
     )
 }
+
+/** Автоперекат избранного; это настройка чтения, но стоит рядом с обновлением избранного. */
+private fun rolloverToggle(
+    app: AppSettings,
+    update: ((AppSettings) -> AppSettings) -> Unit,
+): SettingsItem =
+    SettingsItem.Toggle(
+        "Следовать за перекатами",
+        "Заменять тред в избранном",
+        app.behavior.client.reading.followRollovers,
+    ) { on ->
+        update { current -> current.withClient { it.copy(reading = it.reading.copy(followRollovers = on)) } }
+    }

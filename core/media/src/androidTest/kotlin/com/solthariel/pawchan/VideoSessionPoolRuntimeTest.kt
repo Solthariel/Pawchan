@@ -18,7 +18,7 @@ class VideoSessionPoolRuntimeTest {
 
     @Test fun preloadingOneVideoEvictsTheOldSpare() {
         val old = PoolEngine()
-        compose.setContent { Unit }
+        compose.setContent {}
         compose.runOnIdle {
             VideoSessionPool.clear()
             try {
@@ -37,7 +37,7 @@ class VideoSessionPoolRuntimeTest {
 
     @Test fun retainingPreviousVideoDoesNotEvictPreparedNextVideo() {
         val previous = PoolEngine()
-        compose.setContent { Unit }
+        compose.setContent {}
         compose.runOnIdle {
             VideoSessionPool.clear()
             try {

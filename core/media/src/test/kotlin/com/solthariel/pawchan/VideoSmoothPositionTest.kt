@@ -53,6 +53,18 @@ class VideoSmoothPositionTest {
     }
 
     @Test
+    fun thinLineStaysOnTheFrameEdgeWhenTheLeftoverSpaceIsOdd() {
+        // Кадр 1080×608 в окне высотой 2401 стоит на 897: остаток 1793 делится с округлением вверх.
+        val tall = IntSize(1080, 2401)
+        assertEquals(
+            IntRect(0, 1499, 1080, 1505),
+            videoEdgeProgressRect(tall, 16.0 / 9.0, IntRect(0, 0, 1080, 2401), 6),
+        )
+        val wide = IntSize(1081, 2400)
+        assertEquals(IntRect(61, 2394, 1021, 2400), videoEdgeProgressRect(wide, 0.4, IntRect(0, 0, 1081, 2400), 6))
+    }
+
+    @Test
     fun smoothingStopsAskingForFramesSoonAfterThePoll() {
         val clock = StepFrameClock(stepMillis = 16L, limit = 1_000)
         val shown = mutableListOf<Long>()

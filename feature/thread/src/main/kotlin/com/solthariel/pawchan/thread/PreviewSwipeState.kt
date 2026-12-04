@@ -85,9 +85,7 @@ internal class PreviewSwipeState {
                     dismissed = true
                 }
 
-                PreviewSwipeAction.RESTORE -> {
-                    Unit
-                }
+                PreviewSwipeAction.RESTORE -> {}
             }
         } finally {
             if (!dismissed) offset = 0f

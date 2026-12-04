@@ -5,7 +5,7 @@
 `MpvSessionRestartRuntimeTest`, `MpvSurfaceHandoffRuntimeTest`,
 `MpvSurfaceReferencesRuntimeTest`, `VideoSessionReliabilityRuntimeTest`,
 `MpvHttpReplayRuntimeTest`, `VideoBufferHintRuntimeTest` и `MpvFrameTimingRuntimeTest`.
-Они требуют подключённого устройства arm64 на Android 11 или новее:
+Они требуют подключённого ARM-устройства на Android 11 или новее (на 64-битном идут в arm64-v8a):
 
 ```sh
 ./gradlew :core:media:connectedDebugAndroidTest

@@ -15,9 +15,9 @@ import androidx.compose.ui.unit.dp
 import com.solthariel.pawchan.core.ui.BidirectionalPullRefreshBox
 import com.solthariel.pawchan.core.ui.LoadErrorPane
 import com.solthariel.pawchan.core.ui.LocalBottomOverlayInset
-import com.solthariel.pawchan.core.ui.PullRefreshOptions
 import com.solthariel.pawchan.core.ui.RefreshFailureNotice
 import com.solthariel.pawchan.core.ui.TransientNotice
+import com.solthariel.pawchan.core.ui.overlayPullRefreshOptions
 import com.solthariel.pawchan.feature.thread.R
 import com.solthariel.pawchan.media.MediaMenuPlace
 import com.solthariel.pawchan.media.MediaMenuRequest
@@ -96,11 +96,7 @@ private fun ThreadBody(
     BidirectionalPullRefreshBox(
         refreshing = state is ThreadUiState.Loading || (state as? ThreadUiState.Content)?.isRefreshing == true,
         onRefresh = actions.onRefresh,
-        options =
-            PullRefreshOptions(
-                allowBottom = true,
-                bottomInset = LocalBottomOverlayInset.current.let { if (it > 0.dp) it + 6.dp else it },
-            ),
+        options = overlayPullRefreshOptions(),
         modifier = Modifier.fillMaxSize(),
     ) {
         when (state) {

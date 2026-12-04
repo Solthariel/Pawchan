@@ -23,10 +23,11 @@ internal class BoardDetailsPayloadDecoder(
         payload: String,
     ): BoardArchiveSnapshot? {
         val root = json.parseToJsonElement(payload) as? JsonObject
-        val rows = root?.get("threads") as? JsonArray ?: return null
+        val rows = root?.get("threads") as? JsonArray
+        if (root == null || rows == null) return null
         val threads = rows.mapNotNull { (it as? JsonObject)?.toArchivedThread(board) }.distinctBy { it.address }
         val pages =
-            (root?.get("pages") as? JsonArray)
+            (root["pages"] as? JsonArray)
                 .orEmpty()
                 .mapNotNull { (it as? JsonPrimitive)?.intOrNull?.takeIf { page -> page >= 0 } }
                 .distinct()

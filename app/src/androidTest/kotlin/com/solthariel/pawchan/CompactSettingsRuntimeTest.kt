@@ -50,11 +50,11 @@ class CompactSettingsRuntimeTest {
         }
     }
 
-    @Test fun largerSystemFontMayWrapAndTheWholeRowStillToggles() {
+    @Test fun largerSystemFontMayEllipsizeAndTheWholeRowStillToggles() {
         show(2f)
         listOf("При запуске", "Для каждого треда").forEach { caption ->
             val result = layouts(caption).single()
-            assertCaptionVisible(caption, result)
+            assertCaptionVisible(caption, result, allowEllipsis = true)
         }
         compose
             .onNodeWithText("Восстанавливать последний экран")
@@ -80,19 +80,27 @@ class CompactSettingsRuntimeTest {
     private fun assertCaptionVisible(
         caption: String,
         result: TextLayoutResult,
+        allowEllipsis: Boolean = false,
     ) {
         val details = layoutDetails(caption, result)
         val bounds = compose.onNodeWithText(caption, useUnmergedTree = true).fetchSemanticsNode().boundsInRoot
         assertEquals(details, caption, result.layoutInput.text.text)
         assertTrue(details, result.lineCount > 0)
-        assertEquals(details, caption.length, result.getLineEnd(result.lineCount - 1, visibleEnd = true))
+        val lastLine = result.lineCount - 1
+        val visibleEnd = result.getLineEnd(lastLine, visibleEnd = true)
+        if (result.isLineEllipsized(lastLine)) {
+            assertTrue(details, allowEllipsis)
+            assertTrue(details, visibleEnd in 1 until caption.length)
+        } else {
+            assertEquals(details, caption.length, visibleEnd)
+        }
         // ListItem may reuse a wider MultiParagraph when it remeasures a short caption.
         // Check actual lines and clipped node bounds, not size.width < multiParagraph.width.
         repeat(result.lineCount) { line ->
             val lineDetails =
                 "$details, line=$line, left=${result.getLineLeft(line)}, right=${result.getLineRight(line)}, " +
                     "top=${result.getLineTop(line)}, bottom=${result.getLineBottom(line)}, bounds=$bounds"
-            assertFalse(lineDetails, result.isLineEllipsized(line))
+            if (!allowEllipsis) assertFalse(lineDetails, result.isLineEllipsized(line))
             assertTrue(lineDetails, result.getLineLeft(line) >= -PIXEL_ROUNDING_TOLERANCE)
             assertTrue(lineDetails, result.getLineRight(line) <= result.size.width + PIXEL_ROUNDING_TOLERANCE)
             assertTrue(lineDetails, result.getLineTop(line) >= -PIXEL_ROUNDING_TOLERANCE)

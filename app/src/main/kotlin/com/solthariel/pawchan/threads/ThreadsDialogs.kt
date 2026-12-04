@@ -49,9 +49,7 @@ internal fun ThreadsRowMenu(
                 )
             }
 
-            ThreadsSection.FAVORITES -> {
-                Unit
-            }
+            ThreadsSection.FAVORITES -> {}
 
             ThreadsSection.REPLIES -> {
                 ActionMenuItem(

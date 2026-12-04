@@ -27,6 +27,15 @@ class ClientPreferencesStoreTest {
     }
 
     @Test
+    fun missingOrBrokenMirrorFallsBackToTheDefaultDomainAndASavedOneIsKept() {
+        assertEquals("2ch.org", emptyPreferences().readClientPreferences().mirror)
+        val broken = mutablePreferencesOf(stringPreferencesKey("forum_mirror") to "https://2ch.su/b")
+        assertEquals("2ch.org", broken.readClientPreferences().mirror)
+        val saved = mutablePreferencesOf(stringPreferencesKey("forum_mirror") to "2ch.su")
+        assertEquals("2ch.su", saved.readClientPreferences().mirror)
+    }
+
+    @Test
     fun allNewOptionsRoundTripTogether() {
         val expected =
             ClientPreferences(
@@ -34,6 +43,7 @@ class ClientPreferencesStoreTest {
                     ComposerPreferences(
                         hiddenFields = setOf(ComposerField.EMAIL, ComposerField.SUBJECT),
                         defaultSage = true,
+                        capitalizeSentences = true,
                         attachments =
                             AttachmentDefaults(
                                 uniqueHash = true,
@@ -43,8 +53,14 @@ class ClientPreferencesStoreTest {
                                 reencoding = ImageEncodingDefaults(ReencodeFormat.PNG, 72, 4),
                             ),
                     ),
-                media = MediaPreferences(false, true, VideoCompletion.REPEAT, true, true),
-                reading = ReadingPreferences(false, false, NavigationPreferences(2, 15, 20)),
+                media = MediaPreferences(false, true, VideoCompletion.REPEAT, true, true, playOnOpen = false),
+                reading =
+                    ReadingPreferences(
+                        false,
+                        false,
+                        NavigationPreferences(35, 60, forumSwipe = false),
+                        followRollovers = false,
+                    ),
                 connection =
                     com.solthariel.pawchan.domain.settings
                         .ForumConnectionPreferences("2ch.org"),

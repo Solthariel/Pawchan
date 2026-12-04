@@ -29,7 +29,7 @@ class UsageStatisticsStoreTest {
             UsageMetric.entries.forEach { metric ->
                 val storage = MemoryStore()
                 var day = 10L
-                val weight = if (metric == UsageMetric.BYTES_DOWNLOADED) 12L else 1L
+                val weight = if (metric == UsageMetric.TIME_IN_APP) 12L else 1L
                 val stats = UsageStatisticsStore(storage) { day }
                 repeat(3) { stats.record(metric, weight, "object") }
                 UsageStatisticsStore(storage) { day }.record(metric, weight, "object")
@@ -67,11 +67,11 @@ class UsageStatisticsStoreTest {
     @Test fun overflowSaturatesAndZeroCreatesNoEntry() =
         runBlocking {
             val stats = UsageStatisticsStore(MemoryStore()) { 1L }
-            stats.record(UsageMetric.BYTES_DOWNLOADED, 0)
+            stats.record(UsageMetric.TIME_IN_APP, 0)
             assertTrue(stats.days.first().isEmpty())
-            stats.record(UsageMetric.BYTES_DOWNLOADED, Long.MAX_VALUE, "first")
-            stats.record(UsageMetric.BYTES_DOWNLOADED, 5, "second")
-            assertEquals(Long.MAX_VALUE, usageTotals(stats.days.first())[UsageMetric.BYTES_DOWNLOADED])
+            stats.record(UsageMetric.TIME_IN_APP, Long.MAX_VALUE, "first")
+            stats.record(UsageMetric.TIME_IN_APP, 5, "second")
+            assertEquals(Long.MAX_VALUE, usageTotals(stats.days.first())[UsageMetric.TIME_IN_APP])
         }
 
     @Test fun writeFailureIsReportedAndTheSameObjectCanBeRetried() =

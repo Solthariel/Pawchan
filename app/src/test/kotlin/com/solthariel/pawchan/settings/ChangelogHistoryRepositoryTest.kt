@@ -127,7 +127,6 @@ class ChangelogHistoryRepositoryTest {
             ChangelogHistoryRepository(savedHistoryCache(folder.root, url), bundled) { _, _ ->
                 throw CancellationException()
             }.refresh()
-            Unit
         }
 
     @Test fun unchangedResponseCannotSatisfyANewerDiscoveredVersion() =

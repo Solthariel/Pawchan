@@ -67,7 +67,7 @@ internal fun MediaSystemBars(visible: Boolean) {
         window?.isNavigationBarContrastEnforced = false
         onDispose {
             bars?.release(token)
-            behavior?.let { controller?.systemBarsBehavior = it }
+            behavior?.let { controller.systemBarsBehavior = it }
             if (statusVisible) {
                 controller?.show(
                     WindowInsetsCompat.Type.statusBars(),
@@ -82,9 +82,9 @@ internal fun MediaSystemBars(visible: Boolean) {
             } else {
                 controller?.hide(WindowInsetsCompat.Type.navigationBars())
             }
-            lightStatus?.let { controller?.isAppearanceLightStatusBars = it }
-            lightNavigation?.let { controller?.isAppearanceLightNavigationBars = it }
-            navigationContrast?.let { window?.isNavigationBarContrastEnforced = it }
+            lightStatus?.let { controller.isAppearanceLightStatusBars = it }
+            lightNavigation?.let { controller.isAppearanceLightNavigationBars = it }
+            navigationContrast?.let { window.isNavigationBarContrastEnforced = it }
         }
     }
 }

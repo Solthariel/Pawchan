@@ -20,7 +20,6 @@ import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.unit.dp
 import com.solthariel.pawchan.R
 import com.solthariel.pawchan.core.ui.AppAlertDialog
-import com.solthariel.pawchan.core.ui.UiForwardIndicator
 import com.solthariel.pawchan.domain.settings.AppSettings
 import com.solthariel.pawchan.domain.settings.BottomBarButton
 import com.solthariel.pawchan.domain.settings.NavigationPreferences
@@ -60,7 +59,7 @@ private fun BottomBarOrderRow(
         res.getString(L.ui_button_order),
         order.joinToString(" · ") { res.bottomBarLabel(it) },
         onClick = { open = true },
-    ) { UiForwardIndicator() }
+    )
     if (open) BottomBarOrderDialog(order, onChange) { open = false }
 }
 

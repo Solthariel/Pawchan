@@ -29,7 +29,7 @@ import com.solthariel.pawchan.core.ui.UiIconKind
 import com.solthariel.pawchan.core.ui.UiRefreshButton
 import com.solthariel.pawchan.core.ui.UiToolbarButton
 import com.solthariel.pawchan.core.ui.UiToolbarSearchField
-import com.solthariel.pawchan.core.ui.UiToolbarSearchTransition
+import com.solthariel.pawchan.core.ui.UiToolbarSearchHost
 import com.solthariel.pawchan.thread.ThreadMenuItem
 import com.solthariel.pawchan.ui.copyPublicLink
 import com.solthariel.pawchan.R.string as L
@@ -46,7 +46,7 @@ internal fun ArchiveThreadToolbar(
     var menuOpen by rememberSaveable(state.selectedThread) { mutableStateOf(false) }
     val context = LocalContext.current
     Box(Modifier.fillMaxWidth().heightIn(min = APP_TOP_BAR_HEIGHT), contentAlignment = Alignment.Center) {
-        UiToolbarSearchTransition(searchVisible = search.visible, label = "thread-search") { searchOpen ->
+        UiToolbarSearchHost(searchVisible = search.visible) { searchOpen ->
             if (searchOpen) {
                 ArchiveThreadSearchBar(search)
             } else {

@@ -1,4 +1,5 @@
-Bundled build, arm64-v8a only. Native libmpv and dependencies are from
+Bundled build: arm64-v8a always, armeabi-v7a optionally (see the end of this file).
+arm64-v8a: native libmpv and dependencies are from
 mpv-android 2026-09-17 release APK, SHA-256
 0b0e0a534dd6b8d2b117f06952e0600064ad97702e48bff02543e3e32107803d.
 Source and exact commits: https://github.com/mpv-android/mpv-android/releases/tag/2026-09-17
@@ -13,8 +14,10 @@ Source: https://github.com/yuroyami/libmpv-kotlin-multiplatform/tree/v0.3.0
 The JNI sources are in jni-source; mpv public ISC-licensed headers are from
 libmpv commit 0b7ed670f7c353dd3dd4f8ae0fc788a181a15aa6. Pawchan adds two
 entry points for the Surface reference boundary; the upstream entries remain.
-On Linux x86_64 with NDK 29.0.14206865, set ANDROID_NDK_HOME and run
-third-party/libmpvkt/rebuild-jni-linux.sh from the project. It compiles against the bundled mpv headers, the single FFmpeg JNI header
+With NDK 29.0.14206865 on Windows, Linux or macOS run `python scripts/rebuild_mpv_jni.py`
+from the project (third-party/libmpvkt/rebuild-jni-linux.sh calls the same script; the NDK
+is taken from --ndk, ANDROID_NDK_HOME, the SDK of local.properties or the default SDK folder).
+It rebuilds the bridge of every bundled ABI and compiles against the bundled mpv headers, the single FFmpeg JNI header
 `jni-source/include/libavcodec/jni.h`, and the renamed mpv/FFmpeg shared objects.
 The FFmpeg JNI header is the unmodified file from the FFmpeg commit listed
 above, used by the bundled mpv build (SHA-256
@@ -34,4 +37,20 @@ compliance must be verified before distribution beyond testing.
 
 libc++_shared.so is from Android NDK 29.0.14206865 (arm64-v8a), stripped
 with that NDK llvm-strip. Android NDK/LLVM licenses apply. Bundle checksums are
-in video-ffmpeg/mpv-libraries.sha256.
+in video-ffmpeg/mpv-libraries.sha256, one `abi/library` row per file; the ABIs
+listed there are the ABIs packaged into the APK.
+
+armeabi-v7a is added by `python scripts/import_mpv_libraries.py`, which makes the
+APK universal. libmpv, the FFmpeg objects and libc++_shared.so are the unmodified
+files of app-default-armeabi-v7a-release.apk from the same mpv-android 2026-09-17
+release, SHA-256
+30c63f5528530f56cdece5d6466c749976f01bdcd8c8e67ae76e70a54b7243aa
+(same source commits as above). They are not patched: the FFmpeg objects keep
+their upstream names (libavcodec.so and so on), because the mpv_ prefix of the
+arm64-v8a copies only separated them from Pawchan's former FFmpeg. Should that
+APK carry no libc++_shared.so, the script takes it from NDK 29.0.14206865 and
+strips it like the arm64-v8a copy. libmpvkt_jni.so for armeabi-v7a is built from
+the same jni-source with the same flags for the target
+armv7a-linux-androideabi30, without the 16 KB page-size options, which apply to
+64-bit ABIs only. The script checks the APK digest, the ELF class, SONAME,
+dependencies and text relocations of every object before anything is installed.

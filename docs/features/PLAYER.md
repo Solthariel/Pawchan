@@ -8,6 +8,8 @@
   App предоставляет borrowed HTTP/loaders и право показа; viewer их не закрывает.
 - Сеть остаётся у ProgressiveSource с borrowed OkHttpClient. URL/cookies/заголовки
   не передаются в native; mpv stream callback читает подтверждённые диапазоны session-owned файла.
+- Пока окно PiP открыто, запрос PiP для другого видео идёт в это же окно (`VideoPipHandoff.offer`):
+  прежняя сессия закрывается с сохранением позиции, новая переносит поверхность, второе окно не создаётся.
 - Сессия, переданная в PiP, принадлежит PiP, не закрывается viewer. Непринятый
   handoff освобождается по таймауту. Подробные обязательства —
   [контракт модулей](../contracts/MODULE_BOUNDARIES.md).

@@ -23,7 +23,7 @@ import com.solthariel.pawchan.core.ui.APP_TOP_BAR_HEIGHT
 import com.solthariel.pawchan.core.ui.UiIconKind
 import com.solthariel.pawchan.core.ui.UiToolbarButton
 import com.solthariel.pawchan.core.ui.UiToolbarSearchField
-import com.solthariel.pawchan.core.ui.UiToolbarSearchTransition
+import com.solthariel.pawchan.core.ui.UiToolbarSearchHost
 import com.solthariel.pawchan.R.string as L
 
 /** Catalog geometry, with the same heading typography as ordinary settings sections. */
@@ -77,7 +77,7 @@ private fun SettingsToolbarHeader(
     inputDescription: String,
     modifier: Modifier,
 ) {
-    UiToolbarSearchTransition(search.visible, modifier, "settings-search") { active ->
+    UiToolbarSearchHost(search.visible, modifier) { active ->
         if (active) {
             UiToolbarSearchField(
                 search.query,

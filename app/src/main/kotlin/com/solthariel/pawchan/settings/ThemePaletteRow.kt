@@ -10,7 +10,6 @@ import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.platform.LocalResources
 import com.solthariel.pawchan.core.ui.AppAlertDialog
-import com.solthariel.pawchan.core.ui.UiForwardIndicator
 import com.solthariel.pawchan.core.ui.modelLabel
 import com.solthariel.pawchan.domain.settings.ThemeColors
 import com.solthariel.pawchan.domain.settings.ThemePalette
@@ -37,7 +36,7 @@ internal fun ThemePaletteRow(
         } else {
             modelLabel(palette.paletteLabel())
         }
-    SettingsRow(res.getString(L.ui_color_palette), summary, onClick = { open = true }) { UiForwardIndicator() }
+    SettingsRow(res.getString(L.ui_color_palette), summary, onClick = { open = true })
     if (open) {
         ThemePaletteDialog(state, onChange, onDismiss = { open = false })
     }

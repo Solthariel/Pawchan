@@ -25,11 +25,6 @@ class UsageIdentityTest {
         )
     }
 
-    @Test fun fileIdentityUsesBytesInsteadOfFilenameOrPostingPosition() {
-        assertEquals(usageFileIdentity(byteArrayOf(1, 2)), usageFileIdentity(byteArrayOf(1, 2)))
-        assertNotEquals(usageFileIdentity(byteArrayOf(1, 2)), usageFileIdentity(byteArrayOf(2, 1)))
-    }
-
     @Test fun invalidUrlDoesNotCrashStatistics() {
         assertEquals("bad url", usageMediaIdentity(" bad url "))
     }

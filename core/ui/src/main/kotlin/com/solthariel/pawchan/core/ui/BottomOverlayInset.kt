@@ -1,6 +1,7 @@
 package com.solthariel.pawchan.core.ui
 
 import androidx.compose.runtime.staticCompositionLocalOf
+import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 
 /**
@@ -12,3 +13,11 @@ val LocalBottomOverlayInset = staticCompositionLocalOf { 0.dp }
 
 /** System navigation area excluded from the workspace's scrollbar, not the floating app bar. */
 val LocalScrollbarBottomInset = staticCompositionLocalOf { 0.dp }
+
+/**
+ * Уровень плашек уведомлений над системной навигацией, если его задаёт экран с плавающей панелью: высота
+ * панели и зазор до места, где останавливается нижний индикатор обновления. Слой уведомлений отступает от
+ * системной навигации сам, поэтому её высота сюда не входит. Не задан: плашка стоит в 12dp над
+ * [LocalBottomOverlayInset]. Окно или редактор со своей нижней панелью сбрасывают уровень.
+ */
+val LocalNoticeBottomInset = staticCompositionLocalOf { Dp.Unspecified }

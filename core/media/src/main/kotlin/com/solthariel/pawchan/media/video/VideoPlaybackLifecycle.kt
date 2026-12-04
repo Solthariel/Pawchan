@@ -21,6 +21,7 @@ internal fun BindVideoPlaybackLifecycle(
     val context = LocalContext.current
     val access = LocalVideoPrivacyAccess.current
     val picker = com.solthariel.pawchan.media.LocalMediaPickerPlayback.current
+    val startDelay = com.solthariel.pawchan.media.LocalViewerStartDelay.current
     BindVideoPickerReturn(session, access)
     DisposableEffect(session, lifecycle, access, picker) {
         session.audio(context)
@@ -37,9 +38,7 @@ internal fun BindVideoPlaybackLifecycle(
                         picker?.returned()
                     }
 
-                    else -> {
-                        Unit
-                    }
+                    else -> {}
                 }
             }
         lifecycle.addObserver(observer)
@@ -48,20 +47,36 @@ internal fun BindVideoPlaybackLifecycle(
         } else if (pooled != null) {
             session.reattach(pooled && autoPlay && access?.isAllowed() != false)
         } else {
-            // После закрытого окна PiP тот же файл продолжается с позиции, где его закрыли.
-            val resume = VideoPipHandoff.takeResume(session.url)
-            resume?.let { session.setSpeed(it.speed) }
-            session.startAt(
-                resume?.position ?: initialPosition,
-                (resume?.playing ?: autoPlay) && access?.isAllowed() != false,
-            )
+            session.startFresh(autoPlay, access?.isAllowed() != false, initialPosition, startDelay)
         }
         onDispose {
             lifecycle.removeObserver(observer)
-            // Сессию, переданную окну PiP, закрывает уже оно; ушли свайпом — сессия ждёт возврата в запасе.
-            if (!session.inPip) {
-                if (retainOnDispose) VideoSessionPool.retain(session) else session.close()
-            }
+            session.leave(retainOnDispose)
         }
     }
+}
+
+/** Новая сессия. После закрытого окна PiP тот же файл продолжается с позиции, где его закрыли, и без паузы. */
+private fun VideoPlaybackSession.startFresh(
+    autoPlay: Boolean,
+    allowed: Boolean,
+    initialPosition: Long,
+    startDelay: Long,
+) {
+    val resume = VideoPipHandoff.takeResume(url)
+    if (resume == null) {
+        startAt(initialPosition, autoPlay && allowed, startDelay)
+    } else {
+        setSpeed(resume.speed)
+        startAt(resume.position, resume.playing && allowed, 0L)
+    }
+}
+
+/**
+ * Сессию, переданную окну PiP, закрывает уже оно; ушли свайпом — сессия ждёт возврата в запасе.
+ * Не успевшая открыться за паузу быстрого листания в запас не идёт: возобновлять в ней нечего.
+ */
+private fun VideoPlaybackSession.leave(retain: Boolean) {
+    if (inPip) return
+    if (retain && opened) VideoSessionPool.retain(this) else close()
 }

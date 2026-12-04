@@ -4,15 +4,17 @@ import android.content.Context
 import androidx.work.CoroutineWorker
 import androidx.work.WorkerParameters
 import com.solthariel.pawchan.data.database.RoomStorage
+import com.solthariel.pawchan.data.network.DvachBoardDetailsApi
 import com.solthariel.pawchan.data.network.DvachHttpClient
 import com.solthariel.pawchan.data.network.DvachThreadApi
 import com.solthariel.pawchan.data.network.proxy.ScopedProxySelector
 import com.solthariel.pawchan.data.network.proxy.viaProxyRouter
 import com.solthariel.pawchan.domain.proxy.ProxyService
-import com.solthariel.pawchan.domain.settings.AutomationPreferences
 import com.solthariel.pawchan.domain.thread.ThreadCheckPassRepository
 import com.solthariel.pawchan.infrastructure.AndroidCookieJar
 import com.solthariel.pawchan.infrastructure.CookieRuleStore
+import com.solthariel.pawchan.watch.BackgroundCheckSettings
+import com.solthariel.pawchan.watch.BackgroundSources
 import com.solthariel.pawchan.watch.BackgroundWifiInterceptor
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.flow.first
@@ -33,13 +35,15 @@ internal class ThreadWatchWorker(
         ) {
             return Result.success()
         }
-        return runBackgroundWatch(clientSettings.mirror, automation)
+        val checks = BackgroundCheckSettings(automation, clientSettings.reading.followRollovers)
+        return runBackgroundWatch(clientSettings.mirror, checks)
     }
 
     private suspend fun runBackgroundWatch(
         mirror: String,
-        automation: AutomationPreferences,
+        checks: BackgroundCheckSettings,
     ): Result {
+        val automation = checks.automation
         val router =
             try {
                 workerProxyRoutes(
@@ -60,13 +64,17 @@ internal class ThreadWatchWorker(
                 router = router,
             )
         return try {
-            val repository = ThreadCheckPassRepository(watchRepository(client, secondary))
+            val sources =
+                BackgroundSources(
+                    ThreadCheckPassRepository(watchRepository(client, secondary)),
+                    watchBoards(client, secondary),
+                )
             if (com.solthariel.pawchan.watch.runBackgroundChecks(
                     applicationContext,
-                    repository,
+                    sources,
                     client,
                     storage,
-                    automation,
+                    checks,
                     preferences.usage,
                 )
             ) {
@@ -122,5 +130,23 @@ internal class ThreadWatchWorker(
             ),
             com.solthariel.pawchan.data.drafts
                 .FileThreadDeletionStore(File(applicationContext.filesDir, "missing-threads")),
+        )
+
+    /** Сведения о досках для автопереката: те же сайты, что и у тредов. */
+    private fun watchBoards(
+        client: okhttp3.OkHttpClient,
+        secondary: com.solthariel.pawchan.data.network.FourChanReadApi,
+    ): com.solthariel.pawchan.domain.boards.BoardDetailsRepository =
+        com.solthariel.pawchan.infrastructure.sites.SiteBoardDetailsRouter(
+            mapOf(
+                requireNotNull(
+                    com.solthariel.pawchan.domain.model.SiteId
+                        .parse("dvach"),
+                ) to DvachBoardDetailsApi.create(client),
+                requireNotNull(
+                    com.solthariel.pawchan.domain.model.SiteId
+                        .parse("4chan"),
+                ) to secondary,
+            ),
         )
 }

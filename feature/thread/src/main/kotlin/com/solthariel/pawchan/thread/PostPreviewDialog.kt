@@ -204,7 +204,7 @@ private fun PreviewContent(
         else -> {
             CompositionLocalProvider(
                 LocalPostPreview provides bindings.onReference,
-                LocalPostLinkAddress provides state.content?.address,
+                LocalPostLinkAddress provides state.content.address,
             ) {
                 LazyColumn(
                     modifier = Modifier.testTag("preview-list"),

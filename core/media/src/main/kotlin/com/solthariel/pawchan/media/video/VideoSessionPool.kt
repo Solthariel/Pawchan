@@ -37,7 +37,9 @@ internal object VideoSessionPool {
             session.close()
             return
         }
-        val playing = session.status.value.playing
+        // Видео, унесённое листанием за экран, уже на паузе, но ушли с него как с играющего.
+        val playing = session.status.value.playing || session.pausedBySwipe
+        session.pausedBySwipe = false
         session.pause()
         val expiry = Runnable { drop(session.url, session) }
         put(session.url, Entry(session, playing, expiry))

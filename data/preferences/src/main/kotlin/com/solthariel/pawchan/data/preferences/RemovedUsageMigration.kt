@@ -17,9 +17,31 @@ internal object RemovedUsageMigration : DataMigration<Preferences> {
 
 private fun oldUsageKey(key: Preferences.Key<*>): Boolean {
     val parts = key.name.split('|')
-    return parts.size == REMOVED_USAGE_KEY_PARTS &&
-        parts[0] in setOf("usage", "usage_seen", "usage_unique") &&
-        parts[2] == "POSTS_VIEWED"
+    val removedCounter =
+        parts.size == REMOVED_USAGE_KEY_PARTS &&
+            parts[0] in USAGE_KEY_KINDS &&
+            parts[2] in REMOVED_USAGE_METRICS
+    return removedCounter || key.name == REMOVED_STICKER_IDS_KEY
 }
 
+private val USAGE_KEY_KINDS = setOf("usage", "usage_seen", "usage_unique")
+
+/**
+ * Счётчики, которых больше нет: просмотренные посты, редкие счётчики отправки, избранного и скрытий
+ * и объём скачанных файлов.
+ */
+private val REMOVED_USAGE_METRICS =
+    setOf(
+        "POSTS_VIEWED",
+        "REPLIES_SENT",
+        "IMAGES_SENT",
+        "VIDEOS_SENT",
+        "THREADS_FAVORITED",
+        "THREADS_HIDDEN",
+        "THREADS_AUTO_HIDDEN",
+        "STICKERS_HIDDEN",
+        "BYTES_DOWNLOADED",
+    )
+
 private const val REMOVED_USAGE_KEY_PARTS = 3
+private const val REMOVED_STICKER_IDS_KEY = "usage_stickers_seen"

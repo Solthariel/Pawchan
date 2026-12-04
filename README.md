@@ -1,10 +1,16 @@
-<img src="docs/screenshots/icon-dark.png#gh-dark-mode-only" width="88" align="right" alt="">
-<img src="docs/screenshots/icon-light.png#gh-light-mode-only" width="88" align="right" alt="">
+**Русский** | [English](README.en.md)
+
+<img src="docs/screenshots/icon-dark.png#gh-dark-mode-only" width="64" align="right" alt="">
+<img src="docs/screenshots/icon-light.png#gh-light-mode-only" width="64" align="right" alt="">
 
 # Pawchan 0.1.54
 
-Android-клиент для 2ch с чтением 4chan и Архивача. Поддерживаются Android 11 и новее, архитектура ARM64.
+Android-клиент для имиджборд с поддержкой 2ch, 4chan и Архивача.  
+Требования: Android 11+ и ARM64.
+
+<!--
 Код версии Android (`versionCode`): **55**.
+-->
 
 [![Последний релиз](https://img.shields.io/github/v/release/Solthariel/Pawchan?label=%D1%80%D0%B5%D0%BB%D0%B8%D0%B7)](https://github.com/Solthariel/Pawchan/releases/latest)
 [![Загрузки релиза](https://img.shields.io/github/downloads/Solthariel/Pawchan/latest/total?label=%D0%B7%D0%B0%D0%B3%D1%80%D1%83%D0%B7%D0%BA%D0%B8%20%D1%80%D0%B5%D0%BB%D0%B8%D0%B7%D0%B0)](https://github.com/Solthariel/Pawchan/releases/latest)
@@ -17,7 +23,6 @@ Android-клиент для 2ch с чтением 4chan и Архивача. П�
   <img src="docs/screenshots/editor.webp" width="24%" alt="Новый пост и редактор" title="Новый пост с файлами и редактор картинок">
   <img src="docs/screenshots/sections.webp" width="24%" alt="Разделы и настройки" title="Треды, доски 2ch и 4chan, настройки">
 </p>
-<p align="center"><sub>Чтение · Галерея треда · Новый пост и редактор · Разделы и настройки</sub></p>
 
 ## Что умеет
 

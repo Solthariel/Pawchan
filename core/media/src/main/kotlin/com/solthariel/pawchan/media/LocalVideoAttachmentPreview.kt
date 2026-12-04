@@ -119,8 +119,7 @@ private fun LocalVideoPreview(
         Column(Modifier.fillMaxSize().background(Color.Black)) {
             Box(Modifier.weight(1f)) {
                 VideoRenderSurface(player, video, motion)
-                val hasFrame by player.hasVideoOutput.collectAsStateWithLifecycle()
-                VideoStateOverlay(status, waitingForFrame = !hasFrame, onRetry = player::retry)
+                VideoStateOverlay(status, onRetry = player::retry)
             }
             MaterialTheme(colorScheme = MEDIA_CHROME_COLORS) { VideoPlaybackPanel(player, seekColors = seekColors) }
         }

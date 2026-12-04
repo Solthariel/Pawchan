@@ -46,7 +46,6 @@
     <string name="msg_5cc948b119">Wprowadź PIN</string>
     <string name="msg_08f77addb7">Wersje komponentów</string>
     <string name="msg_97c248cbe0">Wersja</string>
-    <string name="msg_6f9af85dad">Wersja i aktualizacje</string>
     <string name="msg_c4143a718c">Wersja aplikacji: %1$s</string>
     <string name="msg_9de2ccb035">Dorośli</string>
     <string name="msg_8e7b9894c7">Wideo</string>
@@ -64,6 +63,8 @@
     <string name="msg_14a658ce61">Wybierz folder</string>
     <string name="msg_1fb53a2ef9">Pokaż ukryte posty</string>
     <string name="msg_45ff8bee1a">Pokaż ukryte wątki</string>
+    <string name="msg_d65c5fef0c">Wyrażenie Java z flagami m oraz i. Każdy wiersz to osobne wyrażenie, wystarczy dowolne z nich.</string>
+    <string name="msg_ef8cd4ea14">Wyrażenie szukało zbyt długo i jest wyłączone do ponownego uruchomienia. Uprość je</string>
     <string name="msg_e872c7ba83">GB</string>
     <string name="msg_51f2f516f6">Galeria i wideo</string>
     <string name="msg_3f68c3a0a7">Kamykowy</string>
@@ -89,7 +90,6 @@
     <string name="msg_b6819e91ff">Wczytywanie…</string>
     <string name="msg_dbf2a0e234">Pobrane</string>
     <string name="msg_8d02d7183f">Zamknij stronę</string>
-    <string name="msg_4d6a1d2448">Dźwięk wideo, przewijanie stron, galeria</string>
     <string name="msg_89bbd88080">Tu pojawią się wątki, w których piszesz</string>
     <string name="msg_8f3082525e">Mirror strony</string>
     <string name="msg_56ddf27980">Z tapet urządzenia</string>
@@ -101,7 +101,6 @@
     <string name="msg_2386d954f7">Interwał sprawdzania</string>
     <string name="msg_8d7038f840">Interfejs</string>
     <string name="msg_518b2be145">Szukaj wpisanej frazy w całości. Przecinki, spacje i znaki nowej linii są częścią frazy.</string>
-    <string name="msg_d0d8b70a97">Używa dodatkowego transferu</string>
     <string name="msg_e877e727f2">Oryginalny</string>
     <string name="msg_6d6781f955">KB</string>
     <string name="msg_b911219aa8">Klatki</string>
@@ -125,7 +124,6 @@
     <string name="msg_66ec3e6a0f">Gumka</string>
     <string name="msg_63e93d0f99">Gumka nie tworzy pociągnięć</string>
     <string name="msg_c330aac674">Jaśniejszy</string>
-    <string name="msg_7558c00c10">Limit i czyszczenie pamięci podręcznej, kopie zapasowe, statystyki</string>
     <string name="msg_903ea9c1c0">Limit pamięci podręcznej</string>
     <string name="msg_488dd14a85">Licencje</string>
     <string name="msg_d35b28d5b3">Lokalna kopia usunięta</string>
@@ -244,7 +242,6 @@
     <string name="msg_b3865b5827">Odpowiedzi</string>
     <string name="msg_e9a9154040">Odpowiedzi na Twoje posty</string>
     <string name="msg_26f4387239">Otwarty wątek</string>
-    <string name="msg_38c8f77ab6">Otwarty wątek, ulubione, odpowiedzi i powiadomienia</string>
     <string name="msg_8a28af5a2c">Brak otwartych wątków</string>
     <string name="msg_cf52adeac3">Otwórz post</string>
     <string name="msg_98ca5ed1c3">Otwórz wątek</string>
@@ -257,6 +254,7 @@
     <string name="msg_09176fd3e4">Wyczyść pamięć podręczną — %1$s</string>
     <string name="msg_3409515768">Wyczyść pamięć podręczną przy wyjściu</string>
     <string name="msg_daf72daee8">Błąd TLS zasobu</string>
+    <string name="msg_e786e776eb">Błąd w wyrażeniu regularnym</string>
     <string name="msg_b1df78ccc8">Błąd zapisu biblioteki</string>
     <string name="msg_a920b1af56">Błąd oceny: HTTP %1$s</string>
     <string name="msg_3d3622747d">Błąd serwera</string>
@@ -282,9 +280,6 @@
     <string name="msg_79e350f743">Połączenie</string>
     <string name="msg_2e2acffe3b">Potwierdź odcisk palca</string>
     <string name="msg_447e183769">Pozycja wątku po galerii</string>
-    <string name="msg_73e6c6a1eb">Pokaż zwinięte karty w katalogu</string>
-    <string name="msg_68e954cc54">Pokaż zwinięte karty odpowiedzi ukrytych przez reguły automatycznego ukrywania</string>
-    <string name="msg_19ac5fc829">Domyślne pola formularza i obsługa załączników</string>
     <string name="msg_e7108a2ce0">Po przetworzeniu przekroczono limit plików lub wybrano nieprawidłowy format</string>
     <string name="msg_7ac63b1cc0">Po przetworzeniu przekroczono lokalny limit pamięci załączników</string>
     <string name="msg_1d64154545">Po zakończeniu filmu</string>
@@ -311,7 +306,6 @@
     <string name="msg_926d2bea5a">Przezroczystość górnego paska</string>
     <string name="msg_b2a8fabc00">Przezroczystość dolnego paska</string>
     <string name="msg_dafb7f79db">Przezroczystość paneli</string>
-    <string name="msg_1dfa4517d8">Proxy dla forów, Vocaroo i GitHub</string>
     <string name="msg_f37d0cca6d">Proxy nie jest jeszcze gotowe</string>
     <string name="msg_47de385149">Proxy nie obsługuje wybranego protokołu</string>
     <string name="msg_1d58baca39">Proxy nie mógł połączyć się z zasobem</string>
@@ -328,6 +322,7 @@
     <string name="msg_b70e318770">Rozdzielczość</string>
     <string name="msg_8d38a23567">Ramka</string>
     <string name="msg_c936f98809">Rozpakowana kopia jest za duża</string>
+    <string name="msg_d0de9cdeeb">Wyrażenie regularne</string>
     <string name="msg_2c3944532b">Edycja jest dostępna tylko dla nieruchomych obrazów</string>
     <string name="msg_d5f48a8360">Tryb motywu</string>
     <string name="msg_72f931bda2">Kopia zapasowa</string>
@@ -376,9 +371,7 @@
     <string name="msg_31d15ed6fa">Tag nowego wątku</string>
     <string name="msg_12c95ead2a">Tekst postów pozostaje</string>
     <string name="msg_6dcfc798dd">Motyw nowego wątku</string>
-    <string name="msg_47f8a197e9">Motyw, rozmiar tekstu, ikony postów</string>
     <string name="msg_0065ab2fca">Informacje techniczne</string>
-    <string name="msg_85470f70f7">Tylko na Дваче. Pytanie autora i linki do postów pozostają.</string>
     <string name="msg_a1b7b5ddae">Wątek zamknięty</string>
     <string name="msg_e3ba33c4a1">Wątek wysłany do Архивач</string>
     <string name="msg_b582193825">Wątek już istnieje w Архивач</string>
@@ -410,7 +403,6 @@
     <string name="msg_50abee79ae">Liczba klatek na sekundę</string>
     <string name="msg_ecdd5c3dc1">Wersja robocza przekracza bezpieczny rozmiar pamięci.</string>
     <string name="msg_9e4c01239f">Odczytywanie załączników…</string>
-    <string name="msg_95fe4f8082">Czytanie, historia i blokada aplikacji</string>
     <string name="msg_951e816a78">Szyfrowanie niedostępne</string>
     <string name="msg_df12865c09">Czcionka</string>
     <string name="msg_3110202e1f">Czcionka aplikacji</string>

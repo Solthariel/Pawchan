@@ -17,17 +17,17 @@ internal fun displaySettingsGroup(
             ) { on -> update { it.copy(hideStickers = on) } },
             SettingsItem.Toggle(
                 "Скрывать ответы @monkey",
-                "Только на Дваче. Вопрос автора и ссылки на посты остаются.",
+                "Вопрос автора остаётся",
                 app.hideMonkeyReplies,
             ) { on -> update { it.copy(hideMonkeyReplies = on) } },
             SettingsItem.Toggle(
                 "Выводить скрытые треды",
-                "Показывать свёрнутые карточки в каталоге",
+                "Свёрнутые карточки в каталоге",
                 app.behavior.showHiddenThreads,
             ) { on -> update { it.copy(behavior = it.behavior.copy(showHiddenThreads = on)) } },
             SettingsItem.Toggle(
                 "Выводить скрытые посты",
-                "Показывать свёрнутые карточки ответов, скрытых правилами автоскрытия",
+                "Свёрнутые карточки в треде",
                 app.behavior.showHiddenPosts,
             ) { on -> update { it.copy(behavior = it.behavior.copy(showHiddenPosts = on)) } },
             SettingsItem.Scale(

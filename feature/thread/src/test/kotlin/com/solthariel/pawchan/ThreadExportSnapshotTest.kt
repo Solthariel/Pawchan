@@ -7,7 +7,6 @@ import com.solthariel.pawchan.domain.model.PostTextStyle
 import com.solthariel.pawchan.thread.ThreadPostDisplay
 import com.solthariel.pawchan.thread.exportDocument
 import org.junit.Assert.assertEquals
-import org.junit.Assert.assertTrue
 import org.junit.Test
 
 class ThreadExportSnapshotTest {

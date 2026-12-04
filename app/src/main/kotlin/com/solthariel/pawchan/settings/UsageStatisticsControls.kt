@@ -1,9 +1,12 @@
 package com.solthariel.pawchan.settings
 
+import android.content.res.Resources
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.padding
 import androidx.compose.material3.DropdownMenuItem
+import androidx.compose.material3.HorizontalDivider
+import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
@@ -17,6 +20,7 @@ import androidx.compose.ui.unit.dp
 import com.solthariel.pawchan.core.ui.UiChoiceSegments
 import com.solthariel.pawchan.core.ui.UiIconKind
 import com.solthariel.pawchan.core.ui.UiToolbarButton
+import com.solthariel.pawchan.domain.statistics.UsageDay
 import com.solthariel.pawchan.R.string as L
 import com.solthariel.pawchan.core.ui.AppAlertDialog as AlertDialog
 import com.solthariel.pawchan.core.ui.ModalDropdownMenu as DropdownMenu
@@ -43,9 +47,11 @@ internal fun UsagePeriodOptions(
     }
 }
 
+/** [days] — сохранённые дни для нижней строки «Первые данные»; null — статистика недоступна, строки нет. */
 @Composable
 internal fun UsageStatisticsMenu(
     postCountEnabled: Boolean,
+    days: List<UsageDay>?,
     onPostCount: (Boolean) -> Unit,
     reset: () -> Unit,
 ) {
@@ -67,8 +73,29 @@ internal fun UsageStatisticsMenu(
                 open = false
                 reset()
             })
+            if (days != null) UsageMenuNote(usageDataStart(res, days))
         }
     }
+}
+
+/** Справка под пунктами меню: серая строка под чертой, как сведения о файле в меню видео. */
+@Composable
+private fun UsageMenuNote(text: String) {
+    HorizontalDivider(Modifier.padding(vertical = 4.dp))
+    Text(
+        text,
+        Modifier.padding(horizontal = 12.dp, vertical = 10.dp),
+        style = MaterialTheme.typography.bodySmall,
+        color = MaterialTheme.colorScheme.onSurfaceVariant,
+    )
+}
+
+private fun usageDataStart(
+    res: Resources,
+    days: List<UsageDay>,
+): String {
+    val first = usageFirstDay(days) ?: return res.getString(L.ui_no_saved_entries_yet)
+    return res.getString(L.ui_statistics_since, first)
 }
 
 @Composable

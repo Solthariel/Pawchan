@@ -13,9 +13,7 @@ public fun parseReleaseNotes(source: String): List<ReleaseNotesSection> {
     source.lineSequence().forEach { raw ->
         val line = raw.trim().removePrefix("\uFEFF").trimStart('#', ' ')
         when {
-            line.isBlank() || RELEASE_VERSION_HEADER.containsMatchIn(line) -> {
-                Unit
-            }
+            line.isBlank() || RELEASE_VERSION_HEADER.containsMatchIn(line) -> {}
 
             line.startsWith("* ") || line.startsWith("- ") || line.startsWith("• ") -> {
                 line

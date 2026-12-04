@@ -1,6 +1,7 @@
 
 # Native bundle hashes require byte-exact checkout on every platform.
 video-ffmpeg/native-prebuilt/external/**/*.h text eol=lf
+video-ffmpeg/mpv-libraries.sha256 text eol=lf
 
 # Release generators and checkout must preserve LF on Windows as well.
 update/publishing/**/*.json text eol=lf

@@ -34,6 +34,12 @@ internal class PullRefreshGesture {
         private set
     var refreshingSeen = false
 
+    /**
+     * Set once a touch turns into a sideways swipe (e.g. switching forums): such a touch never pulls.
+     * The next touch resets it.
+     */
+    var horizontalDrag = false
+
     val strain: Float
         get() = abs(distance) / threshold
 

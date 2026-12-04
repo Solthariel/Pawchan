@@ -1,11 +1,5 @@
 package com.solthariel.pawchan.thread
 
-import androidx.compose.animation.AnimatedContent
-import androidx.compose.animation.fadeIn
-import androidx.compose.animation.fadeOut
-import androidx.compose.animation.slideInHorizontally
-import androidx.compose.animation.slideOutHorizontally
-import androidx.compose.animation.togetherWith
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.heightIn
@@ -18,6 +12,7 @@ import com.solthariel.pawchan.core.ui.APP_TOP_BAR_HEIGHT
 import com.solthariel.pawchan.core.ui.ThreadToolbarActionLayout
 import com.solthariel.pawchan.core.ui.UiIconKind
 import com.solthariel.pawchan.core.ui.UiRefreshButton
+import com.solthariel.pawchan.core.ui.UiToolbarSearchHost
 import com.solthariel.pawchan.feature.thread.R
 import com.solthariel.pawchan.feature.thread.R.string as L
 
@@ -48,21 +43,7 @@ internal fun ThreadToolbar(
         modifier = Modifier.fillMaxWidth().heightIn(min = APP_TOP_BAR_HEIGHT),
         contentAlignment = Alignment.Center,
     ) {
-        AnimatedContent(
-            targetState = tools.searchOpen,
-            transitionSpec = {
-                if (targetState) {
-                    (slideInHorizontally { it } + fadeIn()).togetherWith(
-                        slideOutHorizontally { -it } + fadeOut(),
-                    )
-                } else {
-                    (slideInHorizontally { -it } + fadeIn()).togetherWith(
-                        slideOutHorizontally { it } + fadeOut(),
-                    )
-                }
-            },
-            label = "thread-search",
-        ) { searchOpen ->
+        UiToolbarSearchHost(tools.searchOpen) { searchOpen ->
             if (searchOpen) {
                 ThreadSearchBar(tools, content, onSearchResult)
             } else {

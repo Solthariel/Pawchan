@@ -41,6 +41,13 @@ class ContentFilterBackupTest {
     }
 
     @Test
+    fun expressionRuleRoundTripsWithItsPunctuation() {
+        val values = listOf("^кот|пёс$", "(ха){3,}\\s*;=")
+        val rule = base.copy(condition = ContentFilterConditionSpec(ContentFilterMode.JAVA_REGEX, values))
+        assertEquals(listOf(rule), decodeContentFilterBackup(encodeContentFilterBackup(listOf(rule))))
+    }
+
+    @Test
     fun repeatedRestoreSkipsSemanticDuplicatesAndPreservesExistingOrder() {
         val incoming = base.copy(id = "other", condition = ContentFilterConditionSpec(values = listOf("хлеб")))
         val merged = mergeContentFilterBackup(listOf(base), listOf(base.copy(id = "same-content"), incoming))

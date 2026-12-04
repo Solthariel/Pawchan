@@ -9,11 +9,7 @@ kotlin {
     compilerOptions {
         allWarningsAsErrors = true
         progressiveMode = true
-        freeCompilerArgs.addAll(
-            "-Xjsr305=strict",
-            "-Xtype-enhancement-improvements-strict-mode",
-            "-Xenhance-type-parameter-types-to-def-not-null",
-        )
+        freeCompilerArgs.add("-Xjsr305=strict")
     }
 }
 

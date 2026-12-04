@@ -5,6 +5,7 @@ import okhttp3.OkHttpClient
 import okhttp3.Response
 import java.io.File
 import java.io.IOException
+import java.io.InterruptedIOException
 import java.util.concurrent.LinkedBlockingQueue
 import java.util.concurrent.ThreadPoolExecutor
 import java.util.concurrent.TimeUnit
@@ -30,6 +31,15 @@ class ProgressiveSource(
         fun onFile(file: File)
 
         fun onError(error: IOException)
+
+        /**
+         * Asked on the download thread while nothing has reached the player: the pause before the first GET
+         * is repeated, or null to report [error]. [waitedMillis] is the time already spent in such pauses.
+         */
+        fun retryAfterMillis(
+            error: IOException,
+            waitedMillis: Long,
+        ): Long? = null
     }
 
     // A stopped writer signals termination; removal never waits on the mpv worker.
@@ -77,6 +87,9 @@ class ProgressiveSource(
 
     @Volatile private var closed = false
 
+    /** Download thread only: the player already has the file, so the first GET is never repeated. */
+    private var handedOver = false
+
     private val sequentialStopped = AtomicBoolean(false)
     private val rangesStopped = AtomicBoolean(false)
     private val readerReleased = AtomicBoolean(false)
@@ -107,9 +120,13 @@ class ProgressiveSource(
         try {
             val next = File.createTempFile("neko-ffmpeg-", ".media", directory)
             file = next
-            val call = client.newCall(mediaRequest(url).get().build())
-            primaryCall = call
-            if (closed) call.cancel() else call.execute().use { receive(it, next) }
+            var waited = 0L
+            var pause = firstGet(next, waited)
+            while (pause != null) {
+                awaitRetry(pause)
+                waited += pause
+                pause = firstGet(next, waited)
+            }
         } catch (error: IOException) {
             timing.mark(TimingProbe.Event.GET_ERROR, if (closed) 1 else 0)
             if (!closed) {
@@ -118,6 +135,24 @@ class ProgressiveSource(
             }
         } finally {
             primaryCall = null
+        }
+    }
+
+    /** One sequential GET. Returns the pause the listener asked for before the next attempt, null when done. */
+    @Throws(IOException::class)
+    private fun firstGet(
+        target: File,
+        waited: Long,
+    ): Long? {
+        val call = client.newCall(mediaRequest(url).get().build())
+        primaryCall = call
+        return try {
+            if (closed) call.cancel() else call.execute().use { receive(it, target) }
+            null
+        } catch (error: IOException) {
+            // Nothing has reached the player yet, so a refused start can be repeated on the same file.
+            val pause = if (closed || handedOver) null else listener.retryAfterMillis(error, waited)
+            pause?.coerceAtLeast(MIN_RETRY_PAUSE_MILLIS) ?: throw error
         }
     }
 
@@ -132,6 +167,7 @@ class ProgressiveSource(
         timing.mark(TimingProbe.Event.GET_LENGTH, total)
         if (total > MAX_MEDIA_BYTES) throw IOException("Video exceeds 1 GiB safety limit")
         tag = EntityTag.of(response)
+        handedOver = true
         if (!closed) listener.onFile(target)
         copyBody(body.byteStream(), target, 0, total, { !closed }) { previous, end ->
             if (previous == 0L) timing.mark(TimingProbe.Event.GET_FIRST_BYTES, end)
@@ -197,3 +233,16 @@ class ProgressiveSource(
         if (!target.delete() && target.exists()) target.deleteOnExit()
     }
 }
+
+/** A wait cut short by [ProgressiveSource.close] ends the download like any cancelled request. */
+@Throws(IOException::class)
+private fun awaitRetry(millis: Long) {
+    try {
+        Thread.sleep(millis)
+    } catch (interrupted: InterruptedException) {
+        Thread.currentThread().interrupt()
+        throw InterruptedIOException("Video start wait interrupted").apply { initCause(interrupted) }
+    }
+}
+
+private const val MIN_RETRY_PAUSE_MILLIS = 200L

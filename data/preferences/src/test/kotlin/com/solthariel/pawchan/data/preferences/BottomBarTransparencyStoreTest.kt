@@ -24,16 +24,17 @@ class BottomBarTransparencyStoreTest {
         assertEquals(20, emptyPreferences().readNavigation().bottomBarTransparencyPercent)
     }
 
-    @Test fun storedBoundariesAndInvalidValuesAreNormalizedWithoutResettingOtherLimits() {
+    @Test fun storedBoundariesAndInvalidValuesAreNormalizedWithoutResettingTheTopBar() {
         val key = intPreferencesKey("navigation_bottom_bar_transparency_percent")
+        val top = intPreferencesKey("navigation_top_bar_transparency_percent")
         listOf(-1 to 0, 0 to 0, 20 to 20, 100 to 100, 101 to 100).forEach { (stored, expected) ->
-            val preferences = mutablePreferencesOf(key to stored, intPreferencesKey("navigation_pages_limit") to 9)
+            val preferences = mutablePreferencesOf(key to stored, top to 9)
             val loaded = preferences.readNavigation()
             assertEquals(expected, loaded.bottomBarTransparencyPercent)
-            assertEquals(9, loaded.pages)
-            preferences.writeNavigation(loaded.copy(favorites = 7))
+            assertEquals(9, loaded.topBarTransparencyPercent)
+            preferences.writeNavigation(loaded.copy(topBarTransparencyPercent = 7))
             assertEquals(expected, preferences.readNavigation().bottomBarTransparencyPercent)
-            assertEquals(7, preferences.readNavigation().favorites)
+            assertEquals(7, preferences.readNavigation().topBarTransparencyPercent)
         }
     }
 

@@ -82,7 +82,7 @@ CASES = {
             "normalDialogDimsTheThemesLastDrawnNavigationBackground"
         ],
         "com.solthariel.pawchan.PolishedSettingsRuntimeTest": [
-            "versionAndNumberShareOneLineWithChangelogAction"
+            "versionAndChangelogAreSeparateRows"
         ]
     },
     "core/ui": {
@@ -127,7 +127,7 @@ CASES = {
             "actualViewerWindowShowsTheDimmedPageWhileVideoIsWaiting",
             "blackVideoFrameIsVisibleWhenOutputIsReady",
             "playingLandscapeFrameHasDimmedBackdropOutsideItsBounds",
-            "waitingAndSurfaceResetShowOnlyNinetyPercentDimEvenWithAReservedFrame"
+            "waitingAndSurfaceResetShowOnlyNinetyPercentDim"
         ],
         "com.solthariel.pawchan.MpvSurfaceHandoffRuntimeTest": [
             "pausedSoftwarePlaybackRedrawsOnReplacementSurfaces",
@@ -261,7 +261,10 @@ def run_regressions(root, cases, run=subprocess.run):
             report_dir = root / module / 'build/reports/androidTests/connected/debug'
             page = report_dir / (cls + '.html')
             before = report_stamp(page)
-            since = int(time.time())
+            # File times come from a coarser clock than time.time(): just after a second boundary a page
+            # written by this very run can still be stamped with the previous second. One second of slack
+            # covers that; a page this run did not rewrite is still caught by `before`.
+            since = int(time.time()) - 1
             code = run(args, cwd=root, check=False).returncode
             # The next Gradle invocation may replace the entire report for this module.
             passed, issues, raw = inspect_report(page, cls, methods, since, before)

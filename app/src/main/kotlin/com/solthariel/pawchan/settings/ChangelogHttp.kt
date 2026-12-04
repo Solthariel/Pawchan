@@ -38,7 +38,7 @@ internal class ChangelogHttp(
         return client.newCall(request).executeAsync().use { response ->
             if (response.code == HTTP_NOT_MODIFIED) return@use ChangelogDownload(null, etag)
             if (!response.isSuccessful) throw IOException("History request failed: ${response.code}")
-            val body = response.body ?: throw IOException("Empty history response")
+            val body = response.body
             require(body.contentLength() <= MAX_HISTORY_BYTES) { "History exceeds limit" }
             val source = body.source()
             source.request(MAX_HISTORY_BYTES.toLong() + 1)

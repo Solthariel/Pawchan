@@ -53,9 +53,7 @@ internal fun BoardPost.encodePost(): JsonObject =
                                 put("url", link.url.value)
                             }
 
-                            null -> {
-                                Unit
-                            }
+                            null -> {}
                         }
                     }
                 },

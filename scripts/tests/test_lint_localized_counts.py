@@ -17,7 +17,7 @@ FORMS = {
 NUMERIC = {
     'app': {'ui_replies_6b38': 'sd', **dict.fromkeys((
         'ui_total_pages', 'ui_show_auto_hidden', 'ui_triggers', 'ui_thread_no',
-        'platform_new_replies_to_your_posts_s', 'ui_expand_remaining'), 'd')},
+        'platform_new_replies_to_your_posts_s'), 'd')},
     'core/ui': {'ui_from_to': 'dd'}, 'feature/applock': {'ui_digits_entered_of': 'dd'},
     'feature/composer': dict.fromkeys(('ui_filled', 'ui_color', 'ui_seconds_remaining'), 'd'),
     'feature/thread': dict.fromkeys(('ui_selected', 'ui_report_on_posts', 'ui_sent',

@@ -5,7 +5,6 @@ class PostMediaDisplay(
     val attachments: List<MediaAttachmentUi>,
     val rows: List<List<MediaAttachmentUi>> = attachments.chunked(MEDIA_ATTACHMENT_COLUMNS),
 ) {
-    val stickers: List<MediaAttachmentUi> = attachments.filter { it.isSticker }
     val withoutStickers: List<MediaAttachmentUi> = attachments.filterNot { it.isSticker }
     val rowsWithoutStickers: List<List<MediaAttachmentUi>> = withoutStickers.chunked(MEDIA_ATTACHMENT_COLUMNS)
 

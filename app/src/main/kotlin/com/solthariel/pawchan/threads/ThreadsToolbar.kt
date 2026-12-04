@@ -38,7 +38,6 @@ internal fun ThreadsToolbar(
 ) {
     val res = LocalResources.current
 
-    var menuOpen by remember { mutableStateOf(false) }
     Row(
         Modifier
             .fillMaxWidth()
@@ -61,31 +60,61 @@ internal fun ThreadsToolbar(
             CatalogIconButton(UiIconKind.SEARCH, res.getString(L.ui_search), onClick = { onQuery("") })
         }
         CatalogRefreshButton(isRefreshing = refreshing, enabled = !refreshing, onClick = actions.refresh)
-        Box {
-            CatalogIconButton(UiIconKind.MORE, res.getString(L.ui_menu), onClick = { menuOpen = true })
-            DropdownMenu(expanded = menuOpen, onDismissRequest = { menuOpen = false }) {
-                ActionMenuItem(res.getString(L.ui_list_display), {
+        ThreadsOverflowMenu(actions, hasPages, toolbarActions)
+    }
+}
+
+/** ⋮ «Тредов»: выделение, отображение списков, скрытые списки и действия со страницами. */
+@Composable
+private fun ThreadsOverflowMenu(
+    actions: ThreadsScreenActions,
+    hasPages: Boolean,
+    toolbarActions: ThreadsToolbarActions,
+) {
+    val res = LocalResources.current
+
+    var menuOpen by remember { mutableStateOf(false) }
+    Box {
+        CatalogIconButton(UiIconKind.MORE, res.getString(L.ui_menu), onClick = { menuOpen = true })
+        DropdownMenu(expanded = menuOpen, onDismissRequest = { menuOpen = false }) {
+            ActionMenuItem(res.getString(L.ui_select), {
+                menuOpen = false
+                toolbarActions.onSelect?.invoke()
+            }, enabled = toolbarActions.onSelect != null, icon = UiIconKind.SELECT_ALL)
+            ActionMenuItem(res.getString(L.ui_list_display), {
+                menuOpen = false
+                toolbarActions.onDisplaySettings()
+            }, icon = UiIconKind.PALETTE)
+            toolbarActions.menuLinks.forEach { item ->
+                ActionMenuItem(res.threadsHubLabel(item), {
                     menuOpen = false
-                    toolbarActions.onDisplaySettings()
-                }, icon = UiIconKind.PALETTE)
-                toolbarActions.menuLinks.forEach { item ->
-                    ActionMenuItem(res.threadsHubLabel(item), {
-                        menuOpen = false
-                        actions.links.open(item)
-                    }, icon = item.linkIcon())
-                }
-                ActionMenuItem(res.getString(L.ui_close_all_pages), {
-                    menuOpen = false
-                    actions.pages.closeAll()
-                }, enabled = hasPages, icon = UiIconKind.CLOSE)
+                    if (item.section() != null) toolbarActions.onHiddenTab(item) else actions.links.open(item)
+                }, icon = item.linkIcon())
             }
+            toolbarActions.onClearHistory?.let { clear ->
+                ActionMenuItem(res.getString(L.ui_clear_history), {
+                    menuOpen = false
+                    clear()
+                }, icon = UiIconKind.DELETE)
+            }
+            ActionMenuItem(res.getString(L.ui_close_all_pages), {
+                menuOpen = false
+                actions.pages.closeAll()
+            }, enabled = hasPages, icon = UiIconKind.CLOSE)
         }
     }
 }
 
 internal data class ThreadsToolbarActions(
     val onBack: () -> Unit,
-    /** Ссылки, убранные с экрана в ⋮. */
+    /** Пункты ⋮: скрытые вкладки, сохранённые копии, загрузки. */
     val menuLinks: List<com.solthariel.pawchan.domain.settings.ThreadsHubItem> = emptyList(),
-    val onDisplaySettings: () -> Unit,
+    /** «Очистить историю» — только на вкладке «История». */
+    val onClearHistory: (() -> Unit)? = null,
+    /** Скрытый список из ⋮ открывается временной вкладкой; у «Истории», копий и загрузок свои экраны. */
+    val onHiddenTab: (com.solthariel.pawchan.domain.settings.ThreadsHubItem) -> Unit = {},
+    /** «Отображение списков»: порядок и видимость вкладок. */
+    val onDisplaySettings: () -> Unit = {},
+    /** «Выделить»: null — в текущем списке выделять нечего. */
+    val onSelect: (() -> Unit)? = null,
 )

@@ -21,7 +21,7 @@ import org.junit.Test
 @OptIn(ExperimentalCoroutinesApi::class)
 class MediaWindowExitTest {
     @Test
-    fun confirmedSwipeFadesWindowWithoutWaitingForFullPhotoTravel() =
+    fun confirmedSwipeFliesOffScreenBeforeClosing() =
         runTest {
             val motion = ImageViewerMotion(backgroundScope + Clock(testScheduler))
             motion.resize(ImageViewport(400f, 800f, 400f, 800f))
@@ -30,17 +30,17 @@ class MediaWindowExitTest {
             motion.finish(ImageRelease.CLOSE, Offset.Zero, MediaViewerNavigation()) { closed = true }
             runCurrent()
             assertTrue(motion.dismissing)
-            // The first synthetic frame starts the animation; inspect near its 150ms end.
+            // A release without speed flies for the full reference 500 ms and reaches the screen edge.
             advanceTimeBy(140)
             runCurrent()
             assertFalse(closed)
-            assertTrue(motion.windowAlpha < 0.1f)
+            assertTrue(motion.displacement.y < -110f)
             assertTrue(motion.displacement.y > -800f)
-            advanceTimeBy(100)
+            advanceTimeBy(500)
             runCurrent()
             assertTrue(closed)
             assertEquals(0f, motion.windowAlpha, 0f)
-            assertTrue(motion.displacement.y > -800f)
+            assertEquals(-800f, motion.displacement.y, 0f)
         }
 
     @Test
@@ -83,7 +83,7 @@ class MediaWindowExitTest {
             motion.reset()
             assertEquals(viewport, motion.viewport)
             assertTrue(motion.dismissing)
-            advanceTimeBy(220)
+            advanceTimeBy(600)
             runCurrent()
             assertTrue(closed)
         }
@@ -96,7 +96,7 @@ class MediaWindowExitTest {
             motion.frame(shift = Offset(0f, 140f), close = true)
             var closed = 0
             motion.finish(ImageRelease.CLOSE, Offset.Zero, MediaViewerNavigation()) { closed++ }
-            advanceTimeBy(250)
+            advanceTimeBy(600)
             runCurrent()
             assertEquals(1, closed)
         }

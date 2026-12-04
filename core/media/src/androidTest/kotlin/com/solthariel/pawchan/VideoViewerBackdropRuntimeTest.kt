@@ -1,6 +1,5 @@
 package com.solthariel.pawchan
 
-import android.graphics.Bitmap
 import android.widget.FrameLayout
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Box
@@ -27,12 +26,10 @@ import com.solthariel.pawchan.media.MediaAttachmentUi
 import com.solthariel.pawchan.media.MediaChromeState
 import com.solthariel.pawchan.media.MediaViewerNavigation
 import com.solthariel.pawchan.media.MediaViewerWindow
-import com.solthariel.pawchan.media.video.LocalVideoPosterStore
 import com.solthariel.pawchan.media.video.VideoEngineBackend
 import com.solthariel.pawchan.media.video.VideoEvent
 import com.solthariel.pawchan.media.video.VideoPlaybackSession
 import com.solthariel.pawchan.media.video.VideoPlaybackStatus
-import com.solthariel.pawchan.media.video.VideoPosterStore
 import com.solthariel.pawchan.media.video.VideoSurface
 import com.solthariel.pawchan.media.video.VideoSurfaceActions
 import com.solthariel.pawchan.media.video.ownedVideoSession
@@ -45,28 +42,19 @@ class VideoViewerBackdropRuntimeTest {
     @get:Rule val compose = createComposeRule()
 
     @Test
-    fun waitingAndSurfaceResetShowOnlyNinetyPercentDimEvenWithAReservedFrame() {
-        val bitmap = Bitmap.createBitmap(64, 32, Bitmap.Config.ARGB_8888).apply { eraseColor(android.graphics.Color.RED) }
-        val previous = posterTestSession(true, PosterTestEngine(bitmap))
-        val store = VideoPosterStore()
+    fun waitingAndSurfaceResetShowOnlyNinetyPercentDim() {
         val player = ownedVideoSession(SolidFrameEngine(android.graphics.Color.RED), "video")
         val loader = ImageLoader.Builder(InstrumentationRegistry.getInstrumentation().targetContext).build()
         try {
-            compose.runOnIdle { store.capture(previous) }
-            showSurface(player, store, loader)
-            assertCenter(0.1f, 0.1f, 0.1f)
+            showSurface(player, loader)
+            assertStage(0.1f, 0.1f, 0.1f)
             compose.runOnIdle { player.mutableVideoOutput.value = true }
-            assertCenter(1f, 0f, 0f)
+            assertStage(1f, 0f, 0f)
             compose.runOnIdle { player.mutableVideoOutput.value = false }
-            assertCenter(0.1f, 0.1f, 0.1f)
+            assertStage(0.1f, 0.1f, 0.1f)
         } finally {
-            compose.runOnIdle {
-                player.close()
-                previous.close()
-                store.clear()
-            }
+            compose.runOnIdle { player.close() }
             loader.shutdown()
-            bitmap.recycle()
         }
     }
 
@@ -75,10 +63,10 @@ class VideoViewerBackdropRuntimeTest {
         val player = ownedVideoSession(SolidFrameEngine(android.graphics.Color.BLACK), "video")
         val loader = ImageLoader.Builder(InstrumentationRegistry.getInstrumentation().targetContext).build()
         try {
-            showSurface(player, VideoPosterStore(), loader)
-            assertCenter(0.1f, 0.1f, 0.1f)
+            showSurface(player, loader)
+            assertStage(0.1f, 0.1f, 0.1f)
             compose.runOnIdle { player.mutableVideoOutput.value = true }
-            assertCenter(0f, 0f, 0f)
+            assertStage(0f, 0f, 0f)
         } finally {
             compose.runOnIdle { player.close() }
             loader.shutdown()
@@ -94,7 +82,7 @@ class VideoViewerBackdropRuntimeTest {
                 MaterialTheme {
                     Box(Modifier.fillMaxSize().background(Color.White))
                     MediaViewerWindow(onClose = {}) {
-                        SurfaceFixture(player, VideoPosterStore(), loader)
+                        SurfaceFixture(player, loader)
                     }
                 }
             }
@@ -116,17 +104,18 @@ class VideoViewerBackdropRuntimeTest {
                 MaterialTheme {
                     Box(Modifier.size(240.dp).background(Color.White).testTag("fitted-stage")) {
                         CompositionLocalProvider(LocalMediaChromeState provides chrome) {
-                            SurfaceFixture(player, VideoPosterStore(), loader, MediaDimensions.create(1920, 1080))
+                            SurfaceFixture(player, loader, MediaDimensions.create(1920, 1080))
                         }
                     }
                 }
             }
             compose.runOnIdle { player.mutableVideoOutput.value = true }
             val pixels = compose.onNodeWithTag("fitted-stage").captureToImage().toPixelMap()
-            val center = pixels[pixels.width / 2, pixels.height / 2]
+            // Слева от центра: в самом центре при буферизации стоит значок загрузки.
+            val frame = pixels[pixels.width / 4, pixels.height / 2]
             val outside = pixels[pixels.width / 2, pixels.height / 10]
-            assertEquals(1f, center.red, 0.03f)
-            assertEquals(0f, center.green, 0.03f)
+            assertEquals(1f, frame.red, 0.03f)
+            assertEquals(0f, frame.green, 0.03f)
             assertEquals(0.1f, outside.red, 0.03f)
             assertEquals(0.1f, outside.green, 0.03f)
             assertEquals(0.1f, outside.blue, 0.03f)
@@ -139,7 +128,8 @@ class VideoViewerBackdropRuntimeTest {
     private fun windowShowsDimmedWhitePage(): Boolean {
         val screenshot = InstrumentationRegistry.getInstrumentation().uiAutomation.takeScreenshot() ?: return false
         return try {
-            val color = screenshot.getPixel(screenshot.width / 2, screenshot.height / 2)
+            // Слева от центра: в самом центре после долгого ожидания появляется значок загрузки.
+            val color = screenshot.getPixel(screenshot.width / 4, screenshot.height / 2)
             intArrayOf(AndroidColor.red(color), AndroidColor.green(color), AndroidColor.blue(color)).all {
                 kotlin.math.abs(it / 255f - 0.1f) <= 0.03f
             }
@@ -150,13 +140,12 @@ class VideoViewerBackdropRuntimeTest {
 
     private fun showSurface(
         player: VideoPlaybackSession,
-        store: VideoPosterStore,
         loader: ImageLoader,
     ) {
         compose.setContent {
             MaterialTheme {
                 Box(Modifier.fillMaxSize().background(Color.White).testTag("video-stage")) {
-                    SurfaceFixture(player, store, loader)
+                    SurfaceFixture(player, loader)
                 }
             }
         }
@@ -165,7 +154,6 @@ class VideoViewerBackdropRuntimeTest {
     @Composable
     private fun SurfaceFixture(
         player: VideoPlaybackSession,
-        store: VideoPosterStore,
         loader: ImageLoader,
         dimensions: MediaDimensions? = null,
     ) {
@@ -176,24 +164,23 @@ class VideoViewerBackdropRuntimeTest {
                 viewer = AttachmentViewer.VIDEO,
                 dimensions = dimensions,
             )
-        CompositionLocalProvider(LocalVideoPosterStore provides store) {
-            VideoSurface(
-                player = player,
-                video = video,
-                state = VideoPlaybackStatus(),
-                actions = VideoSurfaceActions(loader, {}, {}, null, {}, null),
-                navigation = MediaViewerNavigation(),
-            )
-        }
+        VideoSurface(
+            player = player,
+            video = video,
+            state = VideoPlaybackStatus(),
+            actions = VideoSurfaceActions(loader, {}, {}, null, {}, null),
+            navigation = MediaViewerNavigation(),
+        )
     }
 
-    private fun assertCenter(
+    /** Точка слева от центра кадра: центр при ожидании занят значком загрузки. */
+    private fun assertStage(
         red: Float,
         green: Float,
         blue: Float,
     ) {
         val pixels = compose.onNodeWithTag("video-stage").captureToImage().toPixelMap()
-        val color = pixels[pixels.width / 2, pixels.height / 2]
+        val color = pixels[pixels.width / 4, pixels.height / 2]
         assertEquals(red, color.red, 0.03f)
         assertEquals(green, color.green, 0.03f)
         assertEquals(blue, color.blue, 0.03f)

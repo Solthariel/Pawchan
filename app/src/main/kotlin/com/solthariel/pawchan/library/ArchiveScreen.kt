@@ -25,10 +25,10 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.key
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.platform.LocalResources
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import com.solthariel.pawchan.R
@@ -37,13 +37,13 @@ import com.solthariel.pawchan.core.ui.PageLoadingIndicator
 import com.solthariel.pawchan.core.ui.TransientNotice
 import com.solthariel.pawchan.core.ui.UiIconKind
 import com.solthariel.pawchan.core.ui.UiToolbarButton
+import com.solthariel.pawchan.core.ui.modelLabel
 import com.solthariel.pawchan.core.ui.postContainerShape
 import com.solthariel.pawchan.domain.model.BoardAddress
 import com.solthariel.pawchan.domain.model.DomainFailure
 import com.solthariel.pawchan.domain.model.ThreadAddress
 import com.solthariel.pawchan.domain.model.isRateLimited
 import com.solthariel.pawchan.navigation.chrome.APP_BOTTOM_BAR_HEIGHT
-import com.solthariel.pawchan.navigation.chrome.BOTTOM_FADE_FRACTION
 import com.solthariel.pawchan.navigation.chrome.LocalBottomBarTransparency
 import com.solthariel.pawchan.navigation.chrome.bottomBarSurfaceAlpha
 import com.solthariel.pawchan.navigation.saveableKey
@@ -134,13 +134,8 @@ private fun ArchivePaging(
         modifier
             .fillMaxWidth()
             .height(APP_BOTTOM_BAR_HEIGHT)
-            .background(
-                Brush.verticalGradient(
-                    0f to surface.copy(alpha = 0f),
-                    BOTTOM_FADE_FRACTION to surface.copy(alpha = alpha),
-                    1f to surface.copy(alpha = alpha),
-                ),
-            ).padding(top = 8.dp),
+            .padding(top = 8.dp)
+            .background(surface.copy(alpha = alpha)),
         horizontalArrangement = Arrangement.SpaceBetween,
         verticalAlignment = Alignment.CenterVertically,
     ) {
@@ -210,11 +205,28 @@ private fun ArchiveThreadRow(
                 maxLines = 3,
                 overflow = TextOverflow.Ellipsis,
             )
-            Text(
-                thread.metadata,
-                style = MaterialTheme.typography.bodySmall,
-                color = MaterialTheme.colorScheme.onSurfaceVariant,
-            )
+            ArchiveThreadDetails(thread)
         }
+    }
+}
+
+/** Номер слева, даты у правого края — как номер и дата в шапке обычного поста. */
+@Composable
+private fun ArchiveThreadDetails(thread: ArchiveThreadPresentation) {
+    val dates = listOfNotNull(thread.created, thread.archived?.let { modelLabel(it) }).joinToString("   ")
+    Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(12.dp)) {
+        Text(
+            thread.number,
+            style = MaterialTheme.typography.bodySmall,
+            color = MaterialTheme.colorScheme.onSurfaceVariant,
+            maxLines = 1,
+        )
+        Text(
+            dates,
+            Modifier.weight(1f).testTag("archive-thread-dates"),
+            style = MaterialTheme.typography.bodySmall,
+            color = MaterialTheme.colorScheme.onSurfaceVariant,
+            textAlign = TextAlign.End,
+        )
     }
 }

@@ -19,6 +19,8 @@ data class ThreadFeatureActions(
     val onReply: (ThreadReplyRequest) -> Unit,
     val watcherToggle: @Composable (Boolean, () -> Unit) -> (() -> Unit) = { _, toggle -> toggle },
     val repliesEnabled: Boolean = true,
+    /** Стрелка тулбара; null — то же, что системное «Назад». */
+    val onExitToBoard: (() -> Unit)? = null,
 )
 
 @Composable
@@ -64,6 +66,7 @@ fun ThreadFeatureScreen(
                 ThreadPresentation(
                     watcherState = watcher,
                     repliesEnabled = actions.repliesEnabled,
+                    boardExit = actions.onExitToBoard,
                     reports = session.reports,
                     postContext =
                         ThreadPostContext(

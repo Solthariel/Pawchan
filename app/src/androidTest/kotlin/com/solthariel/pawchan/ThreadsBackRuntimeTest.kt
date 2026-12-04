@@ -2,8 +2,6 @@ package com.solthariel.pawchan
 
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.ui.test.assertIsDisplayed
-import androidx.compose.ui.test.hasClickAction
-import androidx.compose.ui.test.hasText
 import androidx.compose.ui.test.junit4.v2.createComposeRule
 import androidx.compose.ui.test.onNodeWithContentDescription
 import androidx.compose.ui.test.onNodeWithText
@@ -26,7 +24,7 @@ class ThreadsBackRuntimeTest {
         compose.setContent {
             MaterialTheme {
                 ThreadsScreen(
-                    input = ThreadsScreenInput(emptyList(), emptyList(), emptyList(), null, emptySet(), 0, false),
+                    input = ThreadsScreenInput(emptyList(), emptyList(), emptyList(), null, emptySet()),
                     actions =
                         ThreadsScreenActions(
                             open = { _, _ -> },
@@ -44,9 +42,9 @@ class ThreadsBackRuntimeTest {
         }
         compose.onNodeWithContentDescription("Назад").assertIsDisplayed()
         compose.onNodeWithContentDescription("Поиск").performClick()
-        compose.onNode(hasText("Страницы") and hasClickAction()).assertDoesNotExist()
+        compose.onNodeWithContentDescription("Закрыть поиск").assertIsDisplayed()
         compose.onNodeWithContentDescription("Закрыть поиск").performClick()
-        compose.onNode(hasText("Страницы") and hasClickAction()).assertExists()
+        compose.onNodeWithContentDescription("Закрыть поиск").assertDoesNotExist()
         compose.onNodeWithText("Треды").assertIsDisplayed()
         compose.runOnIdle { assertEquals(0, backs) }
         compose.onNodeWithContentDescription("Назад").performClick()

@@ -12,11 +12,7 @@ kotlin {
         allWarningsAsErrors = true
         progressiveMode = true
         jvmTarget = org.jetbrains.kotlin.gradle.dsl.JvmTarget.JVM_17
-        freeCompilerArgs.addAll(
-            "-Xjsr305=strict",
-            "-Xtype-enhancement-improvements-strict-mode",
-            "-Xenhance-type-parameter-types-to-def-not-null",
-        )
+        freeCompilerArgs.add("-Xjsr305=strict")
     }
 }
 

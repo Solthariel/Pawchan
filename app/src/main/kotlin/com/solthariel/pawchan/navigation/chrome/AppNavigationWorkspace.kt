@@ -25,13 +25,16 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.unit.dp
 import com.solthariel.pawchan.core.ui.LocalBottomOverlayInset
+import com.solthariel.pawchan.core.ui.LocalNoticeBottomInset
 import com.solthariel.pawchan.core.ui.LocalScrollbarBottomInset
+import com.solthariel.pawchan.core.ui.PULL_REFRESH_REST_ABOVE_BAR
 
 internal val LocalSharedThreadsBar = staticCompositionLocalOf { false }
 
 /**
  * Floating navigation, with content and the edge scrollbar continuing behind it. The bar height is
  * published through [LocalBottomOverlayInset] so lists outside app (thread) can end above the bar.
+ * Notices take [LocalNoticeBottomInset]: the level above the bar where the bottom refresh indicator stops.
  * On every screen the bar leaves at once when the keyboard opens and fades back only after it has
  * fully closed ([keyboardShown] is injectable for tests). Lists keep their bottom inset, nothing jumps.
  */
@@ -61,6 +64,7 @@ internal fun AppNavigationWorkspace(
     ) {
         CompositionLocalProvider(
             LocalBottomOverlayInset provides APP_BOTTOM_BAR_HEIGHT + navigationInset,
+            LocalNoticeBottomInset provides APP_BOTTOM_BAR_HEIGHT + PULL_REFRESH_REST_ABOVE_BAR,
             LocalScrollbarBottomInset provides navigationInset,
             com.solthariel.pawchan.core.ui.LocalFloatingTopEnabled provides floatingTop,
             com.solthariel.pawchan.core.ui.LocalFloatingTopStatusInset provides if (floatingTop) statusInset else 0.dp,

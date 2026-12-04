@@ -7,6 +7,9 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.geometry.Offset
 import kotlinx.coroutines.CoroutineScope
+import kotlin.math.abs
+import kotlin.math.ceil
+import kotlin.math.floor
 
 /** State of the current photo; platform scrollers and animations are owned by its composition. */
 internal class ImageViewerMotion(
@@ -29,11 +32,27 @@ internal class ImageViewerMotion(
     val controlsVisible: Boolean get() = chrome.visible
     val pageGap: Float = ReferenceMediaMotion.PAGE_GAP_DP * (context?.resources?.displayMetrics?.density ?: 1f)
     val pageExtent: Float get() = viewport.width + pageGap
-    val imageAlpha: Float get() = if (closing) ReferenceMediaMotion.imageAlpha(displacement.y, viewport.height) else 1f
-    val imageScale: Float
-        get() = transform.scale * if (closing) ReferenceMediaMotion.imageScale(displacement.y, viewport.height) else 1f
-    val backgroundAlpha: Float
-        get() = if (closing) ReferenceMediaMotion.backgroundAlpha(displacement.y, viewport.height) else 1f
+
+    // Затухание, уменьшение и фон идут за самим сдвигом: он уходит плавно и тогда, когда закрытие стало листанием.
+    val imageAlpha: Float get() = ReferenceMediaMotion.imageAlpha(displacement.y, viewport.height)
+    val imageScale: Float get() = transform.scale * ReferenceMediaMotion.imageScale(displacement.y, viewport.height)
+    val backgroundAlpha: Float get() = ReferenceMediaMotion.backgroundAlpha(displacement.y, viewport.height)
+
+    /** Ход пальца, которому отвечает сдвиг закрытия; null, пока файл не закрывают. */
+    val closeTravel: Float? get() = if (closing) displacement.y / IMAGE_CLOSE_RESISTANCE else null
+
+    /** Страницы, которые сейчас видны: номера относительно открытого файла. */
+    val pageWindow: IntRange
+        get() {
+            val position = -displacement.x / pageExtent
+            return floor(position).toInt()..ceil(position).toInt()
+        }
+
+    /** Страницу с открытым файлом унесли листанием целиком за экран. */
+    val pagedAway: Boolean get() = abs(displacement.x) > pageExtent
+
+    /** Переход, который доводила анимация, пойманная касанием: он добавится к решению нового жеста. */
+    private var held = 0
     private val transitions = ImageViewerTransitions(scope, context, this)
 
     fun resize(value: ImageViewport) {
@@ -64,12 +83,20 @@ internal class ImageViewerMotion(
         transitions.stop()
     }
 
-    /** Касание во время анимации: начатое перелистывание завершается переходом; true — страница уходит. */
-    fun interrupt(): Boolean = transitions.interrupt()
+    /**
+     * Касание ловит страницу или закрытие там, где они есть, и запоминает переход, который доводила анимация.
+     * true: жест продолжает начатое движение, а не начинает новое.
+     */
+    fun hold(): Boolean {
+        if (dismissing) return false
+        held = transitions.hold()
+        return held != 0 || displacement.x != 0f || closing
+    }
 
     fun reset() {
         if (dismissing) return
         stop()
+        held = 0
         windowAlpha = 1f
         dismissing = false
         frame(ImageTransform(viewport.initialScale), Offset.Zero, false)
@@ -97,16 +124,17 @@ internal class ImageViewerMotion(
         val shift =
             when (session.mode) {
                 ImageGestureMode.PAGE -> {
-                    val allowed = if (session.travelX > 0f) navigation.previous != null else navigation.next != null
-                    Offset(if (allowed) session.travelX.coerceIn(-pageExtent, pageExtent) else 0f, 0f)
+                    val reach = pageExtent
+                    Offset(session.confine(-navigation.after * reach, navigation.before * reach), displacement.y)
                 }
 
                 ImageGestureMode.CLOSE -> {
+                    transitions.stop()
                     Offset(0f, session.travelY * IMAGE_CLOSE_RESISTANCE)
                 }
 
                 else -> {
-                    Offset.Zero
+                    Offset(0f, if (closing) 0f else displacement.y)
                 }
             }
         frame(session.transform, shift, session.mode == ImageGestureMode.CLOSE)
@@ -118,14 +146,11 @@ internal class ImageViewerMotion(
         navigation: MediaViewerNavigation,
         onClose: () -> Unit,
     ) {
-        val action =
-            when (result) {
-                ImageRelease.PREVIOUS -> navigation.previous
-                ImageRelease.NEXT -> navigation.next
-                ImageRelease.CLOSE -> onClose
-                else -> null
-            }
-        transitions.release(result, velocity, action)
+        // К решению этого жеста добавляется переход, который доводила пойманная страница; за края списка он не идёт.
+        val steps = (held + result.pageStep).coerceIn(-navigation.before, navigation.after)
+        held = 0
+        val action = if (result == ImageRelease.CLOSE) onClose else navigation.turn(steps)
+        transitions.release(result, velocity, steps, action)
     }
 
     fun fadeWindow(progress: Float) {

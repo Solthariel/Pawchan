@@ -19,6 +19,7 @@ import androidx.lifecycle.viewmodel.compose.viewModel
 import com.solthariel.pawchan.archive.ArchiveController
 import com.solthariel.pawchan.archive.ArchiveUpdatePreference
 import com.solthariel.pawchan.archive.BindArchiveNotices
+import com.solthariel.pawchan.boards.LocalForumSwipe
 import com.solthariel.pawchan.composer.ComposerDraftNotices
 import com.solthariel.pawchan.composer.LocalComposerPreferences
 import com.solthariel.pawchan.core.ui.AppNoticeHost
@@ -44,8 +45,10 @@ import com.solthariel.pawchan.media.video.setVideoStartMuted
 import com.solthariel.pawchan.navigation.chrome.LocalBottomBarOrder
 import com.solthariel.pawchan.navigation.chrome.LocalBottomBarTransparency
 import com.solthariel.pawchan.settings.SettingsViewModel
+import com.solthariel.pawchan.threads.LocalThreadsLayout
 import com.solthariel.pawchan.ui.PawchanTheme
 import com.solthariel.pawchan.watch.ThreadWatchScheduler
+import com.solthariel.pawchan.workspace.BindUsageTime
 import com.solthariel.pawchan.workspace.BindWorkspaceLifecycle
 import com.solthariel.pawchan.workspace.LocalWorkspace
 import com.solthariel.pawchan.workspace.WorkspaceBinding
@@ -83,9 +86,7 @@ internal fun PawchanApp() {
             }
     }
     when (val state = proxyLoad) {
-        ProxyStartup.Loading -> {
-            Unit
-        }
+        ProxyStartup.Loading -> {}
 
         ProxyStartup.Failed -> {
             Text(res.getString(L.ui_failed_to_read_proxy_settings))
@@ -142,6 +143,7 @@ private fun LoadedPawchanApp(
             appSettings.behavior.client.reading
     }
     BindWorkspaceLifecycle(storage.workspace)
+    BindUsageTime(storage.workspace)
     BindArchiveNotices(archives)
 
     CompositionLocalProvider(
@@ -154,7 +156,7 @@ private fun LoadedPawchanApp(
     }
 }
 
-/** Прозрачность панелей, порядок кнопок и клавиатура из «Интерфейса» для всех экранов. */
+/** Прозрачность панелей, порядок кнопок, клавиатура и свайп форума из настроек для всех экранов. */
 @Composable
 private fun ProvideNavigationChrome(
     navigation: NavigationPreferences,
@@ -164,9 +166,11 @@ private fun ProvideNavigationChrome(
         LocalTopBarTransparency provides navigation.topBarTransparencyPercent,
         LocalBottomBarTransparency provides navigation.bottomBarTransparencyPercent,
         LocalBottomBarOrder provides navigation.bottomBarOrder,
+        LocalThreadsLayout provides navigation.layout,
         LocalAutoOpenKeyboard provides navigation.keyboard.search,
         LocalBoardAutoOpenKeyboard provides navigation.keyboard.board,
         LocalComposerAutoOpenKeyboard provides navigation.keyboard.composer,
+        LocalForumSwipe provides navigation.forumSwipe,
         content = content,
     )
 }
@@ -210,15 +214,6 @@ private fun AppSessionSurface(
                                         storage.settings,
                                         dependencies.repositories.boards.sources,
                                     ),
-                                com.solthariel.pawchan.media.LocalHiddenStickerEvents provides
-                                    remember(storage.settings.usage) {
-                                        com.solthariel.pawchan.media.HiddenStickerEvents { identity ->
-                                            storage.settings.usage.record(
-                                                com.solthariel.pawchan.domain.statistics.UsageMetric.STICKERS_HIDDEN,
-                                                identity = identity,
-                                            )
-                                        }
-                                    },
                                 LocalThumbnailLoader provides dependencies.mediaLoaders.thumbnailLoader,
                             ) {
                                 ProvideNavigationChrome(appSettings.behavior.client.reading.navigation) {

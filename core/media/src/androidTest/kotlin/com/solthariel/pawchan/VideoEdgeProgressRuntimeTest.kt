@@ -6,7 +6,6 @@ import androidx.compose.foundation.layout.navigationBarsIgnoringVisibility
 import androidx.compose.foundation.layout.size
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.runtime.mutableStateOf
-import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.platform.LocalLayoutDirection
@@ -48,7 +47,6 @@ class VideoEdgeProgressRuntimeTest {
                     VideoEdgeProgress(
                         VideoPlaybackStatus(stage = VideoStage.READY, timeline = VideoTimeline(25, 100)),
                         visible.value,
-                        MaterialTheme.colorScheme,
                         aspect = null,
                     )
                 }
@@ -75,7 +73,6 @@ class VideoEdgeProgressRuntimeTest {
                     VideoEdgeProgress(
                         VideoPlaybackStatus(stage = VideoStage.READY, timeline = VideoTimeline(25, 100)),
                         false,
-                        MaterialTheme.colorScheme,
                         aspect = 2.0,
                     )
                 }

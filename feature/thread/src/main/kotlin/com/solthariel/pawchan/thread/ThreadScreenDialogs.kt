@@ -16,9 +16,7 @@ internal fun ThreadScreenDialogs(
 ) {
     val close = { tools.dialog = ThreadDialog.NONE }
     when (tools.dialog) {
-        ThreadDialog.NONE -> {
-            Unit
-        }
+        ThreadDialog.NONE -> {}
 
         ThreadDialog.APPEARANCE -> {
             ThreadAppearanceDialog(bindings.appearance, bindings.onAppearance, close)

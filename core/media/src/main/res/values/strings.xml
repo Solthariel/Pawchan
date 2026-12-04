@@ -42,7 +42,6 @@
     <string name="retry">Повторить</string>
     <string name="video_load_failed">Не удалось воспроизвести видео.</string>
     <string name="video_source_failed">Не удалось загрузить или прочитать видео.</string>
-    <string name="video_buffer_hint">Загрузка…</string>
     <string name="video_pause">Пауза</string>
     <string name="video_play">Воспроизвести</string>
     <string name="video_loading">Загрузка видео</string>

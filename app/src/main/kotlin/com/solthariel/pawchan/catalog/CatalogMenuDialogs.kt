@@ -48,7 +48,7 @@ private fun InformationDialogBody(state: BoardInformationState) {
         is BoardInformationState.Error -> {
             Text(
                 stringResource(
-                    if (state.failure?.isRateLimited == true) {
+                    if (state.failure.isRateLimited) {
                         R.string.board_rate_limited
                     } else {
                         R.string.board_information_failed
@@ -57,9 +57,7 @@ private fun InformationDialogBody(state: BoardInformationState) {
             )
         }
 
-        BoardInformationState.Closed -> {
-            Unit
-        }
+        BoardInformationState.Closed -> {}
     }
 }
 

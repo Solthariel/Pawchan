@@ -121,7 +121,7 @@ private fun ViewerImage(
     val state = key(painter) { painter.state.collectAsState().value }
     var retained by remember(model.originalUrl, imageLoader) { mutableStateOf<AsyncImagePainter.State.Success?>(null) }
     val success = (state as? AsyncImagePainter.State.Success) ?: retained
-    SideEffect { if (state is AsyncImagePainter.State.Success) retained = state as AsyncImagePainter.State.Success }
+    SideEffect { if (state is AsyncImagePainter.State.Success) retained = state }
     if (success == null) {
         ViewerImagePlaceholder(model, imageLoader, motion, state is AsyncImagePainter.State.Error, onRetry)
     }

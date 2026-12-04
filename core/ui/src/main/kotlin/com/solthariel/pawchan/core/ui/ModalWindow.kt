@@ -8,6 +8,7 @@ import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.window.Dialog
 import androidx.compose.ui.window.DialogProperties
@@ -23,7 +24,10 @@ fun ModalWindow(
     ManagedModalWindow(onDismissRequest, properties, ModalLayerKind.WINDOW, strength, false, content)
 }
 
-/** Full-screen media/composer owns an opaque/animated background, not an extra page scrim. */
+/**
+ * Full-screen media/composer owns an opaque/animated background, not an extra page scrim.
+ * The window itself opens and closes at once: the platform window animation is off.
+ */
 @Composable
 fun FullScreenModalWindow(
     onDismissRequest: () -> Unit,
@@ -58,9 +62,11 @@ private fun ManagedModalWindow(
         LocalModalLayers provides state,
         LocalModalToken provides token,
         LocalBottomOverlayInset provides 0.dp,
+        LocalNoticeBottomInset provides Dp.Unspecified,
     ) {
         Dialog(onDismissRequest, properties = properties) {
             DisablePlatformDim(restoreDim = kind != ModalLayerKind.FULL_SCREEN || strength != ModalScrimStrength.NONE)
+            if (kind == ModalLayerKind.FULL_SCREEN) DisableWindowAnimation()
             val fallback =
                 !state.hosted && state.first(token) &&
                     kind == ModalLayerKind.WINDOW && !state.pageScrimReplaced

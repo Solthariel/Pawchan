@@ -37,6 +37,7 @@ import androidx.compose.ui.semantics.liveRegion
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.takeOrElse
 import kotlinx.coroutines.delay
 
 private val LocalAppNotices = staticCompositionLocalOf<AppNoticeState?> { null }
@@ -81,7 +82,7 @@ fun TransientNotice(
     onDismiss: () -> Unit = {},
 ) {
     val state = LocalAppNotices.current
-    val inset = bottomInset ?: (LocalBottomOverlayInset.current + 12.dp)
+    val inset = bottomInset ?: noticeBottomInset()
     val notice =
         remember(message, eventKey, compactAction) {
             message?.takeIf(String::isNotBlank)?.let { AppNotice(it, action, inset, compactAction, onDismiss) }
@@ -92,6 +93,10 @@ fun TransientNotice(
         onDispose { if (notice != null) state?.dismiss(notice) }
     }
 }
+
+/** Нижний отступ плашки над системной навигацией: уровень экрана, а без него 12dp над его нижней панелью. */
+@Composable
+fun noticeBottomInset(): Dp = LocalNoticeBottomInset.current.takeOrElse { LocalBottomOverlayInset.current + 12.dp }
 
 /** Compact update: only its action responds to taps; the message closes on a timer. */
 @Composable
@@ -193,7 +198,7 @@ private fun CompactNoticeContent(
     notice: AppNotice,
     dismiss: () -> Unit,
 ) {
-    Row(Modifier.height(40.dp).padding(horizontal = 18.dp), verticalAlignment = Alignment.CenterVertically) {
+    Row(Modifier.height(PILL_HEIGHT).padding(horizontal = 18.dp), verticalAlignment = Alignment.CenterVertically) {
         Text(modelLabel(notice.message), style = MaterialTheme.typography.bodyMedium, maxLines = 1)
         notice.action?.let { action ->
             VerticalDivider(
@@ -219,3 +224,6 @@ private fun CompactNoticeContent(
 }
 
 private const val COMPACT_STATUS_TIMEOUT_MILLIS = 3_500L
+
+/** Компактная плашка одной высоты с диском обновления: на общем уровне совпадают оба их края. */
+private val PILL_HEIGHT = PULL_REFRESH_RADIUS * 2

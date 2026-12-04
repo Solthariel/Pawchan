@@ -17,9 +17,6 @@ import com.solthariel.pawchan.domain.settings.threadsHubValue
 
 internal fun Preferences.readNavigation(): NavigationPreferences =
     NavigationPreferences(
-        this[PAGES] ?: NavigationPreferences().pages,
-        this[FAVORITES] ?: NavigationPreferences().favorites,
-        this[REPLIES] ?: NavigationPreferences().replies,
         this[BOTTOM_BAR_TRANSPARENCY] ?: NavigationPreferences.DEFAULT_BOTTOM_BAR_TRANSPARENCY,
         this[TOP_BAR_TRANSPARENCY] ?: NavigationPreferences.DEFAULT_TOP_BAR_TRANSPARENCY,
         layout =
@@ -29,6 +26,7 @@ internal fun Preferences.readNavigation(): NavigationPreferences =
                 this[THREADS_IN_MENU]?.let(::parseThreadsHubItems)?.toSet().orEmpty(),
             ),
         keyboard = readKeyboardPreferences(),
+        forumSwipe = this[FORUM_SWIPE] ?: true,
     ).normalized()
 
 private fun Preferences.readKeyboardPreferences(): KeyboardPreferences {
@@ -42,9 +40,6 @@ private fun Preferences.readKeyboardPreferences(): KeyboardPreferences {
 
 internal fun MutablePreferences.writeNavigation(value: NavigationPreferences) {
     val normalized = value.normalized()
-    this[PAGES] = normalized.pages
-    this[FAVORITES] = normalized.favorites
-    this[REPLIES] = normalized.replies
     this[BOTTOM_BAR_TRANSPARENCY] = normalized.bottomBarTransparencyPercent
     this[TOP_BAR_TRANSPARENCY] = normalized.topBarTransparencyPercent
     this[BOTTOM_BAR_ORDER] = normalized.bottomBarOrder.bottomBarOrderValue()
@@ -54,11 +49,8 @@ internal fun MutablePreferences.writeNavigation(value: NavigationPreferences) {
     this[KEYBOARD_BOARD] = normalized.keyboard.board
     this[KEYBOARD_COMPOSER] = normalized.keyboard.composer
     this[AUTO_OPEN_KEYBOARD] = normalized.keyboard.search && normalized.keyboard.board && normalized.keyboard.composer
+    this[FORUM_SWIPE] = normalized.forumSwipe
 }
-
-private val PAGES = intPreferencesKey("navigation_pages_limit")
-private val FAVORITES = intPreferencesKey("navigation_favorites_limit")
-private val REPLIES = intPreferencesKey("navigation_replies_limit")
 
 private val TOP_BAR_TRANSPARENCY = intPreferencesKey("navigation_top_bar_transparency_percent")
 private val BOTTOM_BAR_TRANSPARENCY = intPreferencesKey("navigation_bottom_bar_transparency_percent")
@@ -70,3 +62,4 @@ private val THREADS_IN_MENU = stringPreferencesKey("navigation_threads_in_menu")
 private val KEYBOARD_SEARCH = booleanPreferencesKey("navigation_keyboard_search")
 private val KEYBOARD_BOARD = booleanPreferencesKey("navigation_keyboard_board")
 private val KEYBOARD_COMPOSER = booleanPreferencesKey("navigation_keyboard_composer")
+private val FORUM_SWIPE = booleanPreferencesKey("navigation_forum_swipe")

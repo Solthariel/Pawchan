@@ -6,6 +6,8 @@ import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.size
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.darkColorScheme
+import androidx.compose.runtime.CompositionLocalProvider
+import androidx.compose.runtime.SideEffect
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.toPixelMap
@@ -25,6 +27,23 @@ class PullRefreshPositionRuntimeTest {
     @Test fun topIndicatorDoesNotJumpWhenLoadingStarts() = assertSamePosition(PullRefreshSide.TOP)
 
     @Test fun bottomIndicatorDoesNotJumpWhenLoadingStarts() = assertSamePosition(PullRefreshSide.BOTTOM)
+
+    @Test fun bottomIndicatorKeepsAGapOnlyAboveAFloatingBar() {
+        var aboveBar: PullRefreshOptions? = null
+        var plain: PullRefreshOptions? = null
+        compose.setContent {
+            val withoutBar = overlayPullRefreshOptions()
+            SideEffect { plain = withoutBar }
+            CompositionLocalProvider(LocalBottomOverlayInset provides 80.dp) {
+                val withBar = overlayPullRefreshOptions()
+                SideEffect { aboveBar = withBar }
+            }
+        }
+        compose.runOnIdle {
+            assertEquals(PullRefreshOptions(allowBottom = true, bottomInset = 86.dp), aboveBar)
+            assertEquals(PullRefreshOptions(allowBottom = true, bottomInset = 0.dp), plain)
+        }
+    }
 
     private fun assertSamePosition(side: PullRefreshSide) {
         val gesture = PullRefreshGesture()

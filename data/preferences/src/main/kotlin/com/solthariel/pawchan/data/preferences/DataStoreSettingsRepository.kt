@@ -157,7 +157,12 @@ class DataStoreSettingsRepository private constructor(
             val dataStore =
                 PreferenceDataStoreFactory.create(
                     scope = scope,
-                    migrations = listOf(RemovedUsageMigration, ContentFilterResetMigration),
+                    migrations =
+                        listOf(
+                            RemovedUsageMigration,
+                            ContentFilterResetMigration,
+                            RemovedRowLimitsMigration,
+                        ),
                 ) {
                     context.applicationContext.preferencesDataStoreFile(DATASTORE_FILE)
                 }

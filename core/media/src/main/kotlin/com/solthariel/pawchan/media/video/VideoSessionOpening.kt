@@ -3,6 +3,7 @@ package com.solthariel.pawchan.media.video
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Job
+import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
 import java.io.IOException
 
@@ -35,7 +36,11 @@ internal class VideoSessionOpening(
     private var job: Job? = null
     private var closed = false
 
-    fun start() {
+    /** Источник хоть раз открывался: такую сессию есть смысл держать в запасе. */
+    var opened = false
+        private set
+
+    fun start(delayMillis: Long = 0L) {
         if (closed) return
         val token = ++generation
         job?.cancel()
@@ -43,6 +48,8 @@ internal class VideoSessionOpening(
         host.opening(attempt)
         job =
             scope.launch {
+                // Быстрое листание: страница, с которой ушли раньше, не открывает ни сеть, ни декодер.
+                if (delayMillis > 0L) delay(delayMillis)
                 if (!current(token)) return@launch
                 try {
                     open(token)
@@ -59,6 +66,7 @@ internal class VideoSessionOpening(
     private fun current(token: Int): Boolean = !closed && token == generation
 
     private fun open(token: Int) {
+        opened = true
         host.applySound()
         engine.open(url, attempt.software) { type, snapshot ->
             if (current(token)) {

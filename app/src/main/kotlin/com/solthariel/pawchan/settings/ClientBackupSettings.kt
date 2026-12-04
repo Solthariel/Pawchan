@@ -3,8 +3,6 @@ package com.solthariel.pawchan.settings
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.padding
 import androidx.compose.material3.HorizontalDivider
-import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.LaunchedEffect
@@ -134,11 +132,6 @@ private fun BackupActionRows(
             SettingsItem.Action(res.getString(L.ui_restore_from_copy), null, onClick = {
                 if (!actions.busy && !actions.exportReady) load()
             }),
-        )
-        Text(
-            res.getString(L.ui_no_tabs_drafts_downloaded_files),
-            Modifier.padding(16.dp),
-            style = MaterialTheme.typography.bodySmall,
         )
         TransientNotice(actions.message.takeUnless { actions.canRetrySave })
     }

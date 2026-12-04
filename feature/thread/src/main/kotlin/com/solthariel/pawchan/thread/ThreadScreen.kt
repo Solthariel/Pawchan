@@ -31,7 +31,7 @@ internal fun ThreadScreen(
     val exports = rememberThreadExportActions(host.exportTarget, memory.tools)
     val selection = rememberThreadSelectionActions(content, memory.tools, actions, presentation, exports)
     memory.onShowHidden = selection.showHidden
-    val refreshActions = actions.withThumbnailRetry(content, media.thumbnails)
+    val contentActions = actions.withThumbnailRetry(content, media.thumbnails).withBoardExit(presentation.boardExit)
     val vocaroo = rememberVocarooPlayer(media.vocaroo, media.viewer.contentClient)
     val spoilers = remember { RevealedSpoilers() }
     BindThreadScreenEffects(memory, content, actions, exports)
@@ -68,13 +68,13 @@ internal fun ThreadScreen(
                     )
                 },
             ) {
-                val bindings = memory.contentBindings(media.thumbnails, save, refreshActions, selection)
+                val bindings = memory.contentBindings(media.thumbnails, save, contentActions, selection)
                 val refreshFailed = presentation.watcherState.error != null
-                ThreadWorkspace(state, refreshActions, bindings, memory, selection, refreshFailed)
+                ThreadWorkspace(state, contentActions, bindings, memory, selection, refreshFailed)
                 // Окна-источники (галерея, превью) создаются раньше окна просмотрщика и остаются под ним,
                 // в том числе после пересоздания активности.
                 content?.let { thread ->
-                    ThreadSourceOverlays(thread, save, memory, refreshActions, presentation, host)
+                    ThreadSourceOverlays(thread, save, memory, contentActions, presentation, host)
                 }
             }
         }

@@ -122,7 +122,7 @@ class ArchiveStorageTest {
             } catch (
                 _: java.io.IOException,
             ) {
-                Unit
+                // Expected: the copy stops at the limit.
             }
         }
 

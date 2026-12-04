@@ -117,7 +117,7 @@ class VideoLocalSourceTest {
                 copyVideoBytes(ByteArrayInputStream(byteArrayOf(1)), ByteArrayOutputStream(), 20L)
                 throw AssertionError("Truncated file accepted")
             } catch (_: IOException) {
-                Unit
+                // Expected: a truncated file is rejected.
             }
         }
 
@@ -128,7 +128,7 @@ class VideoLocalSourceTest {
                 copyVideoBytes(ByteArrayInputStream(byteArrayOf()), ByteArrayOutputStream(), -1L)
                 throw AssertionError("Empty file accepted")
             } catch (_: IOException) {
-                Unit
+                // Expected: an empty file is rejected.
             }
         }
 }

@@ -3,22 +3,28 @@ package com.solthariel.pawchan.settings
 import androidx.compose.runtime.Composable
 import com.solthariel.pawchan.core.ui.UiIconKind
 
-/** Разделы главного списка настроек: значок, название и серое описание содержимого. */
+/** Разделы главного списка настроек: значок, название и серое описание содержимого в одну строку. */
 internal enum class SettingsSection(
     val icon: UiIconKind,
     val title: String,
     val summary: String,
 ) {
-    GENERAL(UiIconKind.TUNE, "Общие", "Чтение, история и блокировка приложения"),
-    INTERFACE(UiIconKind.PALETTE, "Интерфейс", "Тема, размер текста, значки постов"),
-    THREADS(UiIconKind.FORUM, "Треды и каталог", "Открытый тред, избранное, ответы и уведомления"),
-    MEDIA(UiIconKind.IMAGE, "Медиа", "Звук видео, перелистывание, галерея"),
-    POSTING(UiIconKind.SEND, "Отправка", "Поля формы и обработка вложений по умолчанию"),
+    GENERAL(UiIconKind.TUNE, "Общие", "Запуск, чтение и блокировка"),
+    INTERFACE(UiIconKind.PALETTE, "Интерфейс", "Язык, тема, шрифт и панели"),
+    THREADS(UiIconKind.FORUM, "Треды и каталог", "Посты, обновление и уведомления"),
+    MEDIA(UiIconKind.IMAGE, "Медиа", "Видео, галерея и загрузки"),
+    POSTING(UiIconKind.SEND, "Отправка", "Форма ответа и вложения"),
     AUTOHIDE(UiIconKind.FILTER, "Автоскрытие", "Правила скрытия постов и тредов"),
-    NETWORK(UiIconKind.PUBLIC, "Сеть", "Прокси для форумов, Vocaroo и GitHub"),
-    STORAGE(UiIconKind.STORAGE, "Хранилище", "Лимит и очистка кэша, резервные копии, статистика"),
-    ABOUT(UiIconKind.INFO, "О программе", "Версия и обновления"),
+    NETWORK(UiIconKind.PUBLIC, "Сеть", "Зеркало сайта и прокси"),
+    STORAGE(UiIconKind.STORAGE, "Хранилище", "Кэш и резервные копии"),
+    ABOUT(UiIconKind.INFO, "О программе", "Версия, обновления и статистика"),
 }
+
+/** Страница настроек: список разделов, раздел или экран прокси внутри «Сети». */
+internal data class SettingsPage(
+    val section: SettingsSection?,
+    val proxy: Boolean = false,
+)
 
 /** Строка настройки; [title] же участвует в поиске. */
 internal sealed interface SettingsItem {

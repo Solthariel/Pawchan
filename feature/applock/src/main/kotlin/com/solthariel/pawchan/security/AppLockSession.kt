@@ -152,9 +152,7 @@ class AppLockSession internal constructor(
                 mutable.value = state.value.copy(configuration = store.read(), editor = null, error = null)
             }
 
-            LockAction.ENABLE -> {
-                Unit
-            }
+            LockAction.ENABLE -> {}
         }
     }
 

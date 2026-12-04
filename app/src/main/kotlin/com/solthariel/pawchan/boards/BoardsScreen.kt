@@ -28,13 +28,12 @@ import com.solthariel.pawchan.core.ui.BidirectionalPullRefreshBox
 import com.solthariel.pawchan.core.ui.FloatingTopChromeState
 import com.solthariel.pawchan.core.ui.LoadErrorPane
 import com.solthariel.pawchan.core.ui.PageLoadingIndicator
-import com.solthariel.pawchan.core.ui.PullRefreshOptions
 import com.solthariel.pawchan.core.ui.TransientNotice
+import com.solthariel.pawchan.core.ui.overlayPullRefreshOptions
 import com.solthariel.pawchan.core.ui.rememberFloatingTopChromeState
 import com.solthariel.pawchan.domain.boards.BoardDirectoryEntry
 import com.solthariel.pawchan.domain.boards.resolveBoardAddressSearch
 import com.solthariel.pawchan.domain.model.BoardAddress
-import com.solthariel.pawchan.ui.APP_REFRESH_BOTTOM_INSET
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.withContext
@@ -163,7 +162,7 @@ private fun BoardsRefreshContent(
     BidirectionalPullRefreshBox(
         refreshing = refreshing,
         onRefresh = actions.onRetry,
-        options = PullRefreshOptions(allowBottom = true, bottomInset = APP_REFRESH_BOTTOM_INSET),
+        options = overlayPullRefreshOptions(),
         modifier = modifier.forumSwipeGesture(navigation.onForumSwipe),
     ) {
         when (state) {

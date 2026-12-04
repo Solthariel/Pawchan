@@ -10,6 +10,8 @@ import androidx.work.WorkerParameters
 import com.solthariel.pawchan.data.network.DvachHttpClient
 import com.solthariel.pawchan.data.network.proxy.viaProxyRouter
 import com.solthariel.pawchan.domain.proxy.ProxyService
+import com.solthariel.pawchan.domain.statistics.UsageMetric
+import com.solthariel.pawchan.domain.statistics.usageMediaIdentity
 import com.solthariel.pawchan.downloads.DownloadNotifications
 import com.solthariel.pawchan.downloads.DownloadStatus
 import com.solthariel.pawchan.infrastructure.CookieRuleStore
@@ -229,13 +231,7 @@ internal class MediaDownloadWorker(
             history?.setDestination(id.toString(), target.toString())
             committed = true
         }
-        try {
-            recordSavedDownload(resolver, target, url, settings.usage)
-        } catch (failure: IOException) {
-            android.util.Log.w("MediaDownload", "Cannot record download statistics", failure)
-        } catch (failure: SecurityException) {
-            android.util.Log.w("MediaDownload", "Cannot record download statistics", failure)
-        }
+        settings.usage.record(UsageMetric.FILES_DOWNLOADED, identity = usageMediaIdentity(url))
     }
 
     companion object {

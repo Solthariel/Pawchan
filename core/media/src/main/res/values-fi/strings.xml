@@ -42,7 +42,6 @@
     <string name="retry">Yritä uudelleen</string>
     <string name="video_load_failed">Videon toisto epäonnistui.</string>
     <string name="video_source_failed">Videota ei voitu ladata tai lukea.</string>
-    <string name="video_buffer_hint">Ladataan…</string>
     <string name="video_pause">Keskeytä</string>
     <string name="video_play">Toista</string>
     <string name="video_loading">Ladataan videota</string>

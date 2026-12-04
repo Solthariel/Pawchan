@@ -73,11 +73,11 @@ private fun CatalogThreadMenu(
                 },
                 copy = {
                     onClose()
-                    link?.let { host?.copyLink?.invoke(it) }
+                    link?.let { host.copyLink(it) }
                 },
                 share = {
                     onClose()
-                    link?.let { host?.shareLink?.invoke(it) }
+                    link?.let { host.shareLink(it) }
                 },
                 hide = {
                     onClose()

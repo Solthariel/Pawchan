@@ -46,7 +46,6 @@
     <string name="msg_5cc948b119">PIN を入力</string>
     <string name="msg_08f77addb7">コンポーネントのバージョン</string>
     <string name="msg_97c248cbe0">バージョン</string>
-    <string name="msg_6f9af85dad">バージョンと更新</string>
     <string name="msg_c4143a718c">アプリのバージョン：%1$s</string>
     <string name="msg_9de2ccb035">成人</string>
     <string name="msg_8e7b9894c7">動画</string>
@@ -64,6 +63,8 @@
     <string name="msg_14a658ce61">フォルダーを選択</string>
     <string name="msg_1fb53a2ef9">非表示の投稿を表示</string>
     <string name="msg_45ff8bee1a">非表示のスレッドを表示</string>
+    <string name="msg_d65c5fef0c">フラグ m と i 付きの Java の式です。各行が別々の式で、いずれか一つが一致すれば十分です。</string>
+    <string name="msg_ef8cd4ea14">式の検索に時間がかかりすぎたため、再起動するまで無効になります。式を簡単にしてください</string>
     <string name="msg_e872c7ba83">GB</string>
     <string name="msg_51f2f516f6">ギャラリーと動画</string>
     <string name="msg_3f68c3a0a7">小石</string>
@@ -89,7 +90,6 @@
     <string name="msg_b6819e91ff">読み込み中…</string>
     <string name="msg_dbf2a0e234">ダウンロード</string>
     <string name="msg_8d02d7183f">ページを閉じる</string>
-    <string name="msg_4d6a1d2448">動画の音声、ページめくり、ギャラリー</string>
     <string name="msg_89bbd88080">書き込んだスレッドがここに表示されます</string>
     <string name="msg_8f3082525e">サイトミラー</string>
     <string name="msg_56ddf27980">端末の壁紙から</string>
@@ -101,7 +101,6 @@
     <string name="msg_2386d954f7">確認間隔</string>
     <string name="msg_8d7038f840">インターフェース</string>
     <string name="msg_518b2be145">入力した語句を連続して検索します。コンマ、スペース、改行も語句の一部です。</string>
-    <string name="msg_d0d8b70a97">追加の通信量を使用</string>
     <string name="msg_e877e727f2">オリジナル</string>
     <string name="msg_6d6781f955">KB</string>
     <string name="msg_b911219aa8">フレーム</string>
@@ -125,7 +124,6 @@
     <string name="msg_66ec3e6a0f">消しゴム</string>
     <string name="msg_63e93d0f99">消しゴムでは線を描けません</string>
     <string name="msg_c330aac674">明るく</string>
-    <string name="msg_7558c00c10">キャッシュの上限と消去、バックアップ、統計</string>
     <string name="msg_903ea9c1c0">キャッシュの上限</string>
     <string name="msg_488dd14a85">ライセンス</string>
     <string name="msg_d35b28d5b3">ローカルコピーを削除しました</string>
@@ -244,7 +242,6 @@
     <string name="msg_b3865b5827">返信</string>
     <string name="msg_e9a9154040">自分の投稿への返信</string>
     <string name="msg_26f4387239">開いているスレッド</string>
-    <string name="msg_38c8f77ab6">開いているスレッド、お気に入り、返信、通知</string>
     <string name="msg_8a28af5a2c">開いているスレッドはありません</string>
     <string name="msg_cf52adeac3">投稿を開く</string>
     <string name="msg_98ca5ed1c3">スレッドを開く</string>
@@ -257,6 +254,7 @@
     <string name="msg_09176fd3e4">キャッシュを消去 — %1$s</string>
     <string name="msg_3409515768">終了時にキャッシュを消去</string>
     <string name="msg_daf72daee8">リソースの TLS エラー</string>
+    <string name="msg_e786e776eb">正規表現に誤りがあります</string>
     <string name="msg_b1df78ccc8">ライブラリの書き込みエラー</string>
     <string name="msg_a920b1af56">評価エラー：HTTP %1$s</string>
     <string name="msg_3d3622747d">サーバーエラー</string>
@@ -282,9 +280,6 @@
     <string name="msg_79e350f743">接続</string>
     <string name="msg_2e2acffe3b">指紋を確認</string>
     <string name="msg_447e183769">ギャラリー後のスレッド位置</string>
-    <string name="msg_73e6c6a1eb">カタログで折りたたまれたカードを表示</string>
-    <string name="msg_68e954cc54">自動非表示ルールで隠された返信の折りたたまれたカードを表示</string>
-    <string name="msg_19ac5fc829">デフォルトのフォームフィールドと添付ファイル処理</string>
     <string name="msg_e7108a2ce0">処理後にファイル上限を超えたか、無効な形式が選択されました</string>
     <string name="msg_7ac63b1cc0">処理後に添付ファイルのローカルメモリ上限を超えました</string>
     <string name="msg_1d64154545">動画終了後</string>
@@ -311,7 +306,6 @@
     <string name="msg_926d2bea5a">上部バーの不透明度</string>
     <string name="msg_b2a8fabc00">下部バーの不透明度</string>
     <string name="msg_dafb7f79db">パネルの不透明度</string>
-    <string name="msg_1dfa4517d8">フォーラム、Vocaroo、GitHub用プロキシ</string>
     <string name="msg_f37d0cca6d">プロキシはまだ準備できていません</string>
     <string name="msg_47de385149">プロキシは選択したプロトコルをサポートしていません</string>
     <string name="msg_1d58baca39">プロキシはリソースに接続できませんでした</string>
@@ -328,6 +322,7 @@
     <string name="msg_b70e318770">解像度</string>
     <string name="msg_8d38a23567">フレーム</string>
     <string name="msg_c936f98809">展開したコピーが大きすぎます</string>
+    <string name="msg_d0de9cdeeb">正規表現</string>
     <string name="msg_2c3944532b">編集は静止画像でのみ利用できます</string>
     <string name="msg_d5f48a8360">テーマモード</string>
     <string name="msg_72f931bda2">バックアップ</string>
@@ -376,9 +371,7 @@
     <string name="msg_31d15ed6fa">新しいスレッドのタグ</string>
     <string name="msg_12c95ead2a">投稿のテキストは残ります</string>
     <string name="msg_6dcfc798dd">新しいスレッドのテーマ</string>
-    <string name="msg_47f8a197e9">テーマ、文字サイズ、投稿アイコン</string>
     <string name="msg_0065ab2fca">技術情報</string>
-    <string name="msg_85470f70f7">Двачеのみ。投稿者の質問と投稿へのリンクは残ります。</string>
     <string name="msg_a1b7b5ddae">スレッドは閉鎖されています</string>
     <string name="msg_e3ba33c4a1">スレッドをАрхивачに送信しました</string>
     <string name="msg_b582193825">スレッドはすでにАрхивачにあります</string>
@@ -410,7 +403,6 @@
     <string name="msg_50abee79ae">フレームレート</string>
     <string name="msg_ecdd5c3dc1">下書きが安全なストレージ容量を超えています。</string>
     <string name="msg_9e4c01239f">添付ファイルを読み込み中…</string>
-    <string name="msg_95fe4f8082">閲覧、履歴、アプリロック</string>
     <string name="msg_951e816a78">暗号化を利用できません</string>
     <string name="msg_df12865c09">フォント</string>
     <string name="msg_3110202e1f">アプリのフォント</string>

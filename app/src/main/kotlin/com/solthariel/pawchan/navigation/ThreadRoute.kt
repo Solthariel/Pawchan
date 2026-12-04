@@ -33,7 +33,7 @@ import com.solthariel.pawchan.workspace.WorkspaceThreadRepository
 internal fun ThreadRoute(
     address: ThreadAddress,
     dependencies: AppDependencies,
-    onBack: () -> Unit,
+    back: ThreadRouteBack,
     onChallenge: (String) -> Unit,
     challengeRetryToken: Long,
     bottomActions: AppBottomActions,
@@ -55,7 +55,8 @@ internal fun ThreadRoute(
         host = rememberAppThreadScreenHost(dependencies.mediaLoaders, workspace, dependencies.appSettings),
         actions =
             ThreadFeatureActions(
-                onBack = onBack,
+                onBack = back.route,
+                onExitToBoard = back.toBoard,
                 repliesEnabled =
                     dependencies.repositories.boards
                         .capabilities(address.site)
@@ -145,7 +146,7 @@ private fun BindPendingReply(
     LaunchedEffect(pendingReply, reply, defaultSage) {
         if (pendingReply?.address == address) {
             reply.open(false, pendingReply.text, defaultSage)
-            workspace?.pendingReply?.value = null
+            workspace.pendingReply.value = null
         }
     }
 }
@@ -175,3 +176,9 @@ private fun BindThreadOfflineMode(
         }
     }
 }
+
+/** Системное «Назад» уходит по маршруту, стрелка тулбара — в каталог доски треда. */
+internal data class ThreadRouteBack(
+    val route: () -> Unit,
+    val toBoard: () -> Unit,
+)

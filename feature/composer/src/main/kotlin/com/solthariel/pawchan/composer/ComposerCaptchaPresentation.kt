@@ -5,7 +5,6 @@ internal class ComposerCaptchaPresentation(
     val progress: ComposerProgressState,
 ) {
     val captcha get() = data.challenge
-    val selectedEmojiImages get() = data.selectedImages
     val captchaSelecting get() = progress.captchaSelecting
     val selectionEnabled: Boolean
         get() = !progress.captchaLoading && !progress.captchaSelecting && !progress.submitting && !progress.sent

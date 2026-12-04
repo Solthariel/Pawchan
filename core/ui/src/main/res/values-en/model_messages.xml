@@ -46,7 +46,6 @@
     <string name="msg_5cc948b119">Enter PIN</string>
     <string name="msg_08f77addb7">Component versions</string>
     <string name="msg_97c248cbe0">Version</string>
-    <string name="msg_6f9af85dad">Version and updates</string>
     <string name="msg_c4143a718c">App version: %1$s</string>
     <string name="msg_9de2ccb035">Adults</string>
     <string name="msg_8e7b9894c7">Video</string>
@@ -64,6 +63,8 @@
     <string name="msg_14a658ce61">Choose folder</string>
     <string name="msg_1fb53a2ef9">Show hidden posts</string>
     <string name="msg_45ff8bee1a">Show hidden threads</string>
+    <string name="msg_d65c5fef0c">Java expression with the m and i flags. Each line is a separate expression; any one of them is enough.</string>
+    <string name="msg_ef8cd4ea14">The expression searched for too long and is off until restart. Simplify it</string>
     <string name="msg_e872c7ba83">GB</string>
     <string name="msg_51f2f516f6">Gallery and video</string>
     <string name="msg_3f68c3a0a7">Pebble</string>
@@ -89,7 +90,6 @@
     <string name="msg_b6819e91ff">Loading…</string>
     <string name="msg_dbf2a0e234">Downloads</string>
     <string name="msg_8d02d7183f">Close page</string>
-    <string name="msg_4d6a1d2448">Video sound, page flipping, gallery</string>
     <string name="msg_89bbd88080">Threads where you posted will appear here</string>
     <string name="msg_8f3082525e">Site mirror</string>
     <string name="msg_56ddf27980">From device wallpapers</string>
@@ -101,7 +101,6 @@
     <string name="msg_2386d954f7">Check interval</string>
     <string name="msg_8d7038f840">Interface</string>
     <string name="msg_518b2be145">Search for the entered phrase consecutively. Commas, spaces and line breaks are part of the phrase.</string>
-    <string name="msg_d0d8b70a97">Uses additional traffic</string>
     <string name="msg_e877e727f2">Original</string>
     <string name="msg_6d6781f955">KB</string>
     <string name="msg_b911219aa8">Frames</string>
@@ -125,7 +124,6 @@
     <string name="msg_66ec3e6a0f">Eraser</string>
     <string name="msg_63e93d0f99">Eraser does not create strokes</string>
     <string name="msg_c330aac674">Lighter</string>
-    <string name="msg_7558c00c10">Cache limit and clearing, backups, statistics</string>
     <string name="msg_903ea9c1c0">Cache limit</string>
     <string name="msg_488dd14a85">Licenses</string>
     <string name="msg_d35b28d5b3">Local copy deleted</string>
@@ -244,7 +242,6 @@
     <string name="msg_b3865b5827">Replies</string>
     <string name="msg_e9a9154040">Replies to your posts</string>
     <string name="msg_26f4387239">Open thread</string>
-    <string name="msg_38c8f77ab6">Open thread, favorites, replies and notifications</string>
     <string name="msg_8a28af5a2c">No open threads</string>
     <string name="msg_cf52adeac3">Open post</string>
     <string name="msg_98ca5ed1c3">Open thread</string>
@@ -257,6 +254,7 @@
     <string name="msg_09176fd3e4">Clear cache — %1$s</string>
     <string name="msg_3409515768">Clear cache on exit</string>
     <string name="msg_daf72daee8">Resource TLS error</string>
+    <string name="msg_e786e776eb">Error in the regular expression</string>
     <string name="msg_b1df78ccc8">Library write error</string>
     <string name="msg_a920b1af56">Rating error: HTTP %1$s</string>
     <string name="msg_3d3622747d">Server error</string>
@@ -282,9 +280,6 @@
     <string name="msg_79e350f743">Connection</string>
     <string name="msg_2e2acffe3b">Confirm your fingerprint</string>
     <string name="msg_447e183769">Thread position after gallery</string>
-    <string name="msg_73e6c6a1eb">Show collapsed cards in catalog</string>
-    <string name="msg_68e954cc54">Show collapsed cards of replies hidden by auto-hide rules</string>
-    <string name="msg_19ac5fc829">Default form fields and attachment handling</string>
     <string name="msg_e7108a2ce0">After processing, the file limit was exceeded or an invalid format was selected</string>
     <string name="msg_7ac63b1cc0">After processing, the local attachment memory limit was exceeded</string>
     <string name="msg_1d64154545">After video ends</string>
@@ -311,7 +306,6 @@
     <string name="msg_926d2bea5a">Top bar opacity</string>
     <string name="msg_b2a8fabc00">Bottom bar opacity</string>
     <string name="msg_dafb7f79db">Panel opacity</string>
-    <string name="msg_1dfa4517d8">Proxy for forums, Vocaroo and GitHub</string>
     <string name="msg_f37d0cca6d">Proxy is not ready yet</string>
     <string name="msg_47de385149">Proxy does not support the selected protocol</string>
     <string name="msg_1d58baca39">Proxy could not connect to the resource</string>
@@ -328,6 +322,7 @@
     <string name="msg_b70e318770">Resolution</string>
     <string name="msg_8d38a23567">Frame</string>
     <string name="msg_c936f98809">Unpacked copy is too large</string>
+    <string name="msg_d0de9cdeeb">Regular expression</string>
     <string name="msg_2c3944532b">Editing is available only for still images</string>
     <string name="msg_d5f48a8360">Theme mode</string>
     <string name="msg_72f931bda2">Backup</string>
@@ -376,9 +371,7 @@
     <string name="msg_31d15ed6fa">New thread tag</string>
     <string name="msg_12c95ead2a">Post text remains</string>
     <string name="msg_6dcfc798dd">New thread theme</string>
-    <string name="msg_47f8a197e9">Theme, text size, post icons</string>
     <string name="msg_0065ab2fca">Technical information</string>
-    <string name="msg_85470f70f7">Only on Дваче. The author’s question and links to posts remain.</string>
     <string name="msg_a1b7b5ddae">Thread closed</string>
     <string name="msg_e3ba33c4a1">Thread sent to Архивач</string>
     <string name="msg_b582193825">Thread already exists on Архивач</string>
@@ -410,7 +403,6 @@
     <string name="msg_50abee79ae">Frame rate</string>
     <string name="msg_ecdd5c3dc1">The draft exceeds the safe storage size.</string>
     <string name="msg_9e4c01239f">Reading attachments…</string>
-    <string name="msg_95fe4f8082">Reading, history, and app lock</string>
     <string name="msg_951e816a78">Encryption unavailable</string>
     <string name="msg_df12865c09">Font</string>
     <string name="msg_3110202e1f">App font</string>

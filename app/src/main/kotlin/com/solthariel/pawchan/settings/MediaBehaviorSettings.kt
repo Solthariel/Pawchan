@@ -17,13 +17,17 @@ internal fun mediaBehaviorGroups(
             "Галерея и видео",
             listOf(
                 SettingsItem.Toggle(
-                    "Автозапуск при перелистывании",
-                    null,
-                    media.playAfterScroll,
+                    "Видео без звука",
+                    "Плеер запоминает выбор",
+                    app.behavior.videoStartMuted,
                 ) { on ->
-                    change {
-                        it.copy(playAfterScroll = on)
-                    }
+                    update { it.copy(behavior = it.behavior.copy(videoStartMuted = on)) }
+                },
+                SettingsItem.Toggle("Автозапуск при открытии", null, media.playOnOpen) { on ->
+                    change { it.copy(playOnOpen = on) }
+                },
+                SettingsItem.Toggle("Автозапуск при перелистывании", null, media.playAfterScroll) { on ->
+                    change { it.copy(playAfterScroll = on) }
                 },
                 SettingsItem.Toggle(
                     "Позиция треда после галереи",
@@ -34,18 +38,18 @@ internal fun mediaBehaviorGroups(
                         it.copy(syncThreadPosition = on)
                     }
                 },
-                SettingsItem.Choice(
+                SettingsItem.Toggle(
                     "После окончания видео",
-                    listOf("Остановить", "Повторить"),
-                    media.completion.ordinal,
-                ) { index ->
+                    if (media.completion == VideoCompletion.REPEAT) "Повторить" else "Остановить",
+                    media.completion == VideoCompletion.REPEAT,
+                ) { on ->
                     change {
-                        it.copy(completion = VideoCompletion.entries[index])
+                        it.copy(completion = if (on) VideoCompletion.REPEAT else VideoCompletion.STOP)
                     }
                 },
                 SettingsItem.Toggle(
                     "Предзагружать следующее видео",
-                    "Использует дополнительный трафик",
+                    "Тратит больше трафика",
                     media.preloadVideo,
                 ) { on ->
                     change {

@@ -26,6 +26,7 @@
 * `versions.json` — единственный источник версии, порядкового номера и даты.
 * `changelogs/ru/<versionCode>.txt` — описание конкретного выпуска.
 * `app/src/main/assets/settings-changelog.txt` — описание текущего выпуска в приложении.
+* `README.md` в корне — заголовок `# Pawchan X.Y.Z` и строка `versionCode`; их пишет подготовка выпуска.
 * `manifest/data-v1.json` — опубликованные пакеты с адресами, размером и SHA-256.
 
 Gradle получает версию из `versions.json`. `verifyReleaseMetadata` проверяет

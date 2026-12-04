@@ -44,7 +44,6 @@ internal val modelLabels0 =
         "Ввести PIN-код" to R.string.msg_5cc948b119,
         "Версии компонентов" to R.string.msg_08f77addb7,
         "Версия" to R.string.msg_97c248cbe0,
-        "Версия и обновления" to R.string.msg_6f9af85dad,
         "Взрослым" to R.string.msg_9de2ccb035,
         "Видео" to R.string.msg_8e7b9894c7,
         "Видео без звука" to R.string.msg_0958c4751b,

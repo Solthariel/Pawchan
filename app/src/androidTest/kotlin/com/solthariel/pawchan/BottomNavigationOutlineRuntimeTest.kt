@@ -66,12 +66,10 @@ class BottomNavigationOutlineRuntimeTest {
         val expected = colors.surface.copy(alpha = 0.8f).compositeOver(Color.Magenta)
         assertSurfaceColor(expected, pixels[sideX, middleY])
         assertSurfaceColor(expected, pixels[middleX, bottomY])
-        // The 8dp fade starts transparent, not with an outline/divider.
-        val firstPixelAlpha = 0.8f * (0.5f / density / 8f)
-        assertSurfaceColor(
-            colors.surface.copy(alpha = firstPixelAlpha).compositeOver(Color.Magenta),
-            pixels[middleX, 0],
-        )
+        // The top 8dp stay untouched and the surface starts with a hard edge: no fade, outline or divider.
+        assertSurfaceColor(Color.Magenta, pixels[middleX, 0])
+        assertSurfaceColor(Color.Magenta, pixels[middleX, (7 * density).roundToInt()])
+        assertSurfaceColor(expected, pixels[middleX, (9 * density).roundToInt()])
     }
 
     private fun show(light: Boolean = false) {

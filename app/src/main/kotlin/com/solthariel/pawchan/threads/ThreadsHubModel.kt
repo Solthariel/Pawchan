@@ -4,19 +4,17 @@ import com.solthariel.pawchan.domain.model.ThreadAddress
 import com.solthariel.pawchan.domain.model.ThreadSnapshot
 import com.solthariel.pawchan.domain.workspace.WorkspaceState
 
-/** Сворачиваемые секции экрана «Треды». */
-internal enum class ThreadsSection(
-    val title: String,
-) {
-    PAGES("Страницы"),
-    FAVORITES("Избранные треды"),
-    REPLIES("Ответы"),
+/** Списки-вкладки экрана «Треды»; подписи вкладок берутся из ресурсов. */
+internal enum class ThreadsSection {
+    PAGES,
+    FAVORITES,
+    REPLIES,
 }
 
 /**
  * Квадратик справа от треда: число новых постов (или ответов), `×` — тред удалён,
- * `?` — проверка не удалась, точка — идёт проверка. В постоянной ячейке заголовка ноль показывается явно,
- * в строках «Избранных тредов» и «Ответов» ячейка есть всегда — ноль приглушён ([cellLabel]).
+ * `?` — проверка не удалась, точка — идёт проверка. Ячейка есть в каждой строке вкладки,
+ * ноль в ней приглушён ([cellLabel]).
  */
 internal data class ThreadCounter(
     val count: Int = 0,
@@ -62,9 +60,24 @@ internal fun threadTitle(
     title: String?,
 ): String = title?.trim()?.takeIf(String::isNotEmpty) ?: "Тред №${address.thread.value}"
 
-/** Открытые треды, последний открытый — сверху. */
-internal fun pageRows(state: WorkspaceState): List<ThreadRowUi> =
-    state.tabs.asReversed().map { ThreadRowUi(it.address, threadTitle(it.address, it.title)) }
+/** Открытые треды, последний открытый — сверху; счётчик новых постов — как у избранного. */
+internal fun pageRows(
+    state: WorkspaceState,
+    counters: Map<ThreadAddress, ThreadCounter> = emptyMap(),
+): List<ThreadRowUi> =
+    state.tabs.asReversed().map { tab ->
+        ThreadRowUi(tab.address, threadTitle(tab.address, tab.title), counters[tab.address] ?: ThreadCounter())
+    }
+
+/** Что перепроверяют «Треды», пока открыты: избранное, страницы и треды с вашими постами, без повторов. */
+internal fun watchedThreads(
+    favorites: List<ThreadAddress>,
+    state: WorkspaceState,
+): List<ThreadAddress> {
+    val pages = state.tabs.asReversed().map { it.address }
+    val replies = replyRows(state).map { it.address }
+    return (favorites + pages + replies).distinct()
+}
 
 /**
  * Треды, где вы писали: попадают сюда сами после первого своего поста. Счётчик — непрочитанные ответы вам.

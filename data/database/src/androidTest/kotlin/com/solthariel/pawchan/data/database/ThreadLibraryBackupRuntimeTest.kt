@@ -60,6 +60,27 @@ class ThreadLibraryBackupRuntimeTest {
             }
         }
 
+    @Test fun removingVisitsDropsOnlyTheChosenThreadsAndKeepsFavorites() =
+        runBlocking {
+            val db = database()
+            try {
+                val backup = db.threadLibraryBackupDao()
+                val library = db.threadLibraryDao()
+                library.recordVisit(entity(41L, false, 100L))
+                library.recordVisit(entity(42L, false, 200L))
+                library.recordVisit(entity(43L, false, 300L))
+                library.setFavorite(entity(43L, true, 400L))
+                backup.removeVisits(listOf(entity(42L, false, 0L), entity(43L, false, 0L)))
+                val entries = backup.loadAll().associateBy { it.threadId }
+                assertEquals(setOf(41L, 43L), entries.keys)
+                assertEquals(100L, entries.getValue(41L).lastVisitedAtEpochMillis)
+                assertTrue(entries.getValue(43L).favorite)
+                assertEquals(0L, entries.getValue(43L).lastVisitedAtEpochMillis)
+            } finally {
+                db.close()
+            }
+        }
+
     private fun database(): PawchanDatabase =
         Room
             .inMemoryDatabaseBuilder(

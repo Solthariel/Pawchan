@@ -40,7 +40,7 @@ class UsageStatisticsStore(
         require(amount >= 0L)
         if (amount == 0L) return
         require(!identity.isNullOrBlank()) { "Statistics require a stable object identity" }
-        require(metric == UsageMetric.BYTES_DOWNLOADED || amount == 1L) { "Record each distinct object separately" }
+        require(metric == UsageMetric.TIME_IN_APP || amount == 1L) { "Record each distinct object separately" }
         val date = day()
         val hash = usageObjectHash(identity)
         safely {
@@ -64,8 +64,7 @@ class UsageStatisticsStore(
                     .filter {
                         it.name.startsWith("usage|") ||
                             it.name.startsWith("usage_seen|") ||
-                            it.name.startsWith(UNIQUE_USAGE_PREFIX) ||
-                            it.name == "usage_stickers_seen"
+                            it.name.startsWith(UNIQUE_USAGE_PREFIX)
                     }.forEach { values.remove(it) }
             }
         }

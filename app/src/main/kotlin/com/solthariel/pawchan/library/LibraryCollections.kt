@@ -20,6 +20,7 @@ import com.solthariel.pawchan.archive.ArchiveCopyUi
 import com.solthariel.pawchan.core.ui.FAST_SCROLL_CONTENT_INSET
 import com.solthariel.pawchan.core.ui.PawchanFastScrollbar
 import com.solthariel.pawchan.core.ui.PostSeparator
+import com.solthariel.pawchan.domain.model.ThreadAddress
 import com.solthariel.pawchan.media.MediaAttachmentUi
 import com.solthariel.pawchan.media.thumbnail.rememberThumbnailLoading
 import com.solthariel.pawchan.navigation.saveableKey
@@ -49,6 +50,8 @@ internal fun rememberLibraryData(): LibraryData {
 internal data class LibraryView(
     val query: String = "",
     val zipRoutes: Set<String> = emptySet(),
+    /** Режим выделения: null — карточки открываются как обычно. */
+    val selection: RowPicker<ThreadAddress>? = null,
     val openMedia: (List<MediaAttachmentUi>) -> Unit = {},
 )
 
@@ -64,7 +67,7 @@ internal fun SavedCopiesList(
     val copies = data.copies.filter { it.card.matches(query) }
     val list = rememberLazyListState()
     val thumbnails = rememberThumbnailLoading(binding.loaders.thumbnailLoader, list)
-    val context = LibraryCardContext(thumbnails, view.openMedia)
+    val context = LibraryCardContext(thumbnails, view.openMedia, view.selection)
     Box(Modifier.fillMaxSize()) {
         LazyColumn(
             state = list,
@@ -96,6 +99,10 @@ internal fun SavedCopiesList(
         PawchanFastScrollbar(state = list, modifier = Modifier.align(Alignment.CenterEnd))
     }
 }
+
+/** Адреса копий, которые остаются в списке при поиске [query]. */
+internal fun List<ArchiveCopyUi>.addresses(query: String): List<ThreadAddress> =
+    filter { it.card.matches(query.trim()) }.map { it.copy.snapshot.address }
 
 @Composable
 internal fun LibraryEmpty(text: String) {

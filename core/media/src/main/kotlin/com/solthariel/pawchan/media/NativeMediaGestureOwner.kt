@@ -52,27 +52,27 @@ internal class NativeMediaGestureOwner(
         ).apply { isQuickScaleEnabled = true }
     private val detector = GestureDetector(context, taps)
 
-    /** Касание, завершившее перелистывание: до следующего ACTION_DOWN события игнорируются. */
-    private var passing = false
+    /** Поток касаний ведётся только от своего ACTION_DOWN: остаток чужого жеста сюда не попадает. */
+    private var tracking = false
+
+    /** Касание поймало страницу или закрытие на ходу: это их продолжение, а не нажатие и не масштаб. */
+    private var grabbed = false
 
     private fun newSession(): ImageViewerGestureSession =
         ImageViewerGestureSession(motion.transform, FLING_DISTANCE_DP * density, DIRECTION_DECISION_DP * density)
 
     fun touch(event: MotionEvent): Boolean {
         if (!alive || motion.dismissing) return alive
-        if (event.actionMasked == MotionEvent.ACTION_DOWN) {
-            // Перелистывание, уже решённое отпусканием, доводится до перехода, а не отскакивает назад;
-            // остаток этого касания уходящей странице не нужен.
-            passing = motion.interrupt()
-            if (!passing) begin(event)
-        }
-        if (!passing) track(event)
+        if (event.actionMasked == MotionEvent.ACTION_DOWN) begin(event)
+        if (tracking) track(event)
         return true
     }
 
     private fun track(event: MotionEvent) {
-        detector.onTouchEvent(event)
-        scale.onTouchEvent(event)
+        if (!grabbed) {
+            detector.onTouchEvent(event)
+            scale.onTouchEvent(event)
+        }
         tracker?.addMovement(event)
         when (event.actionMasked) {
             MotionEvent.ACTION_MOVE -> move(event)
@@ -85,12 +85,14 @@ internal class NativeMediaGestureOwner(
 
     private fun begin(event: MotionEvent) {
         taps.start()
-        motion.stop()
-        motion.frame(shift = Offset.Zero, close = false)
+        // Страница, которую доводила анимация, не прыгает в центр: жест подхватывает её там, где она есть.
+        grabbed = motion.hold()
         session = newSession()
+        if (grabbed) session.grab(motion.displacement.x, motion.closeTravel)
         pointer = event.getPointerId(0)
         last = Offset(event.x, event.y)
         transformed = false
+        tracking = true
         tracker?.recycle()
         tracker = VelocityTracker.obtain()
     }
@@ -100,7 +102,9 @@ internal class NativeMediaGestureOwner(
         if (index < 0) return
         val point = Offset(event.getX(index), event.getY(index))
         val pan = point - last
-        if (!scale.isInProgress &&
+        // Закрытие и поехавшая страница идут за первым пальцем и при втором на экране.
+        val single = !scale.isInProgress || session.pinchLocked
+        if (single &&
             session.move(
                 ImageGestureSample(pan.x, pan.y, 1f, point.x, point.y, 1),
                 motion.viewport,
@@ -134,6 +138,7 @@ internal class NativeMediaGestureOwner(
     }
 
     private fun finish(cancelled: Boolean) {
+        tracking = false
         tracker?.computeCurrentVelocity(VELOCITY_UNITS, configuration.scaledMaximumFlingVelocity.toFloat())
         val velocity =
             if (transformed || cancelled) {
@@ -169,7 +174,7 @@ internal class NativeMediaGestureOwner(
 
 private const val FLING_DISTANCE_DP = 24f
 
-/** About 4 mm: a near-vertical swipe must be this long before it may close the viewer. */
+/** About 4 mm: a diagonal swipe this long becomes paging, and so does closing that moved this far sideways. */
 private const val DIRECTION_DECISION_DP = 25f
 private const val FLING_VELOCITY_DP = 400f
 private const val QUICK_MIN = 0.75f

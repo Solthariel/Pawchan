@@ -33,6 +33,14 @@ class ContentFilterCodecTest {
         }
     }
 
+    @Test fun expressionModeRoundTripsAndABrokenExpressionIsNotWritten() {
+        val condition = ContentFilterConditionSpec(ContentFilterMode.JAVA_REGEX, listOf("^кот|пёс$", "(ха){3,}\\s*;="))
+        val rule = ContentFilterRule("id", "dvach", condition = condition)
+        assertEquals(listOf(rule), decodeContentFilters(encodeContentFilters(listOf(rule))))
+        val broken = rule.copy(condition = condition.copy(values = listOf("кот(")))
+        assertEquals("", encodeContentFilters(listOf(broken)))
+    }
+
     @Test fun badRecordDoesNotDiscardValidNewRecords() {
         val rule = ContentFilterRule("id", "dvach", condition = ContentFilterConditionSpec(values = listOf("кот")))
         val encoded = encodeContentFilters(listOf(rule))

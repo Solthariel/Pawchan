@@ -46,7 +46,6 @@
     <string name="msg_5cc948b119">Ввести PIN-код</string>
     <string name="msg_08f77addb7">Версии компонентов</string>
     <string name="msg_97c248cbe0">Версия</string>
-    <string name="msg_6f9af85dad">Версия и обновления</string>
     <string name="msg_c4143a718c">Версия приложения: %1$s</string>
     <string name="msg_9de2ccb035">Взрослым</string>
     <string name="msg_8e7b9894c7">Видео</string>
@@ -64,6 +63,8 @@
     <string name="msg_14a658ce61">Выбрать папку</string>
     <string name="msg_1fb53a2ef9">Выводить скрытые посты</string>
     <string name="msg_45ff8bee1a">Выводить скрытые треды</string>
+    <string name="msg_d65c5fef0c">Выражение Java с флагами m и i. Каждая строка — отдельное выражение, достаточно любого.</string>
+    <string name="msg_ef8cd4ea14">Выражение искало слишком долго и отключено до перезапуска. Упростите его</string>
     <string name="msg_e872c7ba83">ГБ</string>
     <string name="msg_51f2f516f6">Галерея и видео</string>
     <string name="msg_3f68c3a0a7">Галечная</string>
@@ -89,7 +90,6 @@
     <string name="msg_b6819e91ff">Загрузка…</string>
     <string name="msg_dbf2a0e234">Загрузки</string>
     <string name="msg_8d02d7183f">Закрыть страницу</string>
-    <string name="msg_4d6a1d2448">Звук видео, перелистывание, галерея</string>
     <string name="msg_89bbd88080">Здесь появятся треды, где вы писали</string>
     <string name="msg_8f3082525e">Зеркало сайта</string>
     <string name="msg_56ddf27980">Из обоев устройства</string>
@@ -101,7 +101,6 @@
     <string name="msg_2386d954f7">Интервал проверки</string>
     <string name="msg_8d7038f840">Интерфейс</string>
     <string name="msg_518b2be145">Искать введённую фразу подряд. Запятые, пробелы и переносы — часть фразы.</string>
-    <string name="msg_d0d8b70a97">Использует дополнительный трафик</string>
     <string name="msg_e877e727f2">Исходный</string>
     <string name="msg_6d6781f955">КБ</string>
     <string name="msg_b911219aa8">Кадры</string>
@@ -125,7 +124,6 @@
     <string name="msg_66ec3e6a0f">Ластик</string>
     <string name="msg_63e93d0f99">Ластик не создаёт штрихи</string>
     <string name="msg_c330aac674">Легче</string>
-    <string name="msg_7558c00c10">Лимит и очистка кэша, резервные копии, статистика</string>
     <string name="msg_903ea9c1c0">Лимит кэша</string>
     <string name="msg_488dd14a85">Лицензии</string>
     <string name="msg_d35b28d5b3">Локальная копия удалена</string>
@@ -244,7 +242,6 @@
     <string name="msg_b3865b5827">Ответы</string>
     <string name="msg_e9a9154040">Ответы на ваши посты</string>
     <string name="msg_26f4387239">Открытый тред</string>
-    <string name="msg_38c8f77ab6">Открытый тред, избранное, ответы и уведомления</string>
     <string name="msg_8a28af5a2c">Открытых тредов нет</string>
     <string name="msg_cf52adeac3">Открыть пост</string>
     <string name="msg_98ca5ed1c3">Открыть тред</string>
@@ -257,6 +254,7 @@
     <string name="msg_09176fd3e4">Очистить кэш — %1$s</string>
     <string name="msg_3409515768">Очищать кэш при выходе</string>
     <string name="msg_daf72daee8">Ошибка TLS ресурса</string>
+    <string name="msg_e786e776eb">Ошибка в регулярном выражении</string>
     <string name="msg_b1df78ccc8">Ошибка записи библиотеки</string>
     <string name="msg_a920b1af56">Ошибка оценки: HTTP %1$s</string>
     <string name="msg_3d3622747d">Ошибка сервера</string>
@@ -282,9 +280,6 @@
     <string name="msg_79e350f743">Подключение</string>
     <string name="msg_2e2acffe3b">Подтвердите отпечаток пальца</string>
     <string name="msg_447e183769">Позиция треда после галереи</string>
-    <string name="msg_73e6c6a1eb">Показывать свёрнутые карточки в каталоге</string>
-    <string name="msg_68e954cc54">Показывать свёрнутые карточки ответов, скрытых правилами автоскрытия</string>
-    <string name="msg_19ac5fc829">Поля формы и обработка вложений по умолчанию</string>
     <string name="msg_e7108a2ce0">После обработки превышен лимит файлов или выбран недопустимый формат</string>
     <string name="msg_7ac63b1cc0">После обработки превышен локальный лимит памяти вложений</string>
     <string name="msg_1d64154545">После окончания видео</string>
@@ -311,7 +306,6 @@
     <string name="msg_926d2bea5a">Прозрачность верхней панели</string>
     <string name="msg_b2a8fabc00">Прозрачность нижней панели</string>
     <string name="msg_dafb7f79db">Прозрачность панелей</string>
-    <string name="msg_1dfa4517d8">Прокси для форумов, Vocaroo и GitHub</string>
     <string name="msg_f37d0cca6d">Прокси ещё не готов</string>
     <string name="msg_47de385149">Прокси не поддерживает выбранный протокол</string>
     <string name="msg_1d58baca39">Прокси не смог подключиться к ресурсу</string>
@@ -328,6 +322,7 @@
     <string name="msg_b70e318770">Разрешение</string>
     <string name="msg_8d38a23567">Рамка</string>
     <string name="msg_c936f98809">Распакованная копия слишком велика</string>
+    <string name="msg_d0de9cdeeb">Регулярное выражение</string>
     <string name="msg_2c3944532b">Редактирование доступно только для неподвижных изображений</string>
     <string name="msg_d5f48a8360">Режим темы</string>
     <string name="msg_72f931bda2">Резервная копия</string>
@@ -376,9 +371,7 @@
     <string name="msg_31d15ed6fa">Тег нового треда</string>
     <string name="msg_12c95ead2a">Текст постов остаётся</string>
     <string name="msg_6dcfc798dd">Тема нового треда</string>
-    <string name="msg_47f8a197e9">Тема, размер текста, значки постов</string>
     <string name="msg_0065ab2fca">Техническая информация</string>
-    <string name="msg_85470f70f7">Только на Дваче. Вопрос автора и ссылки на посты остаются.</string>
     <string name="msg_a1b7b5ddae">Тред закрыт</string>
     <string name="msg_e3ba33c4a1">Тред отправлен в Архивач</string>
     <string name="msg_b582193825">Тред уже есть на Архиваче</string>
@@ -410,7 +403,6 @@
     <string name="msg_50abee79ae">Частота кадров</string>
     <string name="msg_ecdd5c3dc1">Черновик превышает безопасный размер хранилища.</string>
     <string name="msg_9e4c01239f">Чтение вложений…</string>
-    <string name="msg_95fe4f8082">Чтение, история и блокировка приложения</string>
     <string name="msg_951e816a78">Шифрование недоступно</string>
     <string name="msg_df12865c09">Шрифт</string>
     <string name="msg_3110202e1f">Шрифт приложения</string>

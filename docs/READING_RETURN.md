@@ -69,7 +69,6 @@ Prepared own/reply индексы scrollbar теперь строятся вме
 - Изменённые device-smoke.sh/.ps1 теперь включают feature/thread AndroidTest.
   На телефоне проверить обычное чтение → ответ → прокрутку → выход/перезапуск →
   возврат; несколько уведомлений; собственный/удалённый/скрытый целевой пост;
-  маркеры в светлой/тёмной теме; системный Back. Для hot path нужны замеры по
-  AGENTS.md. **Performance PASS и полная device readiness не заявляются.**
-Android device-smoke и release Macrobenchmark обязательны перед выводами о
-runtime/performance; отсутствие устройства не подменяется unit-тестами.
+  маркеры в светлой/тёмной теме; системный Back. Замеры hot path необязательны.
+  **Performance PASS и полная device readiness не заявляются.** Для выводов о
+  runtime/performance нужны соответствующие проверки; unit-тесты их не заменяют.

@@ -578,14 +578,6 @@
       "vectorSha256": "60cab562952f60c3caa8bde434c290fe51d9cf2ae2f6c7673f3e835d415c42c1"
     },
     {
-      "resource": "app/src/main/res/drawable/ic_filter_delete.xml",
-      "symbol": "delete",
-      "fill": 0,
-      "source": "https://raw.githubusercontent.com/google/material-design-icons/10ecc14790612ca8fd164e3f4ffe9c16fc50d5b7/symbols/web/delete/materialsymbolsrounded/delete_24px.svg",
-      "sourceSha256": "cd90ebd4c5aa36ef2332e2511ed6dcb051a32e5c99effd60494060473f27b9f9",
-      "vectorSha256": "ab9a82ea82b37bc8bcd1645516f623f1e8db8701feafdd3bd177574f5ffc9395"
-    },
-    {
       "resource": "feature/thread/src/main/res/drawable/ic_thread_quote.xml",
       "symbol": "format_quote",
       "fill": 0,

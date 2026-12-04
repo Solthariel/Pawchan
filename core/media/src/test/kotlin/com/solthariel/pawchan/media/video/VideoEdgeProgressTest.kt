@@ -1,7 +1,5 @@
 package com.solthariel.pawchan.media.video
 
-import androidx.compose.material3.darkColorScheme
-import androidx.compose.material3.lightColorScheme
 import androidx.compose.ui.graphics.Color
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
@@ -27,10 +25,8 @@ class VideoEdgeProgressTest {
         assertEquals(1f, videoEdgeProgressFraction(VideoTimeline(Long.MAX_VALUE, Long.MAX_VALUE)))
     }
 
-    @Test fun bothThemesReuseTheSeekPaletteWithQuieterOpacity() {
-        for (colors in listOf(lightColorScheme(primary = Color.Red), darkColorScheme(primary = Color.Green))) {
-            assertEquals(colors.primary.copy(alpha = 0.65f), videoEdgeActiveColor(colors))
-            assertEquals(colors.onSurfaceVariant.copy(alpha = 0.25f), videoEdgeInactiveColor(colors))
-        }
+    @Test fun filledPartIsOpaqueBlackAndTheRestIsTranslucentWhiteOnAnyTheme() {
+        assertEquals(Color.Black, VIDEO_EDGE_ACTIVE_COLOR)
+        assertEquals(Color.White.copy(alpha = 0.3f), VIDEO_EDGE_INACTIVE_COLOR)
     }
 }

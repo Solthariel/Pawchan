@@ -33,8 +33,8 @@ internal fun PullRefreshIndicator(
     val style =
         with(LocalDensity.current) {
             PullRefreshStyle(
-                20.dp.toPx(),
-                64.dp.toPx(),
+                PULL_REFRESH_RADIUS.toPx(),
+                PULL_REFRESH_TRAVEL.toPx(),
                 8.75.dp.toPx(),
                 PullRefreshColors(colors.primary, colors.onPrimary),
                 bottomInset.toPx(),

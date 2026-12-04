@@ -18,9 +18,7 @@ internal class CatalogAttachmentSession {
         onOpen: (MediaAttachmentUi) -> Unit,
     ) {
         when (attachments.size) {
-            0 -> {
-                Unit
-            }
+            0 -> {}
 
             1 -> {
                 choices = null

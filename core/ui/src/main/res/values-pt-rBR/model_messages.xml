@@ -46,7 +46,6 @@
     <string name="msg_5cc948b119">Digitar PIN</string>
     <string name="msg_08f77addb7">Versões dos componentes</string>
     <string name="msg_97c248cbe0">Versão</string>
-    <string name="msg_6f9af85dad">Versão e atualizações</string>
     <string name="msg_c4143a718c">Versão do app: %1$s</string>
     <string name="msg_9de2ccb035">Adultos</string>
     <string name="msg_8e7b9894c7">Vídeo</string>
@@ -64,6 +63,8 @@
     <string name="msg_14a658ce61">Escolher pasta</string>
     <string name="msg_1fb53a2ef9">Mostrar publicações ocultas</string>
     <string name="msg_45ff8bee1a">Mostrar threads ocultos</string>
+    <string name="msg_d65c5fef0c">Expressão Java com as flags m e i. Cada linha é uma expressão separada; basta qualquer uma delas.</string>
+    <string name="msg_ef8cd4ea14">A expressão buscou por tempo demais e fica desativada até reiniciar. Simplifique-a</string>
     <string name="msg_e872c7ba83">GB</string>
     <string name="msg_51f2f516f6">Galeria e vídeo</string>
     <string name="msg_3f68c3a0a7">Seixo</string>
@@ -89,7 +90,6 @@
     <string name="msg_b6819e91ff">Carregando…</string>
     <string name="msg_dbf2a0e234">Downloads</string>
     <string name="msg_8d02d7183f">Fechar página</string>
-    <string name="msg_4d6a1d2448">Som do vídeo, troca de páginas, galeria</string>
     <string name="msg_89bbd88080">Os tópicos em que você postou aparecerão aqui</string>
     <string name="msg_8f3082525e">Espelho do site</string>
     <string name="msg_56ddf27980">Dos papéis de parede do dispositivo</string>
@@ -101,7 +101,6 @@
     <string name="msg_2386d954f7">Intervalo de verificação</string>
     <string name="msg_8d7038f840">Interface</string>
     <string name="msg_518b2be145">Pesquisar a frase digitada consecutivamente. Vírgulas, espaços e quebras de linha fazem parte da frase.</string>
-    <string name="msg_d0d8b70a97">Usa tráfego adicional</string>
     <string name="msg_e877e727f2">Original</string>
     <string name="msg_6d6781f955">KB</string>
     <string name="msg_b911219aa8">Quadros</string>
@@ -125,7 +124,6 @@
     <string name="msg_66ec3e6a0f">Borracha</string>
     <string name="msg_63e93d0f99">A borracha não cria traços</string>
     <string name="msg_c330aac674">Mais claro</string>
-    <string name="msg_7558c00c10">Limite e limpeza do cache, backups, estatísticas</string>
     <string name="msg_903ea9c1c0">Limite do cache</string>
     <string name="msg_488dd14a85">Licenças</string>
     <string name="msg_d35b28d5b3">Cópia local excluída</string>
@@ -244,7 +242,6 @@
     <string name="msg_b3865b5827">Respostas</string>
     <string name="msg_e9a9154040">Respostas às suas postagens</string>
     <string name="msg_26f4387239">Thread aberto</string>
-    <string name="msg_38c8f77ab6">Thread aberto, favoritos, respostas e notificações</string>
     <string name="msg_8a28af5a2c">Nenhum thread aberto</string>
     <string name="msg_cf52adeac3">Abrir postagem</string>
     <string name="msg_98ca5ed1c3">Abrir thread</string>
@@ -257,6 +254,7 @@
     <string name="msg_09176fd3e4">Limpar cache — %1$s</string>
     <string name="msg_3409515768">Limpar cache ao sair</string>
     <string name="msg_daf72daee8">Erro de TLS do recurso</string>
+    <string name="msg_e786e776eb">Erro na expressão regular</string>
     <string name="msg_b1df78ccc8">Erro de gravação da biblioteca</string>
     <string name="msg_a920b1af56">Erro de avaliação: HTTP %1$s</string>
     <string name="msg_3d3622747d">Erro do servidor</string>
@@ -282,9 +280,6 @@
     <string name="msg_79e350f743">Conexão</string>
     <string name="msg_2e2acffe3b">Confirmar sua impressão digital</string>
     <string name="msg_447e183769">Posição do tópico após a galeria</string>
-    <string name="msg_73e6c6a1eb">Mostrar cartões recolhidos no catálogo</string>
-    <string name="msg_68e954cc54">Mostrar cartões recolhidos de respostas ocultadas pelas regras de ocultação automática</string>
-    <string name="msg_19ac5fc829">Campos de formulário e processamento de anexos padrão</string>
     <string name="msg_e7108a2ce0">Após o processamento, o limite de arquivos foi excedido ou um formato inválido foi selecionado</string>
     <string name="msg_7ac63b1cc0">Após o processamento, o limite local de memória para anexos foi excedido</string>
     <string name="msg_1d64154545">Após o fim do vídeo</string>
@@ -311,7 +306,6 @@
     <string name="msg_926d2bea5a">Opacidade da barra superior</string>
     <string name="msg_b2a8fabc00">Opacidade da barra inferior</string>
     <string name="msg_dafb7f79db">Opacidade dos painéis</string>
-    <string name="msg_1dfa4517d8">Proxy para fóruns, Vocaroo e GitHub</string>
     <string name="msg_f37d0cca6d">O proxy ainda não está pronto</string>
     <string name="msg_47de385149">O proxy não oferece suporte ao protocolo selecionado</string>
     <string name="msg_1d58baca39">O proxy não conseguiu se conectar ao recurso</string>
@@ -328,6 +322,7 @@
     <string name="msg_b70e318770">Resolução</string>
     <string name="msg_8d38a23567">Moldura</string>
     <string name="msg_c936f98809">A cópia descompactada é grande demais</string>
+    <string name="msg_d0de9cdeeb">Expressão regular</string>
     <string name="msg_2c3944532b">A edição está disponível apenas para imagens estáticas</string>
     <string name="msg_d5f48a8360">Modo do tema</string>
     <string name="msg_72f931bda2">Backup</string>
@@ -376,9 +371,7 @@
     <string name="msg_31d15ed6fa">Tag do novo thread</string>
     <string name="msg_12c95ead2a">O texto dos posts permanece</string>
     <string name="msg_6dcfc798dd">Tema do novo thread</string>
-    <string name="msg_47f8a197e9">Tema, tamanho do texto, ícones dos posts</string>
     <string name="msg_0065ab2fca">Informações técnicas</string>
-    <string name="msg_85470f70f7">Somente no Дваче. A pergunta do autor e os links para os posts permanecem.</string>
     <string name="msg_a1b7b5ddae">Thread fechado</string>
     <string name="msg_e3ba33c4a1">Thread enviado para Архивач</string>
     <string name="msg_b582193825">O thread já existe no Архивач</string>
@@ -410,7 +403,6 @@
     <string name="msg_50abee79ae">Taxa de quadros</string>
     <string name="msg_ecdd5c3dc1">O rascunho excede o tamanho seguro do armazenamento.</string>
     <string name="msg_9e4c01239f">Lendo anexos…</string>
-    <string name="msg_95fe4f8082">Leitura, histórico e bloqueio do app</string>
     <string name="msg_951e816a78">Criptografia indisponível</string>
     <string name="msg_df12865c09">Fonte</string>
     <string name="msg_3110202e1f">Fonte do app</string>

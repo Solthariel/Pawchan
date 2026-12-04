@@ -9,7 +9,12 @@ import java.time.format.DateTimeFormatter
 internal data class ArchiveThreadPresentation(
     val address: ThreadAddress,
     val subject: String,
-    val metadata: String,
+    /** «№ треда»: слева в строке сведений, как в шапке поста. */
+    val number: String,
+    /** Дата создания; null — архив её не сообщил. */
+    val created: String? = null,
+    /** «Дата в архиве: …»; подпись переводит общий словарь подписей. */
+    val archived: String? = null,
 )
 
 internal fun presentArchiveThread(
@@ -20,13 +25,11 @@ internal fun presentArchiveThread(
         thread.timestampSeconds?.let {
             DateTimeFormatter.ofPattern("dd.MM.yy HH:mm").withZone(zone).format(Instant.ofEpochSecond(it))
         }
-    val metadata =
-        listOfNotNull(
-            "№${thread.address.thread.value}",
-            created,
-            thread.archiveDate?.let {
-                "Дата в архиве: $it"
-            },
-        ).joinToString("   ")
-    return ArchiveThreadPresentation(thread.address, thread.subject, metadata)
+    return ArchiveThreadPresentation(
+        address = thread.address,
+        subject = thread.subject,
+        number = "№${thread.address.thread.value}",
+        created = created,
+        archived = thread.archiveDate?.let { "Дата в архиве: $it" },
+    )
 }

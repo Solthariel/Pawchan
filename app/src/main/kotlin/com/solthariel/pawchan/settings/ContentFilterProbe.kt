@@ -71,17 +71,19 @@ internal fun filterProbeResult(
     text: String,
     threadId: Long? = rule.targets.threadIds.firstOrNull(),
 ): FilterProbeResult {
-    contentFilterValidationError(rule)?.let {
-        return FilterProbeResult("Проверка недоступна: исправьте условие", AnnotatedString(text), false)
+    val ranges = checkedProbeRanges(rule, text, threadId)
+    // Регулярное выражение может отключиться во время самого поиска, поэтому условие сверяется и после него.
+    return if (ranges == null || contentFilterValidationError(rule) != null) {
+        FilterProbeResult("Проверка недоступна: исправьте условие", AnnotatedString(text), false)
+    } else {
+        probeOutcome(text, ranges)
     }
-    val site = SiteId.parse(rule.site)
-    val board = BoardId.parse(rule.boards.firstOrNull() ?: "b")
-    val ranges =
-        if (site != null && board != null) {
-            probeRanges(rule, BoardAddress(site, board), text, threadId)
-        } else {
-            emptyList()
-        }
+}
+
+private fun probeOutcome(
+    text: String,
+    ranges: List<IntRange>,
+): FilterProbeResult {
     val fragments = ranges.map { text.substring(it) }.distinct()
     val caption =
         if (fragments.isEmpty()) {
@@ -97,6 +99,21 @@ internal fun filterProbeResult(
             }
         }
     return FilterProbeResult(caption, preview, fragments.isNotEmpty())
+}
+
+/** Null, когда правило не проходит проверку: такое условие не выполняется вовсе. */
+private fun checkedProbeRanges(
+    rule: ContentFilterRule,
+    text: String,
+    threadId: Long?,
+): List<IntRange>? {
+    val site = SiteId.parse(rule.site)
+    val board = BoardId.parse(rule.boards.firstOrNull() ?: "b")
+    return when {
+        contentFilterValidationError(rule) != null -> null
+        site == null || board == null -> emptyList()
+        else -> probeRanges(rule, BoardAddress(site, board), text, threadId)
+    }
 }
 
 private fun probeRanges(

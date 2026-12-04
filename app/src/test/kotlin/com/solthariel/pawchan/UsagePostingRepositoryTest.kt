@@ -45,7 +45,7 @@ class UsagePostingRepositoryTest {
             org.junit.Assert.assertSame(observer, delegate.lastObserver)
         }
 
-    @Test fun confirmedReplyCountsPreparedAttachmentsAndPreservesResult() =
+    @Test fun confirmedReplyCountsOnePostAndPreservesResult() =
         runBlocking {
             val stats = RecordingUsage()
             val delegate = FakePostingRepository()
@@ -53,33 +53,11 @@ class UsagePostingRepositoryTest {
             val result = posting.submitReply(address, ReplyDraft("text", null, files))
             assertTrue(result is PostingOutcome.Success)
             assertEquals(files, delegate.lastDraft?.attachments)
-            listOf(
-                UsageMetric.POSTS_SENT,
-                UsageMetric.REPLIES_SENT,
-                UsageMetric.IMAGES_SENT,
-                UsageMetric.VIDEOS_SENT,
-            ).forEach { metric ->
-                assertEquals(1L, stats.events.filter { it.first == metric }.sumOf { it.second })
-            }
-            assertEquals(4, stats.events.size)
-            assertTrue(stats.events.none { it.first == UsageMetric.THREADS_CREATED })
+            assertEquals(listOf(UsageMetric.POSTS_SENT), stats.events.map { it.first })
+            assertEquals(1L, stats.events.single().second)
         }
 
-    @Test fun samePreparedFilesKeepIdentityAcrossDifferentPostsAndAttachmentOrder() =
-        runBlocking {
-            val stats = RecordingUsage()
-            val posting = UsagePostingRepository(FakePostingRepository(), stats)
-            posting.submitReply(address, ReplyDraft("first", null, files))
-            posting.createThread(board, NewThreadDraft("title", "second", null, files.reversed()))
-            listOf(UsageMetric.IMAGES_SENT, UsageMetric.VIDEOS_SENT).forEach { metric ->
-                val ids = stats.events.filter { it.first == metric }.map { it.third }
-                assertEquals(2, ids.size)
-                assertEquals(ids.first(), ids.last())
-                assertTrue(ids.first()?.startsWith("content:") == true)
-            }
-        }
-
-    @Test fun failureDoesNotCountPostOrFiles() =
+    @Test fun failureDoesNotCountThePost() =
         runBlocking {
             val stats = RecordingUsage()
             val delegate =
@@ -95,13 +73,14 @@ class UsagePostingRepositoryTest {
             assertTrue(stats.events.isEmpty())
         }
 
-    @Test fun newThreadUsesCreatedCounterInsteadOfReplyCounter() =
+    @Test fun newThreadCountsThePostAndTheCreatedThreadUnderOneIdentity() =
         runBlocking {
             val stats = RecordingUsage()
             val posting = UsagePostingRepository(FakePostingRepository(), stats)
             posting.createThread(board, NewThreadDraft("title", "text", null, files))
-            assertEquals(1, stats.events.count { it.first == UsageMetric.THREADS_CREATED })
-            assertTrue(stats.events.none { it.first == UsageMetric.REPLIES_SENT })
+            assertEquals(listOf(UsageMetric.POSTS_SENT, UsageMetric.THREADS_CREATED), stats.events.map { it.first })
+            val identities = stats.events.map { it.third }
+            assertEquals(1, identities.distinct().size)
         }
 
     private class RecordingUsage : UsageStatisticsRepository {

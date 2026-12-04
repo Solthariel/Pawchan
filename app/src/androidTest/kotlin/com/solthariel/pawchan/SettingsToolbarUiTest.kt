@@ -13,6 +13,7 @@ import androidx.compose.ui.test.assertTextEquals
 import androidx.compose.ui.test.hasSetTextAction
 import androidx.compose.ui.test.junit4.v2.createComposeRule
 import androidx.compose.ui.test.onAllNodesWithContentDescription
+import androidx.compose.ui.test.onAllNodesWithTag
 import androidx.compose.ui.test.onNodeWithContentDescription
 import androidx.compose.ui.test.onNodeWithTag
 import androidx.compose.ui.test.onNodeWithText
@@ -20,11 +21,13 @@ import androidx.compose.ui.test.performClick
 import androidx.compose.ui.test.performScrollTo
 import androidx.compose.ui.test.performSemanticsAction
 import androidx.compose.ui.test.performTextInput
+import androidx.compose.ui.text.TextLayoutResult
 import androidx.compose.ui.unit.dp
 import androidx.test.espresso.Espresso
 import com.solthariel.pawchan.navigation.chrome.AppBottomActions
 import com.solthariel.pawchan.settings.SettingsActions
 import com.solthariel.pawchan.settings.SettingsScreen
+import com.solthariel.pawchan.settings.SettingsSection
 import com.solthariel.pawchan.settings.SettingsUiState
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertTrue
@@ -54,10 +57,21 @@ class SettingsToolbarUiTest {
         compose.onNodeWithText("Интерфейс").performClick()
         compose.onNodeWithText("Режим темы").assertIsDisplayed()
         compose.onNodeWithContentDescription("Меню настроек").performClick()
-        compose.onNodeWithText("Общие").performClick()
+        compose.onNodeWithText("Сеть").performClick()
         compose.onNodeWithText("Зеркало сайта").assertIsDisplayed()
         compose.onNodeWithContentDescription("Назад").performClick()
         compose.onNodeWithText("Медиа").assertIsDisplayed()
+    }
+
+    @Test
+    fun everySectionSummaryTakesOneLine() {
+        showSettings()
+        SettingsSection.entries.forEach { section ->
+            val layouts = mutableListOf<TextLayoutResult>()
+            val summary = compose.onNodeWithText(section.summary, useUnmergedTree = true)
+            summary.performSemanticsAction(SemanticsActions.GetTextLayoutResult) { it(layouts) }
+            assertEquals(1, layouts.single().lineCount)
+        }
     }
 
     @Test
@@ -118,6 +132,32 @@ class SettingsToolbarUiTest {
             compose.onNodeWithText("Интерфейс").performClick()
             compose.onNodeWithText("Режим темы").assertIsDisplayed()
         }
+    }
+
+    @Test
+    fun sectionOpensAtOnceWithoutATransition() {
+        showSettings()
+        compose.waitForIdle()
+        compose.onNodeWithText("Сеть").assertExists()
+        compose.mainClock.autoAdvance = false
+        try {
+            compose.onNodeWithText("Интерфейс").performClick()
+            repeat(2) { compose.mainClock.advanceTimeByFrame() }
+            compose.waitForIdle()
+            // С анимацией перехода список разделов оставался бы на экране ещё 200 мс.
+            compose.onNodeWithText("Сеть").assertDoesNotExist()
+        } finally {
+            compose.mainClock.autoAdvance = true
+        }
+    }
+
+    @Test
+    fun settingsRowsCarryNoForwardIndicator() {
+        showSettings()
+        compose.onAllNodesWithTag("forward-indicator", useUnmergedTree = true).assertCountEquals(0)
+        compose.onNodeWithText("Интерфейс").performClick()
+        compose.onNodeWithText("Режим темы").assertIsDisplayed()
+        compose.onAllNodesWithTag("forward-indicator", useUnmergedTree = true).assertCountEquals(0)
     }
 
     private fun searchStep(

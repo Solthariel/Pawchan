@@ -1,6 +1,7 @@
 package com.solthariel.pawchan.core.ui
 
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.unit.dp
 import com.solthariel.pawchan.core.ui.PullRefreshColors
 import com.solthariel.pawchan.core.ui.PullRefreshSide
 import com.solthariel.pawchan.core.ui.PullRefreshStyle
@@ -35,5 +36,24 @@ class PullRefreshGeometryTest {
             assertEquals(loadingCenter, pullRefreshCenterY(1.25f, 1_000f, style, side), 0f)
             assertEquals(loadingCenter, pullRefreshCenterY(2f, 1_000f, style, side), 0f)
         }
+    }
+
+    @Test
+    fun bottomDiscStopsOnTheNoticeLevelAboveTheFloatingBar() {
+        val overlay = 80.dp
+        val real =
+            style.copy(
+                radius = PULL_REFRESH_RADIUS.value,
+                travel = PULL_REFRESH_TRAVEL.value,
+                bottomInset = pullRefreshBottomInset(overlay).value,
+            )
+        val bottomEdge = pullRefreshCenterY(1f, 1_000f, real, PullRefreshSide.BOTTOM) + real.radius
+        assertEquals(1_000f - (overlay + PULL_REFRESH_REST_ABOVE_BAR).value, bottomEdge, 0f)
+    }
+
+    @Test
+    fun indicatorKeepsAGapOnlyAboveAFloatingBar() {
+        assertEquals(86.dp, pullRefreshBottomInset(80.dp))
+        assertEquals(0.dp, pullRefreshBottomInset(0.dp))
     }
 }

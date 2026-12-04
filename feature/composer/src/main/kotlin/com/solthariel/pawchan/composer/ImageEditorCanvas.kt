@@ -275,7 +275,7 @@ private fun ImageEditorCanvasOverlay(
 ) {
     when (config.mode) {
         ImageEditorCanvasMode.CROP -> {
-            Unit // The crop overlay includes the padding around the fitted image.
+            // The crop overlay includes the padding around the fitted image.
         }
 
         ImageEditorCanvasMode.MARK -> {
@@ -296,9 +296,7 @@ private fun ImageEditorCanvasOverlay(
             )
         }
 
-        ImageEditorCanvasMode.FILE -> {
-            Unit
-        }
+        ImageEditorCanvasMode.FILE -> {}
     }
 }
 

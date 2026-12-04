@@ -17,15 +17,14 @@ import com.solthariel.pawchan.boards.BoardSwipeDirection
 import com.solthariel.pawchan.boards.forumSwipeGesture
 import com.solthariel.pawchan.core.ui.BidirectionalPullRefreshBox
 import com.solthariel.pawchan.core.ui.LoadErrorPane
-import com.solthariel.pawchan.core.ui.PullRefreshOptions
 import com.solthariel.pawchan.core.ui.RefreshFailureNotice
+import com.solthariel.pawchan.core.ui.overlayPullRefreshOptions
 import com.solthariel.pawchan.domain.model.BoardAddress
 import com.solthariel.pawchan.media.MediaAttachmentUi
 import com.solthariel.pawchan.media.thumbnail.ThumbnailLoader
 import com.solthariel.pawchan.navigation.chrome.AppBottomActions
 import com.solthariel.pawchan.navigation.chrome.AppBottomDestination
 import com.solthariel.pawchan.navigation.chrome.AppNavigationWorkspace
-import com.solthariel.pawchan.ui.APP_REFRESH_BOTTOM_INSET
 
 @Composable
 internal fun CatalogScreen(
@@ -168,7 +167,7 @@ private fun CatalogBody(
     BidirectionalPullRefreshBox(
         refreshing = refreshing,
         onRefresh = actions.catalog.onRefresh,
-        options = PullRefreshOptions(allowBottom = true, bottomInset = APP_REFRESH_BOTTOM_INSET),
+        options = overlayPullRefreshOptions(),
         modifier = modifier.forumSwipeGesture(onBoardSwipe),
     ) {
         when (val state = presentation.state) {

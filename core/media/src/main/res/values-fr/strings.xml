@@ -42,7 +42,6 @@
     <string name="retry">Réessayer</string>
     <string name="video_load_failed">Impossible de lire la vidéo.</string>
     <string name="video_source_failed">Impossible de charger ou de lire la vidéo.</string>
-    <string name="video_buffer_hint">Chargement…</string>
     <string name="video_pause">Pause</string>
     <string name="video_play">Lire</string>
     <string name="video_loading">Chargement de la vidéo</string>

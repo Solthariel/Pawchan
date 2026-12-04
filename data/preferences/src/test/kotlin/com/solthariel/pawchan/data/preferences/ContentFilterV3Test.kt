@@ -3,7 +3,7 @@ package com.solthariel.pawchan.data.preferences
 import com.solthariel.pawchan.domain.filter.ContentFilterConditionSpec
 import com.solthariel.pawchan.domain.filter.ContentFilterMode
 import com.solthariel.pawchan.domain.filter.ContentFilterRule
-import com.solthariel.pawchan.domain.filter.isBuilderMode
+import com.solthariel.pawchan.domain.filter.isCurrentFilterMode
 import org.junit.Assert.assertEquals
 import org.junit.Test
 import java.util.Base64
@@ -18,7 +18,7 @@ class ContentFilterV3Test {
     }
 
     @Test fun oldModesCannotBeWrittenBackUnderANewVersion() {
-        for (mode in ContentFilterMode.entries.filterNot { it.isBuilderMode }) {
+        for (mode in ContentFilterMode.entries.filterNot { it.isCurrentFilterMode }) {
             val rule = ContentFilterRule("old", "dvach", condition = ContentFilterConditionSpec(mode, listOf("кот")))
             assertEquals("", encodeContentFilters(listOf(rule)))
         }

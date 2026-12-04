@@ -21,7 +21,7 @@ class PostDocumentParserTest {
                 """.trimIndent(),
             )
 
-        assertEquals("жирный\n >цитата >>43 секрет красный доска", document.plainText.replace("\n\n", "\n"))
+        assertEquals("жирный\n>цитата >>43 секрет красный доска", document.plainText.replace("\n\n", "\n"))
         assertTrue(document.runs.any { PostTextStyle.BOLD in it.styles })
         assertTrue(document.runs.any { PostTextStyle.GREENTEXT in it.styles })
         assertTrue(document.runs.any { PostTextStyle.RED in it.styles })
@@ -29,6 +29,20 @@ class PostDocumentParserTest {
         val reference = document.runs.first { it.link is PostLink.Reference }.link as PostLink.Reference
         assertEquals(43L, reference.post.value)
         assertTrue(document.runs.any { it.link is PostLink.External })
+    }
+
+    @Test
+    fun lineAfterABreakStartsWithoutTheSourceIndentLikeInABrowser() {
+        val document = PostDocumentParser.parse("<p>Опенинг<br>\n    первая строка<br>\n    вторая  </p>")
+
+        assertEquals("Опенинг\nпервая строка\nвторая\n", document.plainText)
+    }
+
+    @Test
+    fun preformattedTextKeepsItsIndentAndHiddenMarkupNeverLeaks() {
+        val document = PostDocumentParser.parse("<pre>  код\n    отступ</pre><template><b>скрыто</b></template>строка")
+
+        assertEquals("  код\n    отступ\nстрока", document.plainText)
     }
 
     @Test

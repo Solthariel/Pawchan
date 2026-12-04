@@ -6,6 +6,7 @@ import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.heightIn
+import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.foundation.text.input.TextFieldState
 import androidx.compose.foundation.text.input.rememberTextFieldState
 import androidx.compose.material3.MaterialTheme
@@ -23,6 +24,7 @@ import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.platform.LocalSoftwareKeyboardController
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.TextRange
+import androidx.compose.ui.text.input.KeyboardCapitalization
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import com.solthariel.pawchan.core.ui.FocusWhenOpened
@@ -114,6 +116,7 @@ internal fun ComposerCommentField(
         state = value,
         modifier = modifier.fillMaxWidth().heightIn(min = 120.dp).focusRequester(focusRequester),
         textStyle = textStyle.copy(lineHeight = lineHeight),
+        keyboardOptions = commentKeyboardOptions(LocalComposerPreferences.current.capitalizeSentences),
         label = { Text(stringResource(R.string.reply_comment)) },
         supportingText = {
             Text(
@@ -127,6 +130,10 @@ internal fun ComposerCommentField(
         colors = composerCommentColors(preserveAppearance),
     )
 }
+
+/** Заглавная в начале предложения только по настройке; иначе клавиатура ведёт себя как раньше. */
+internal fun commentKeyboardOptions(capitalize: Boolean): KeyboardOptions =
+    if (capitalize) KeyboardOptions(capitalization = KeyboardCapitalization.Sentences) else KeyboardOptions.Default
 
 internal data class ComposerLimits(
     val maxFileBytes: Int,

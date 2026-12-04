@@ -12,7 +12,6 @@ fun appendPostCount(
     val totals = usageTotals(days)
     return comment.trimEnd() + "\n\nСтатистика за всё время:\n" +
         UsageMetric.entries.joinToString("\n") { metric ->
-            val unit = if (metric == UsageMetric.BYTES_DOWNLOADED) " байт" else ""
-            "${metric.usageLabel()}: ${totals.getValue(metric)}$unit"
+            "${metric.usageLabel()}: ${usageValueText(metric, totals.getValue(metric))}"
         }
 }

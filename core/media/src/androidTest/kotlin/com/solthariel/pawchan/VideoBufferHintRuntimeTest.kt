@@ -1,12 +1,16 @@
 package com.solthariel.pawchan
 
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.runtime.mutableStateOf
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.test.assertIsDisplayed
 import androidx.compose.ui.test.junit4.v2.createComposeRule
+import androidx.compose.ui.test.onNodeWithContentDescription
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
-import com.solthariel.pawchan.media.video.VIDEO_BUFFER_HINT_MS
 import com.solthariel.pawchan.media.video.VideoAttempt
 import com.solthariel.pawchan.media.video.VideoFailure
 import com.solthariel.pawchan.media.video.VideoPlaybackStatus
@@ -19,22 +23,25 @@ import org.junit.Test
 class VideoBufferHintRuntimeTest {
     @get:Rule val compose = createComposeRule()
 
-    @Test fun fastOpenIsSilentAndSlowWaitIsCancelledByReadyOrError() {
+    @Test fun bufferingHasNoLoadingIndicatorAndErrorStillAllowsRetry() {
         val loading = VideoPlaybackStatus(stage = VideoStage.BUFFERING)
         val ready = loading.copy(stage = VideoStage.READY)
         val state = mutableStateOf(loading)
         var retries = 0
         compose.mainClock.autoAdvance = false
-        compose.setContent { MaterialTheme { VideoStateOverlay(state.value) { retries++ } } }
-        val hint = compose.onNodeWithText("Загрузка…")
-        compose.mainClock.advanceTimeBy(VIDEO_BUFFER_HINT_MS / 2)
+        compose.setContent {
+            MaterialTheme { Box(Modifier.fillMaxSize().testTag("stage")) { VideoStateOverlay(state.value) { retries++ } } }
+        }
+        val hint = compose.onNodeWithContentDescription("Загрузка видео")
+        compose.mainClock.advanceTimeBy(2_000L)
         hint.assertDoesNotExist()
         compose.runOnIdle { state.value = ready }
-        compose.mainClock.advanceTimeBy(VIDEO_BUFFER_HINT_MS * 2)
+        compose.mainClock.advanceTimeByFrame()
         hint.assertDoesNotExist()
         compose.runOnIdle { state.value = loading }
-        compose.mainClock.advanceTimeBy(VIDEO_BUFFER_HINT_MS * 2)
-        hint.assertIsDisplayed()
+        compose.mainClock.advanceTimeBy(2_000L)
+        hint.assertDoesNotExist()
+        compose.onNodeWithText("Загрузка…").assertDoesNotExist()
         compose.runOnIdle { state.value = loading.copy(stage = VideoStage.ERROR, attempt = VideoAttempt(failure = VideoFailure.SOURCE)) }
         compose.mainClock.advanceTimeByFrame()
         hint.assertDoesNotExist()

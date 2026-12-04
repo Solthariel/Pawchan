@@ -30,7 +30,7 @@ internal fun DisablePlatformDim(restoreDim: Boolean = true) {
             if (restoreDim) previous?.let { window.setDimAmount(it) }
             contrast?.let { window.isNavigationBarContrastEnforced = it }
             lightNavigation?.let { controller.isAppearanceLightNavigationBars = it }
-            if (restoreDim && hadDim) window?.addFlags(WindowManager.LayoutParams.FLAG_DIM_BEHIND)
+            if (restoreDim && hadDim) window.addFlags(WindowManager.LayoutParams.FLAG_DIM_BEHIND)
         }
     }
     SideEffect {
@@ -39,6 +39,13 @@ internal fun DisablePlatformDim(restoreDim: Boolean = true) {
             WindowCompat.getInsetsController(it, view).isAppearanceLightNavigationBars = darkIcons
         }
     }
+}
+
+/** Полноэкранные окна открываются и закрываются сразу, как разделы настроек: без системной анимации окна. */
+@Composable
+internal fun DisableWindowAnimation() {
+    val window = (LocalView.current.parent as? DialogWindowProvider)?.window
+    SideEffect { window?.setWindowAnimations(0) }
 }
 
 private const val LIGHT_NAVIGATION_THRESHOLD = 0.5f

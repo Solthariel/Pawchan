@@ -43,7 +43,7 @@ import com.solthariel.pawchan.core.ui.UiDisclosureIndicator
 import com.solthariel.pawchan.core.ui.UiIconKind
 import com.solthariel.pawchan.core.ui.UiRefreshButton
 import com.solthariel.pawchan.core.ui.UiToolbarButton
-import com.solthariel.pawchan.core.ui.UiToolbarSearchTransition
+import com.solthariel.pawchan.core.ui.UiToolbarSearchHost
 import com.solthariel.pawchan.domain.archive.ArchiveTag
 import com.solthariel.pawchan.R.string as L
 
@@ -85,7 +85,6 @@ private fun ArchiveBrowseToolbar(
         searchBindings.words.setQuery("")
         focusManager.clearFocus()
         keyboard?.hide()
-        Unit
     }
     BackHandler(enabled = pageSearchVisible, onBack = closePageSearch)
     FocusWhenOpened(focusRequester, open = pageSearchVisible)
@@ -134,10 +133,9 @@ private fun RowScope.ArchiveListToolbarContent(
 ) {
     val res = LocalResources.current
 
-    UiToolbarSearchTransition(
+    UiToolbarSearchHost(
         searchVisible = searchBindings.words.visible,
         modifier = Modifier.weight(1f),
-        label = "archive-page-search",
     ) { searchActive ->
         if (searchActive) {
             CatalogSearchBar(

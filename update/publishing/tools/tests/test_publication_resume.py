@@ -45,6 +45,8 @@ class ResumeTest(unittest.TestCase):
         (self.root / 'app/src/main/assets').mkdir(parents=True)
         (self.root / 'app/src/main/assets/settings-changelog.txt').write_text('old\n', encoding='utf8')
         (self.root / 'app.kt').write_text('original\n', encoding='utf8')
+        (self.root / 'README.md').write_text(
+            '# Pawchan 0.1.0\n\nКод версии Android (`versionCode`): **1**.\n', encoding='utf8')
         self.git('add', '--all'); self.git('commit', '-m', 'Baseline')
         self.git('push', '-u', 'origin', 'master')
         self.original = self.git('rev-parse', 'HEAD')
@@ -79,7 +81,7 @@ class ResumeTest(unittest.TestCase):
     def remote_head(self):
         return subprocess.check_output(['git', '--git-dir', str(self.remote), 'rev-parse', 'master'], text=True).strip()
 
-    def test_resume_unstaged_crlf_and_partial_index_commits_only_same_five(self):
+    def test_resume_unstaged_crlf_and_partial_index_commits_only_the_release_files(self):
         self.prepared(crlf=True)
         self.git('add', '--', self.paths[0])
         plan = self.inspect()
@@ -95,6 +97,20 @@ class ResumeTest(unittest.TestCase):
         self.assertEqual('original\n', (self.root / 'app.kt').read_text())
         self.assertEqual(command.NAME, self.git('show', '-s', '--format=%an'))
         self.assertEqual(command.EMAIL, self.git('show', '-s', '--format=%ce'))
+
+    def test_readme_without_a_final_newline_is_still_reproduced_on_resume(self):
+        readme = '# Pawchan 0.1.0\n\nКод версии Android (`versionCode`): **1**.'
+        (self.root / 'README.md').write_bytes(readme.encode('utf8'))
+        self.git('commit', '-am', 'README saved without the final newline')
+        self.git('push', 'origin', 'master')
+        self.prepared()
+        self.assertEqual('prepared', self.inspect()['mode'])
+        self.main()
+        self.assertEqual('', self.git('status', '--porcelain'))
+        self.assertEqual(self.git('rev-parse', 'HEAD'), self.remote_head())
+        self.assertEqual(set(self.paths), set(self.git('diff', 'HEAD^', 'HEAD', '--name-only').splitlines()))
+        expected = '# Pawchan 0.1.1\n\nКод версии Android (`versionCode`): **2**.\n'
+        self.assertEqual(expected.encode('utf8'), (self.root / 'README.md').read_bytes())
 
     def test_cancel_leaves_crlf_index_and_remote_untouched(self):
         self.prepared(crlf=True)
@@ -205,7 +221,7 @@ class ResumeTest(unittest.TestCase):
         with self.assertRaisesRegex(ValueError, 'author/committer'): self.main()
         self.assertEqual(self.original, self.remote_head())
 
-    def test_windows_text_defaults_cannot_insert_crlf_in_five_new_files(self):
+    def test_windows_text_defaults_cannot_insert_crlf_in_the_release_files(self):
         original = Path.open
 
         def windows_open(path, mode='r', *args, **kwargs):
