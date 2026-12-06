@@ -58,4 +58,10 @@ class BackupSectionsTest {
         )
         assertEquals(setOf(BackupSection.SETTINGS), restored.sections)
     }
+
+    @Test fun everySectionHasItsOwnTranslatableLabel() {
+        val ids = BackupSection.entries.map { it.label }
+        assertEquals(BackupSection.entries.size, ids.toSet().size)
+        assertTrue(ids.all { it != 0 })
+    }
 }

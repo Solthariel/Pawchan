@@ -1,0 +1,19 @@
+<?xml version='1.0' encoding='utf-8'?>
+<resources>
+    <string name="ui_copy_date_unknown">Fecha desconocida</string>
+    <string name="ui_copy_size_unknown">Tamaño desconocido</string>
+    <string name="ui_copy_size_kb">%1$d KB</string>
+    <string name="ui_copy_unavailable">No disponible</string>
+    <string name="ui_copy_no_app">No hay ninguna app para abrir el archivo</string>
+    <string name="ui_copy_file_unavailable">Archivo no disponible</string>
+    <plurals name="ui_minutes_count">
+        <item quantity="one">%1$d minuto</item>
+        <item quantity="many">%1$d de minutos</item>
+        <item quantity="other">%1$d minutos</item>
+    </plurals>
+    <plurals name="ui_seconds_count">
+        <item quantity="one">%1$d segundo</item>
+        <item quantity="many">%1$d de segundos</item>
+        <item quantity="other">%1$d segundos</item>
+    </plurals>
+</resources>

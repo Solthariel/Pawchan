@@ -20,6 +20,8 @@ import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalDensity
+import androidx.compose.ui.platform.LocalResources
+import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.text.rememberTextMeasurer
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.Dp
@@ -27,7 +29,9 @@ import androidx.compose.ui.unit.dp
 import com.solthariel.pawchan.catalog.CatalogIconButton
 import com.solthariel.pawchan.core.ui.APP_TOOLBAR_BUTTON_SIZE
 import com.solthariel.pawchan.core.ui.APP_TOOLBAR_HORIZONTAL_INSET
+import com.solthariel.pawchan.core.ui.UiIconKind
 import com.solthariel.pawchan.core.ui.modelLabel
+import com.solthariel.pawchan.R.string as L
 
 /**
  * Тред одной строкой: сайт, название и счётчик; долгое нажатие — меню.
@@ -40,18 +44,19 @@ internal fun ThreadRow(
     current: Boolean,
     onClick: () -> Unit,
     onLongClick: () -> Unit,
-    closeAction: ThreadRowCloseAction? = null,
+    mode: ThreadRowMode = ThreadRowMode(),
     counterWidth: Dp? = null,
 ) {
     Row(
         Modifier
             .fillMaxWidth()
             .height(THREADS_ROW_HEIGHT)
+            .testTag("thread-row")
             .combinedClickable(onClick = onClick, onLongClick = onLongClick)
-            .padding(start = THREADS_ROW_START, end = APP_TOOLBAR_HORIZONTAL_INSET),
+            .padding(start = THREADS_ROW_START, end = THREADS_ROW_END),
         verticalAlignment = Alignment.CenterVertically,
     ) {
-        ThreadSourceIcon(row.source, current)
+        ThreadRowLeading(row.address, row.source, current, if (mode.selecting) onClick else null)
         Text(
             row.title,
             Modifier.weight(1f),
@@ -61,17 +66,22 @@ internal fun ThreadRow(
             color = if (current) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.onSurface,
         )
         ThreadCounterColumn(row.counter, row.reply, counterWidth)
-        Box(Modifier.size(THREADS_TRAILING_WIDTH), contentAlignment = Alignment.Center) {
-            closeAction?.let { action ->
-                CatalogIconButton(action.icon, action.label, onClick = action.onClick)
+        if (mode.selecting) {
+            Box(Modifier.size(THREADS_TRAILING_WIDTH), contentAlignment = Alignment.Center) {
+                if (mode.selected) {
+                    CatalogIconButton(
+                        UiIconKind.CHECK,
+                        LocalResources.current.getString(L.ui_clear_selection),
+                        onClick = onClick,
+                    )
+                }
             }
         }
     }
 }
 
 /**
- * Правая колонка шириной с кнопку «Закрыть»: счётчик стоит по её центру, поэтому
- * во всех строках вкладок и рядом с крестиками он на одной вертикали.
+ * Правая колонка счётчика остаётся на одной вертикали во всех строках вкладок.
  * Длинное число расширяет колонку сразу во всех строках.
  */
 @Composable
@@ -158,11 +168,17 @@ internal fun ThreadsEmptyRow(text: String) {
 }
 
 private val THREADS_ROW_HEIGHT = 48.dp
-private val THREADS_ROW_START = 16.dp
+
+/** Край плашки вкладок: по нему выровнены линии между строками. */
+internal val THREADS_EDGE = 16.dp
+
+/** Превью и счётчики стоят чуть внутри плашки, а не заподлицо с её скруглёнными краями. */
+internal val THREADS_ROW_START = THREADS_EDGE + 4.dp
+private val THREADS_ROW_END = APP_TOOLBAR_HORIZONTAL_INSET + 4.dp
 private val COUNTER_HEIGHT = 26.dp
 private val COUNTER_MIN_WIDTH = 26.dp
 private val COUNTER_HORIZONTAL_PADDING = 6.dp
 private const val MUTED_ZERO_ALPHA = 0.6f
 
-/** Общая крайняя колонка крестиков строк. */
+/** Крайняя колонка для отметки выбора. */
 private val THREADS_TRAILING_WIDTH = APP_TOOLBAR_BUTTON_SIZE

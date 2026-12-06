@@ -25,6 +25,7 @@ import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalResources
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.res.stringResource
@@ -42,6 +43,7 @@ import com.solthariel.pawchan.domain.settings.displayMode
 import com.solthariel.pawchan.navigation.chrome.AppBottomActions
 import com.solthariel.pawchan.navigation.chrome.AppBottomDestination
 import com.solthariel.pawchan.navigation.chrome.AppNavigationWorkspace
+import com.solthariel.pawchan.update.isSelfUpdateAvailable
 import com.solthariel.pawchan.update.rememberUpdatePanel
 import com.solthariel.pawchan.R.string as L
 
@@ -59,23 +61,9 @@ internal fun SettingsScreen(
     val history = rememberChangelogHistory()
     val aboutEntry = remember(section) { if (section == SettingsSection.ABOUT) Any() else null }
     LaunchedEffect(aboutEntry) { aboutEntry?.let(history::enter) }
-    val githubNetwork = com.solthariel.pawchan.infrastructure.LocalGithubNetwork.current
-    val router = githubNetwork.historyClient.proxyRouter()
-    val configure =
-        remember(router) {
-            { builder: okhttp3.OkHttpClient.Builder ->
-                router?.let { builder.viaProxyRouter(it) }
-                Unit
-            }
-        }
-    val updates =
-        rememberUpdatePanel(
-            releaseUpdateConfiguration(),
-            onUpdateAvailable = history::updateFound,
-            configure = configure,
-        )
+    val updateRow = rememberOptionalUpdateRow(history::updateFound)
     val environment =
-        rememberSettingsEnvironment { AboutUpdateRow(updates) }
+        rememberSettingsEnvironment(updateRow)
             .copy(
                 changelog = { ChangelogSettings(history) },
                 openProxy = {
@@ -100,6 +88,30 @@ internal fun SettingsScreen(
             SettingsSectionSurface(page, state, actions, search, content, openSection)
         }
     }
+}
+
+@Composable
+private fun rememberOptionalUpdateRow(onUpdateAvailable: (Long) -> Unit): (@Composable () -> Unit)? {
+    val context = LocalContext.current
+    val allowed = remember(context) { isSelfUpdateAvailable(context, OFFICIAL_RELEASE_SIGNER_SHA256) }
+    if (!allowed) return null
+    val router =
+        com.solthariel.pawchan.infrastructure.LocalGithubNetwork.current.historyClient
+            .proxyRouter()
+    val configure =
+        remember(router) {
+            { builder: okhttp3.OkHttpClient.Builder ->
+                router?.let { builder.viaProxyRouter(it) }
+                Unit
+            }
+        }
+    val updates =
+        rememberUpdatePanel(
+            releaseUpdateConfiguration(),
+            onUpdateAvailable = onUpdateAvailable,
+            configure = configure,
+        )
+    return { AboutUpdateRow(updates) }
 }
 
 /**

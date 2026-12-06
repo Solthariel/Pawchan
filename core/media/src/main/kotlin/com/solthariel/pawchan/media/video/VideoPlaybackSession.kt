@@ -217,7 +217,8 @@ internal class VideoPlaybackSession(
 internal fun ownedVideoSession(
     engine: VideoEngineBackend,
     url: String,
-): VideoPlaybackSession = VideoPlaybackSession(engine, MainScope(), url, ownsScope = true)
+    sound: VideoSoundMemory = VideoSoundMemory(),
+): VideoPlaybackSession = VideoPlaybackSession(engine, MainScope(), url, VideoSound(engine, sound), ownsScope = true)
 
 /**
  * Сессия из запаса перешла на новую поверхность: превью держится до её первого кадра,

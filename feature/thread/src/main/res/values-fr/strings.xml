@@ -94,4 +94,13 @@
     <string name="shot_capture_missing">Le message n’est pas encore affiché. Sélectionnez-le à nouveau.</string>
     <string name="shot_width_changed">La largeur de l’écran a changé. Sélectionnez à nouveau les messages.</string>
     <string name="shot_too_large">Capture trop grande. Sélectionnez moins de messages.</string>
+    <string name="ui_enable_rollover">Activer la continuation automatique</string>
+    <string name="ui_disable_rollover">Désactiver la continuation automatique</string>
+    <string name="ui_search_flag_my">Mes messages</string>
+    <string name="ui_search_flag_replies">Réponses à moi</string>
+    <string name="ui_search_flag_attachments">Avec pièces jointes</string>
+    <string name="ui_search_flag_deleted">Supprimés</string>
+    <string name="ui_search_flag_edited">Modifiés</string>
+    <string name="ui_search_flag_new">Nouveaux</string>
+    <string name="ui_search_flag_author">Messages de l’auteur du fil</string>
 </resources>

@@ -1,6 +1,5 @@
 package com.solthariel.pawchan.thread
 
-import android.widget.Toast
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Row
@@ -14,7 +13,6 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
-import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.platform.LocalResources
 import androidx.compose.ui.semantics.Role
@@ -25,6 +23,7 @@ import androidx.compose.ui.unit.sp
 import com.solthariel.pawchan.core.ui.UiRatingIcon
 import com.solthariel.pawchan.core.ui.ratingDislikeColor
 import com.solthariel.pawchan.core.ui.ratingLikeColor
+import com.solthariel.pawchan.core.ui.rememberCompactNotifier
 import com.solthariel.pawchan.domain.model.PostAddress
 import com.solthariel.pawchan.domain.model.PostId
 import com.solthariel.pawchan.domain.model.PostRating
@@ -41,18 +40,18 @@ internal fun PostRatingButtons(
     postId: Long,
     rating: PostRating,
 ) {
+    val notify = rememberCompactNotifier()
     val res = LocalResources.current
 
     val session = LocalPostVotes.current
     val thread = LocalPostLinkAddress.current
     val post = PostId.parse(postId)?.let { id -> thread?.let { PostAddress(it, id) } }
     val state = if (session != null && post != null) session.state(post, rating) else null
-    val context = LocalContext.current
     val scope = rememberCoroutineScope()
     val vote = { kind: PostVote ->
         if (session != null && post != null) {
             scope.launch {
-                session.vote(post, kind, rating)?.let { Toast.makeText(context, it, Toast.LENGTH_LONG).show() }
+                session.vote(post, kind, rating)?.let { notify(it) }
             }
         }
     }

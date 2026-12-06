@@ -12,13 +12,17 @@ import com.solthariel.pawchan.domain.settings.ComposerField
 import com.solthariel.pawchan.domain.settings.ComposerPreferences
 import com.solthariel.pawchan.domain.settings.DEFAULT_FORUM_HOST
 import com.solthariel.pawchan.domain.settings.ImageEncodingDefaults
+import com.solthariel.pawchan.domain.settings.ImagePreferences
 import com.solthariel.pawchan.domain.settings.ImagePreload
 import com.solthariel.pawchan.domain.settings.MediaPreferences
 import com.solthariel.pawchan.domain.settings.ReadingPreferences
+import com.solthariel.pawchan.domain.settings.ReadingResumePreferences
 import com.solthariel.pawchan.domain.settings.ReencodeFormat
 import com.solthariel.pawchan.domain.settings.UploadNameMode
 import com.solthariel.pawchan.domain.settings.UploadNaming
+import com.solthariel.pawchan.domain.settings.VideoAutoplayPreferences
 import com.solthariel.pawchan.domain.settings.VideoCompletion
+import com.solthariel.pawchan.domain.settings.VideoPlaybackSpeed
 
 internal fun Preferences.readClientPreferences(): ClientPreferences =
     ClientPreferences(
@@ -29,7 +33,7 @@ internal fun Preferences.readClientPreferences(): ClientPreferences =
                         com.solthariel.pawchan.domain.settings
                             .validMirrorHost(it)
                     } ?: DEFAULT_FORUM_HOST,
-                automaticFallback = this[AUTO_MIRROR] ?: true,
+                automaticFallback = this[AUTO_MIRROR] ?: false,
             ),
         automation = readAutomation(),
         downloads = readDownloads(),
@@ -45,28 +49,43 @@ internal fun Preferences.readClientPreferences(): ClientPreferences =
                 defaultSage = this[DEFAULT_SAGE] ?: false,
                 capitalizeSentences = this[CAPITALIZE_SENTENCES] ?: false,
             ),
-        media =
-            MediaPreferences(
-                playAfterScroll = this[PLAY_AFTER_SCROLL] ?: true,
-                syncThreadPosition = this[SYNC_THREAD] ?: false,
-                completion =
-                    VideoCompletion.entries.firstOrNull { it.name == this[COMPLETION] } ?: VideoCompletion.STOP,
-                clearCacheOnExit = this[CLEAR_ON_EXIT] ?: false,
-                preloadVideo = this[PRELOAD_VIDEO] ?: false,
-                preloadImages =
-                    ImagePreload.entries
-                        .firstOrNull { it.name == this[PRELOAD_IMAGES] }
-                        ?: ImagePreload.ALWAYS,
-                playOnOpen = this[PLAY_ON_OPEN] ?: true,
-            ),
+        media = readMediaPreferences(),
         reading =
             ReadingPreferences(
                 navigation = readNavigation(),
                 typography = readTypography(),
-                restoreLastScreen = this[RESTORE_SCREEN] ?: true,
-                rememberPosition = this[READING_POSITION] ?: true,
-                followRollovers = this[FOLLOW_ROLLOVERS] ?: true,
+                resume =
+                    ReadingResumePreferences(
+                        restoreLastScreen = this[RESTORE_SCREEN] ?: true,
+                        rememberPosition = this[READING_POSITION] ?: true,
+                    ),
+                followRollovers = this[FOLLOW_ROLLOVERS_V2] ?: false,
+                rolloverThreads = this[ROLLOVER_THREADS].orEmpty(),
+                disabledRolloverThreads = this[DISABLED_ROLLOVER_THREADS].orEmpty(),
+                keepOldRolloverFavorite = this[KEEP_ROLLOVER_FAVORITE] ?: false,
             ),
+    )
+
+private fun Preferences.readMediaPreferences(): MediaPreferences =
+    MediaPreferences(
+        autoplay =
+            VideoAutoplayPreferences(
+                onOpen = this[PLAY_ON_OPEN] ?: true,
+                afterScroll = this[PLAY_AFTER_SCROLL] ?: true,
+            ),
+        syncThreadPosition = this[SYNC_THREAD] ?: false,
+        completion =
+            VideoCompletion.entries.firstOrNull { it.name == this[COMPLETION] } ?: VideoCompletion.STOP,
+        clearCacheOnExit = this[CLEAR_ON_EXIT] ?: false,
+        preloadVideo = this[PRELOAD_VIDEO] ?: false,
+        images =
+            ImagePreferences(
+                preload = ImagePreload.entries.firstOrNull { it.name == this[PRELOAD_IMAGES] } ?: ImagePreload.ALWAYS,
+                animateOpening = this[ANIMATE_IMAGE_OPENING] ?: true,
+            ),
+        startSpeed =
+            VideoPlaybackSpeed.entries.firstOrNull { it.name == this[VIDEO_START_SPEED] }
+                ?: VideoPlaybackSpeed.NORMAL,
     )
 
 private fun Preferences.readAttachmentDefaults(): AttachmentDefaults =
@@ -105,16 +124,22 @@ internal fun MutablePreferences.writeClientPreferences(value: ClientPreferences)
     writeAutomation(value.automation)
     writeDownloads(value.downloads)
     writeStorage(value.storage)
-    this[PRELOAD_IMAGES] = value.media.preloadImages.name
-    this[PLAY_AFTER_SCROLL] = value.media.playAfterScroll
+    this[PRELOAD_IMAGES] = value.media.images.preload.name
+    this[PLAY_AFTER_SCROLL] = value.media.autoplay.afterScroll
     this[SYNC_THREAD] = value.media.syncThreadPosition
     this[COMPLETION] = value.media.completion.name
     this[CLEAR_ON_EXIT] = value.media.clearCacheOnExit
     this[PRELOAD_VIDEO] = value.media.preloadVideo
-    this[PLAY_ON_OPEN] = value.media.playOnOpen
-    this[RESTORE_SCREEN] = value.reading.restoreLastScreen
-    this[READING_POSITION] = value.reading.rememberPosition
+    this[PLAY_ON_OPEN] = value.media.autoplay.onOpen
+    this[ANIMATE_IMAGE_OPENING] = value.media.images.animateOpening
+    this[VIDEO_START_SPEED] = value.media.startSpeed.name
+    this[RESTORE_SCREEN] = value.reading.resume.restoreLastScreen
+    this[READING_POSITION] = value.reading.resume.rememberPosition
     this[FOLLOW_ROLLOVERS] = value.reading.followRollovers
+    this[FOLLOW_ROLLOVERS_V2] = value.reading.followRollovers
+    this[ROLLOVER_THREADS] = value.reading.rolloverThreads
+    this[DISABLED_ROLLOVER_THREADS] = value.reading.disabledRolloverThreads
+    this[KEEP_ROLLOVER_FAVORITE] = value.reading.keepOldRolloverFavorite
 }
 
 private fun MutablePreferences.writeAttachmentDefaults(value: AttachmentDefaults) {
@@ -132,6 +157,10 @@ private val AUTO_MIRROR = booleanPreferencesKey("forum_auto_mirror")
 private val DEFAULT_SAGE = booleanPreferencesKey("composer_default_sage")
 private val CAPITALIZE_SENTENCES = booleanPreferencesKey("composer_capitalize_sentences")
 private val FOLLOW_ROLLOVERS = booleanPreferencesKey("reading_follow_rollovers")
+private val FOLLOW_ROLLOVERS_V2 = booleanPreferencesKey("reading_follow_rollovers_v2")
+private val ROLLOVER_THREADS = stringSetPreferencesKey("reading_rollover_threads_v2")
+private val DISABLED_ROLLOVER_THREADS = stringSetPreferencesKey("reading_rollover_disabled_v2")
+private val KEEP_ROLLOVER_FAVORITE = booleanPreferencesKey("reading_rollover_keep_old_v2")
 private val HIDDEN_FIELDS = stringSetPreferencesKey("composer_hidden_fields")
 private val UNIQUE_HASH = booleanPreferencesKey("attachment_unique_hash")
 private val REMOVE_METADATA = booleanPreferencesKey("attachment_remove_metadata")
@@ -148,6 +177,8 @@ private val CLEAR_ON_EXIT = booleanPreferencesKey("media_clear_cache_on_exit")
 private val PRELOAD_VIDEO = booleanPreferencesKey("media_preload_video")
 private val PRELOAD_IMAGES = stringPreferencesKey("media_preload_images")
 private val PLAY_ON_OPEN = booleanPreferencesKey("media_play_on_open")
+private val ANIMATE_IMAGE_OPENING = booleanPreferencesKey("media_animate_image_opening")
+private val VIDEO_START_SPEED = stringPreferencesKey("media_video_start_speed")
 private val RESTORE_SCREEN = booleanPreferencesKey("reading_restore_screen")
 private val READING_POSITION = booleanPreferencesKey("reading_position")
 

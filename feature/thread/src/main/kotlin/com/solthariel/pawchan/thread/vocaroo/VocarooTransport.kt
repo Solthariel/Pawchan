@@ -12,7 +12,7 @@ import java.io.InputStream
 import kotlin.coroutines.resume
 import kotlin.coroutines.resumeWithException
 
-/** Одна попытка скачать запись: [attempt] начинается с 1 и нужен транспорту для выбора пути и логов. */
+/** Одна попытка скачать запись: [attempt] начинается с 1 и нужен транспорту для логов. */
 data class VocarooRequest(
     val id: String,
     val url: String,
@@ -20,7 +20,7 @@ data class VocarooRequest(
 )
 
 /**
- * Сеть для записей Vocaroo. Приложение даёт свой транспорт (Cronet, журнал соединений);
+ * Сеть для записей Vocaroo. Приложение даёт свой транспорт (диспетчер, журнал соединений);
  * тред знает только этот интерфейс и не зависит от сетевого слоя.
  */
 fun interface VocarooTransport {

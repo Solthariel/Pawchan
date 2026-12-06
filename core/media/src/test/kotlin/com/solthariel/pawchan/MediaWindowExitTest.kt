@@ -21,26 +21,23 @@ import org.junit.Test
 @OptIn(ExperimentalCoroutinesApi::class)
 class MediaWindowExitTest {
     @Test
-    fun confirmedSwipeFliesOffScreenBeforeClosing() =
+    fun confirmedSwipeClosesImmediatelyWithoutFlyingOffScreen() =
         runTest {
-            val motion = ImageViewerMotion(backgroundScope + Clock(testScheduler))
-            motion.resize(ImageViewport(400f, 800f, 400f, 800f))
-            motion.frame(shift = Offset(0f, -110f), close = true)
-            var closed = false
-            motion.finish(ImageRelease.CLOSE, Offset.Zero, MediaViewerNavigation()) { closed = true }
-            runCurrent()
-            assertTrue(motion.dismissing)
-            // A release without speed flies for the full reference 500 ms and reaches the screen edge.
-            advanceTimeBy(140)
-            runCurrent()
-            assertFalse(closed)
-            assertTrue(motion.displacement.y < -110f)
-            assertTrue(motion.displacement.y > -800f)
-            advanceTimeBy(500)
-            runCurrent()
-            assertTrue(closed)
-            assertEquals(0f, motion.windowAlpha, 0f)
-            assertEquals(-800f, motion.displacement.y, 0f)
+            for (shift in listOf(-110f, 140f)) {
+                val motion = ImageViewerMotion(backgroundScope + Clock(testScheduler))
+                motion.resize(ImageViewport(400f, 800f, 400f, 800f))
+                motion.frame(shift = Offset(0f, shift), close = true)
+                var closed = 0
+                motion.finish(ImageRelease.CLOSE, Offset.Zero, MediaViewerNavigation()) { closed++ }
+                assertEquals(1, closed)
+                assertTrue(motion.dismissing)
+                assertEquals(shift, motion.displacement.y, 0f)
+                runCurrent()
+                advanceTimeBy(600)
+                runCurrent()
+                assertEquals(1, closed)
+                assertEquals(shift, motion.displacement.y, 0f)
+            }
         }
 
     @Test

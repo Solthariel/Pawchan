@@ -14,9 +14,10 @@ import com.solthariel.pawchan.domain.model.BoardId
 import com.solthariel.pawchan.domain.model.SiteId
 import com.solthariel.pawchan.domain.model.ThreadAddress
 import com.solthariel.pawchan.domain.model.ThreadId
+import com.solthariel.pawchan.threads.THREADS_ROW_START
 import com.solthariel.pawchan.threads.ThreadCounter
 import com.solthariel.pawchan.threads.ThreadRow
-import com.solthariel.pawchan.threads.ThreadRowCloseAction
+import com.solthariel.pawchan.threads.ThreadRowMode
 import com.solthariel.pawchan.threads.ThreadRowUi
 import com.solthariel.pawchan.threads.ThreadSourceUi
 import com.solthariel.pawchan.threads.ThreadsSection
@@ -35,18 +36,17 @@ class ThreadSourceRowsRuntimeTest {
                 row("unknown", "Ответ", ThreadSourceUi("unknown")),
             )
         var opened: ThreadAddress? = null
-        var closed: ThreadAddress? = null
         compose.setContent {
             MaterialTheme {
                 Column(Modifier.width(320.dp)) {
-                    ThreadsSection.entries.forEachIndexed { index, section ->
+                    ThreadsSection.entries.forEachIndexed { index, _ ->
                         val row = rows[index]
                         ThreadRow(
                             row,
                             index == 0,
                             { opened = row.address },
                             {},
-                            ThreadRowCloseAction("close-${section.name}") { closed = row.address },
+                            ThreadRowMode(),
                             40.dp,
                         )
                     }
@@ -54,11 +54,12 @@ class ThreadSourceRowsRuntimeTest {
             }
         }
         val density = compose.density.density
+        val rowStart = with(compose.density) { THREADS_ROW_START.roundToPx().toFloat() }
         rows.forEach { row ->
             val icon = compose.onNodeWithContentDescription("Форум: ${row.source.title}", useUnmergedTree = true)
             val bounds = icon.fetchSemanticsNode().boundsInRoot
             val title = compose.onNodeWithText(row.title, useUnmergedTree = true).fetchSemanticsNode().boundsInRoot
-            assertEquals(16f * density, bounds.left, 0.5f)
+            assertEquals(rowStart, bounds.left, 0.5f)
             assertEquals(24f * density, bounds.width, 0.5f)
             assertEquals(24f * density, bounds.height, 0.5f)
             assertEquals(16f * density, title.left - bounds.right, 0.5f)
@@ -66,8 +67,17 @@ class ThreadSourceRowsRuntimeTest {
             compose.onNodeWithText(row.title).performClick()
             compose.runOnIdle { assertEquals(row.address, opened) }
         }
-        compose.onNodeWithContentDescription("close-PAGES").performClick()
-        compose.runOnIdle { assertEquals(rows.first().address, closed) }
+        compose.onNodeWithContentDescription("Закрыть страницу").assertDoesNotExist()
+    }
+
+    @Test fun selectedRowShowsCheckThatTogglesSelection() {
+        val row = row("dvach", "Выбранный тред", ThreadSourceUi("2ch", R.drawable.forum_2ch))
+        var picked = 0
+        compose.setContent {
+            MaterialTheme { ThreadRow(row, false, { picked++ }, {}, ThreadRowMode(selecting = true, selected = true)) }
+        }
+        compose.onNodeWithContentDescription("Отменить выделение").performClick()
+        compose.runOnIdle { assertEquals(1, picked) }
     }
 
     @Test fun unknownSourceUsesItsOwnIdentityInsteadOfAnotherForumsBrand() {

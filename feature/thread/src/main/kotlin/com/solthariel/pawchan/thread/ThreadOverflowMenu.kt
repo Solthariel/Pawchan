@@ -14,6 +14,7 @@ import com.solthariel.pawchan.core.ui.UiBackwardIndicator
 import com.solthariel.pawchan.core.ui.UiIconKind
 import com.solthariel.pawchan.core.ui.UiMenuIcon
 import com.solthariel.pawchan.core.ui.UiSubmenuIndicator
+import com.solthariel.pawchan.domain.library.followsRollovers
 import kotlinx.coroutines.CoroutineScope
 import com.solthariel.pawchan.core.ui.ModalDropdownMenu as DropdownMenu
 import com.solthariel.pawchan.feature.thread.R.string as L
@@ -73,6 +74,16 @@ private fun ThreadMainMenuItems(
         res.getString(L.ui_appearance_0983),
         icon = UiIconKind.PALETTE,
     ) { tools.openDialog(ThreadDialog.APPEARANCE) }
+    val rollover = actions?.rollover
+    if (rollover != null && showsRolloverItem(content?.address?.board?.followsRollovers() == true, rollover)) {
+        ThreadMenuItem(
+            res.getString(if (rollover.enabled) L.ui_disable_rollover else L.ui_enable_rollover),
+            icon = UiIconKind.INFINITY,
+        ) {
+            tools.closeMenu()
+            rollover.toggle()
+        }
+    }
     HorizontalDivider()
     ThreadMenuItem(
         res.getString(L.ui_save_copy_cac8),
@@ -92,7 +103,7 @@ private fun ThreadSearchFlagItems(tools: ThreadToolsState) {
 
     ThreadMenuItem(res.getString(L.ui_back), navigation = MenuNavigation.BACK) { tools.advanced = false }
     ThreadSearchFlag.entries.forEach { flag ->
-        ThreadMenuItem(flag.title) { tools.selectFlag(flag) }
+        ThreadMenuItem(res.getString(flag.title)) { tools.selectFlag(flag) }
     }
 }
 
@@ -187,3 +198,9 @@ internal fun ThreadUiState.Content.hasOldDeletedPosts(): Boolean =
         ?.deleted == true
 
 internal const val ARCHIVE_REQUEST = "archive-request"
+
+/** Пункт автоперекатa есть только на досках, где он работает, и пока он включён в общих настройках. */
+internal fun showsRolloverItem(
+    boardSupportsIt: Boolean,
+    rollover: ThreadRolloverAction,
+): Boolean = boardSupportsIt && rollover.available

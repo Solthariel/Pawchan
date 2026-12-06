@@ -16,6 +16,8 @@ import androidx.compose.ui.test.assertIsDisplayed
 import androidx.compose.ui.test.assertIsNotEnabled
 import androidx.compose.ui.test.click
 import androidx.compose.ui.test.junit4.v2.createComposeRule
+import androidx.compose.ui.test.onAllNodesWithTag
+import androidx.compose.ui.test.onAllNodesWithText
 import androidx.compose.ui.test.onNodeWithContentDescription
 import androidx.compose.ui.test.onNodeWithTag
 import androidx.compose.ui.test.onNodeWithText
@@ -205,9 +207,16 @@ class BoardLookupRuntimeTest {
         }
         compose.onNodeWithText("Введите код или название доски").assertDoesNotExist()
         compose.runOnIdle { data.value = source() }
+        // The panel is prepared off the main thread, which the compose clock does not wait for.
+        compose.waitUntil(5_000) {
+            compose.onAllNodesWithTag("board-lookup-favorites").fetchSemanticsNodes().isNotEmpty()
+        }
         compose.onNodeWithTag("board-lookup-favorites").assertIsDisplayed()
         compose.onNodeWithText("Введите код или название доски").assertDoesNotExist()
         compose.runOnIdle { data.value = BoardLookupSource() }
+        compose.waitUntil(5_000) {
+            compose.onAllNodesWithText("Введите код или название доски").fetchSemanticsNodes().isNotEmpty()
+        }
         compose.onNodeWithText("Введите код или название доски").assertIsDisplayed()
     }
 

@@ -23,6 +23,7 @@ import com.solthariel.pawchan.media.ImageViewerMotion
 import com.solthariel.pawchan.media.LocalMediaChromeState
 import com.solthariel.pawchan.media.LocalMediaPreferences
 import com.solthariel.pawchan.media.LocalViewerAutoPlay
+import com.solthariel.pawchan.media.LocalViewerVideoSpeed
 import com.solthariel.pawchan.media.MediaAttachmentUi
 import com.solthariel.pawchan.media.MediaBackdrop
 import com.solthariel.pawchan.media.MediaChromeState
@@ -49,16 +50,24 @@ internal fun VideoViewer(
         resolvedMediaUrl(video.originalUrl)
     val context = LocalContext.current
     // Возврат из PiP подхватывает ту же играющую сессию: без переоткрытия, перемотки и чёрного кадра.
-    val adopted = remember(localSource) { VideoPipHandoff.adopt(localSource) }
+    val runtime = requireNotNull(LocalMediaVideoRuntime.current)
+    val pool = requireNotNull(LocalVideoSessionPool.current)
+    val adopted = remember(localSource, runtime) { runtime.handoff.adopt(localSource) }
     // Открытое заранее или недавно покинутое видео берётся из запаса: без нового открытия и чёрной паузы.
-    val pooled = remember(localSource) { if (adopted == null) VideoSessionPool.take(localSource) else null }
+    val pooled = remember(localSource, pool) { if (adopted == null) pool.take(localSource) else null }
     val player =
-        remember(localSource) {
+        remember(localSource, runtime, pool) {
             adopted ?: pooled?.first ?: ownedVideoSession(
                 videoEngine(context.applicationContext, loaders.contentClient, context.cacheDir),
                 localSource,
+                runtime.sound,
             )
         }
+    val speedMemory = LocalViewerVideoSpeed.current
+    DisposableEffect(player, speedMemory) {
+        speedMemory?.applyTo(player, adopted != null)
+        onDispose { }
+    }
     BindVideoSessionDiagnostics(video, player, videoSessionOrigin(adopted, pooled))
     val status by key(player) { player.status.collectAsStateWithLifecycle() }
     BindVideoPlaybackLifecycle(
@@ -176,18 +185,20 @@ private fun BindNextVideoPreload(
 ) {
     val context = LocalContext.current.applicationContext
     val enabled = LocalMediaPreferences.current.preloadVideo
+    val runtime = requireNotNull(LocalMediaVideoRuntime.current)
+    val pool = requireNotNull(LocalVideoSessionPool.current)
     // Low-RAM phones should not keep a second mpv decoder and network stream alive.
     val lowRam =
         remember(context) {
             (context.getSystemService(Context.ACTIVITY_SERVICE) as? ActivityManager)?.isLowRamDevice ?: true
         }
     val url = next?.takeIf { it.viewer == AttachmentViewer.VIDEO }?.let { resolvedMediaUrl(it.originalUrl) }
-    LaunchedEffect(url, ready, enabled, lowRam) {
+    LaunchedEffect(url, ready, enabled, lowRam, pool, runtime) {
         val preloadUrl = url ?: return@LaunchedEffect
         if (!ready || !enabled || lowRam) return@LaunchedEffect
         delay(PRELOAD_DELAY_MS)
-        VideoSessionPool.preload(preloadUrl) {
-            ownedVideoSession(videoEngine(context, loaders.contentClient, context.cacheDir), preloadUrl)
+        pool.preload(preloadUrl) {
+            ownedVideoSession(videoEngine(context, loaders.contentClient, context.cacheDir), preloadUrl, runtime.sound)
         }
     }
 }

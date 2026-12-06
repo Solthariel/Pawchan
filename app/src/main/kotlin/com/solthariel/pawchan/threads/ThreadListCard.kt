@@ -39,6 +39,7 @@ import com.solthariel.pawchan.core.ui.PostStatsText
 import com.solthariel.pawchan.core.ui.UiIcon
 import com.solthariel.pawchan.core.ui.UiIconKind
 import com.solthariel.pawchan.core.ui.UiSpacing
+import com.solthariel.pawchan.core.ui.modelLabel
 import com.solthariel.pawchan.core.ui.postContainerShape
 import com.solthariel.pawchan.media.AttachmentViewer
 import com.solthariel.pawchan.media.MediaAttachmentUi
@@ -56,6 +57,7 @@ internal data class ThreadListCardUi(
     val status: ThreadListStatusUi,
     val ageText: String,
     val hiddenText: String? = null,
+    val showEmptyPreview: Boolean = false,
 )
 
 internal data class ThreadListCardContentUi(
@@ -158,7 +160,23 @@ private fun ThreadListPreview(
     actions: ThreadListCardActions,
 ) {
     val attachments = visiblePostAttachments(PostMediaDisplay(card.content.media))
-    val preview = attachments.firstOrNull() ?: return
+    val preview = attachments.firstOrNull()
+    if (preview == null) {
+        if (card.showEmptyPreview) {
+            Box(
+                modifier = Modifier.fillMaxHeight().width(CARD_HEIGHT - CARD_CONTENT_PADDING * 2),
+                contentAlignment = Alignment.Center,
+            ) {
+                Icon(
+                    painterResource(com.solthariel.pawchan.core.media.R.drawable.thumbnail_pending),
+                    contentDescription = null,
+                    modifier = Modifier.size(24.dp),
+                    tint = MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = 0.45f),
+                )
+            }
+        }
+        return
+    }
     val origin = rememberMediaThumbnailOrigin(preview, thumbnailLoading, 10.dp)
     Box(
         modifier =
@@ -232,7 +250,7 @@ private fun ThreadListDetails(
         }
         card.content.note?.let { note ->
             Text(
-                note,
+                modelLabel(note),
                 color = MaterialTheme.colorScheme.primary,
                 maxLines = 1,
                 overflow = TextOverflow.Ellipsis,
@@ -272,7 +290,7 @@ internal fun ThreadListCardMetadata(card: ThreadListCardUi) {
         }
         ThreadListStatusIcons(card.status, Modifier.padding(start = UiSpacing.extraSmall))
         if (card.ageText.isNotEmpty()) {
-            PostStatsText(card.ageText, Modifier.padding(start = 6.dp).widthIn(max = 100.dp))
+            PostStatsText(modelLabel(card.ageText), Modifier.padding(start = 6.dp).widthIn(max = 100.dp))
         }
     }
 }
@@ -283,8 +301,9 @@ private fun ThreadListCount(
     description: String,
     drawable: Int,
 ) {
+    val label = modelLabel(description)
     Row(
-        Modifier.clearAndSetSemantics { contentDescription = description },
+        Modifier.clearAndSetSemantics { contentDescription = label },
         horizontalArrangement = Arrangement.spacedBy(UiSpacing.extraSmall),
         verticalAlignment = Alignment.CenterVertically,
     ) {

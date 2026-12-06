@@ -93,4 +93,13 @@
     <string name="shot_capture_missing">Viestiä ei ole vielä piirretty. Valitse se uudelleen.</string>
     <string name="shot_width_changed">Näytön leveys muuttui. Valitse viestit uudelleen.</string>
     <string name="shot_too_large">Kuva on liian suuri. Valitse vähemmän viestejä.</string>
+    <string name="ui_enable_rollover">Ota automaattinen jatko käyttöön</string>
+    <string name="ui_disable_rollover">Poista automaattinen jatko käytöstä</string>
+    <string name="ui_search_flag_my">Omat viestit</string>
+    <string name="ui_search_flag_replies">Vastaukset minulle</string>
+    <string name="ui_search_flag_attachments">Sisältää liitteitä</string>
+    <string name="ui_search_flag_deleted">Poistetut</string>
+    <string name="ui_search_flag_edited">Muokatut</string>
+    <string name="ui_search_flag_new">Uudet</string>
+    <string name="ui_search_flag_author">Viestiketjun aloittajan viestit</string>
 </resources>

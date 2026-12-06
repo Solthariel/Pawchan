@@ -90,4 +90,5 @@
     <string name="write">Написать</string>
     <string name="language_group">Язык</string>
     <string name="interface_language">Язык интерфейса</string>
+    <string name="ui_video_start_speed">Начальная скорость видео</string>
 </resources>

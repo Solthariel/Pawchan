@@ -4,13 +4,11 @@ import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
-import androidx.compose.runtime.SideEffect
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.saveable.rememberSaveableStateHolder
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.platform.LocalView
 import androidx.compose.ui.window.DialogProperties
-import androidx.compose.ui.window.DialogWindowProvider
+import com.solthariel.pawchan.core.ui.ModalScrimStrength
 import com.solthariel.pawchan.media.MediaViewerResources
 import com.solthariel.pawchan.media.video.VideoViewer
 import com.solthariel.pawchan.core.ui.FullScreenModalWindow as Dialog
@@ -45,79 +43,99 @@ fun MediaContentHost(
     onClose: () -> Unit,
     content: @Composable () -> Unit,
 ) {
-    val visibleSelection = rememberVisibleMediaSelection(selection)
-    val attachment = visibleSelection.attachment
-    val session = rememberViewerSession(visibleSelection)
-    val navigation = session.navigation
-    val origins = remember { MediaThumbnailOriginStore() }
-    CompositionLocalProvider(LocalMediaThumbnailOrigin provides origins) {
-        PreservedMediaContent(
-            visible = attachment == null || attachment.viewer == AttachmentViewer.NONE,
-            content = content,
-            viewer = {
-                MediaViewerWindow(onClose, replacesPageScrim = attachment?.viewer == AttachmentViewer.VIDEO) {
-                    val chrome = remember { MediaChromeState() }
-                    MediaRotationScope {
-                        CompositionLocalProvider(
-                            LocalMediaChromeState provides chrome,
-                            LocalMediaPickerPlayback provides mediaSave.pickerPlayback,
-                            LocalViewerAutoPlay provides session.autoPlay,
-                            LocalViewerStartDelay provides session.startDelayMillis,
-                        ) {
-                            when (attachment?.viewer) {
-                                AttachmentViewer.IMAGE -> {
-                                    MediaImageOpening(attachment) {
-                                        ImageViewer(
-                                            image = attachment,
-                                            imageLoader = mediaLoaders.imageLoader,
-                                            onDownload = { mediaSave.request(attachment) },
-                                            onMenu = onMenu?.viewerMenu(attachment),
-                                            onClose = onClose,
-                                            navigation = navigation,
-                                        )
+    VideoRuntimeScope {
+        val visibleSelection = rememberVisibleMediaSelection(selection)
+        val attachment = visibleSelection.attachment
+        val session = rememberViewerSession(visibleSelection)
+        val navigation = session.navigation
+        val origins = remember { MediaThumbnailOriginStore() }
+        CompositionLocalProvider(LocalMediaThumbnailOrigin provides origins) {
+            PreservedMediaContent(
+                visible = attachment == null || attachment.viewer == AttachmentViewer.NONE,
+                content = content,
+                viewer = {
+                    MediaViewerWindow(onClose) {
+                        val chrome = remember { MediaChromeState() }
+                        val initialSpeed = LocalMediaPreferences.current.startSpeed
+                        val videoSpeed = remember { ViewerVideoSpeed(initialSpeed) }
+                        MediaRotationScope {
+                            CompositionLocalProvider(
+                                LocalMediaChromeState provides chrome,
+                                LocalViewerVideoSpeed provides videoSpeed,
+                                LocalMediaPickerPlayback provides mediaSave.pickerPlayback,
+                                LocalViewerAutoPlay provides session.autoPlay,
+                                LocalViewerStartDelay provides session.startDelayMillis,
+                            ) {
+                                when (attachment?.viewer) {
+                                    AttachmentViewer.IMAGE -> {
+                                        MediaImageOpening(attachment) {
+                                            ImageViewer(
+                                                image = attachment,
+                                                imageLoader = mediaLoaders.imageLoader,
+                                                onDownload = { mediaSave.request(attachment) },
+                                                onMenu = onMenu?.viewerMenu(attachment),
+                                                onClose = onClose,
+                                                navigation = navigation,
+                                            )
+                                        }
                                     }
-                                }
 
-                                AttachmentViewer.VIDEO -> {
-                                    VideoViewer(
-                                        video = attachment,
-                                        loaders = mediaLoaders,
-                                        onDownload = { mediaSave.request(attachment) },
-                                        onMenu = onMenu?.viewerMenu(attachment),
-                                        onClose = onClose,
-                                        navigation = navigation,
-                                    )
-                                }
+                                    AttachmentViewer.VIDEO -> {
+                                        MediaImageOpening(attachment) {
+                                            VideoViewer(
+                                                video = attachment,
+                                                loaders = mediaLoaders,
+                                                onDownload = { mediaSave.request(attachment) },
+                                                onMenu = onMenu?.viewerMenu(attachment),
+                                                onClose = onClose,
+                                                navigation = navigation,
+                                            )
+                                        }
+                                    }
 
-                                AttachmentViewer.NONE, null -> {}
+                                    AttachmentViewer.NONE, null -> {}
+                                }
                             }
                         }
                     }
-                }
-            },
-        )
+                },
+            )
+        }
     }
 }
 
+/** Each viewer has an independent lease of the application's bounded video pool. */
+@Composable
+private fun VideoRuntimeScope(content: @Composable () -> Unit) {
+    val inheritedRuntime = com.solthariel.pawchan.media.video.LocalMediaVideoRuntime.current
+    val fallback =
+        remember {
+            com.solthariel.pawchan.media.video
+                .MediaVideoRuntime()
+        }
+    val runtime = inheritedRuntime ?: fallback
+    androidx.compose.runtime.DisposableEffect(fallback) { onDispose { fallback.close() } }
+    val pool = remember(runtime) { runtime.viewerPool() }
+    CompositionLocalProvider(
+        com.solthariel.pawchan.media.video.LocalMediaVideoRuntime provides runtime,
+        com.solthariel.pawchan.media.video.LocalVideoSessionPool provides pool,
+    ) {
+        content()
+    }
+}
+
+/** Системное затемнение и анимацию окна отключает само полноэкранное окно: фон и закрытие рисует просмотрщик. */
 @Composable
 internal fun MediaViewerWindow(
     onClose: () -> Unit,
-    replacesPageScrim: Boolean = false,
     content: @Composable () -> Unit,
 ) {
     Dialog(
         onDismissRequest = onClose,
         properties = DialogProperties(usePlatformDefaultWidth = false, decorFitsSystemWindows = false),
-        replacesPageScrim = replacesPageScrim,
-    ) {
-        val window = (LocalView.current.parent as? DialogWindowProvider)?.window
-        SideEffect {
-            // Просмотрщик сам анимирует фон и закрытие: окно не затемняет и не анимирует страницу под собой.
-            window?.setDimAmount(0f)
-            window?.setWindowAnimations(0)
-        }
-        content()
-    }
+        scrim = ModalScrimStrength.MEDIA,
+        content = content,
+    )
 }
 
 internal val LocalMediaPickerPlayback =

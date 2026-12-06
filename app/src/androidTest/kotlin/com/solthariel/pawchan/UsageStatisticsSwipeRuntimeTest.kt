@@ -16,16 +16,50 @@ import androidx.compose.ui.test.swipeLeft
 import androidx.compose.ui.test.swipeRight
 import com.solthariel.pawchan.domain.statistics.UsageDay
 import com.solthariel.pawchan.domain.statistics.UsageMetric
+import com.solthariel.pawchan.domain.statistics.UsageStatisticsRepository
+import com.solthariel.pawchan.navigation.chrome.AppBottomActions
 import com.solthariel.pawchan.settings.UsagePeriodOptions
 import com.solthariel.pawchan.settings.UsageStatisticsPager
+import com.solthariel.pawchan.settings.UsageStatisticsScreen
+import kotlinx.coroutines.flow.flowOf
 import kotlinx.coroutines.launch
 import org.junit.Assert.assertEquals
+import org.junit.Assert.assertTrue
 import org.junit.Rule
 import org.junit.Test
 import java.time.LocalDate
 
 class UsageStatisticsSwipeRuntimeTest {
     @get:Rule val compose = createComposeRule()
+
+    @Test fun firstStatisticStartsBelowPeriodTabs() {
+        val stats =
+            object : UsageStatisticsRepository {
+                override val days = flowOf(emptyList<UsageDay>())
+                override val available = flowOf(true)
+
+                override suspend fun record(
+                    metric: UsageMetric,
+                    amount: Long,
+                    identity: String?,
+                ) = Unit
+
+                override suspend fun reset() = Unit
+            }
+        compose.setContent {
+            MaterialTheme {
+                UsageStatisticsScreen(stats, {}, AppBottomActions({}, {}, {}, {}))
+            }
+        }
+        val tabs = compose.onNodeWithText("Сегодня").fetchSemanticsNode().boundsInRoot
+        val first =
+            compose
+                .onNodeWithText("Открыто тредов")
+                .assertIsDisplayed()
+                .fetchSemanticsNode()
+                .boundsInRoot
+        assertTrue(first.top >= tabs.bottom)
+    }
 
     @Test fun swipesAndButtonsChangeTheSamePeriod() {
         lateinit var pager: PagerState

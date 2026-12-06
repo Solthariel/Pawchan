@@ -5,17 +5,17 @@ import org.junit.Assert.assertFalse
 import org.junit.Assert.assertTrue
 import org.junit.Test
 
-/** «Смена форума свайпом» включена по умолчанию и выключается одним переключателем. */
+/** «Смена форума свайпом» выключена по умолчанию и управляется переключателем. */
 class CatalogSettingsTest {
-    @Test fun forumSwipeIsOnByDefaultAndTheSwitchTurnsItOffAndBackOn() {
+    @Test fun forumSwipeIsOffByDefaultAndTheSwitchTurnsItOnAndBackOff() {
         var settings = AppSettings()
         val update: ((AppSettings) -> AppSettings) -> Unit = { transform -> settings = transform(settings) }
-        assertTrue(swipeRow(settings, update).checked)
-        swipeRow(settings, update).onChange(false)
-        assertFalse(settings.behavior.client.reading.navigation.forumSwipe)
         assertFalse(swipeRow(settings, update).checked)
         swipeRow(settings, update).onChange(true)
         assertTrue(settings.behavior.client.reading.navigation.forumSwipe)
+        assertTrue(swipeRow(settings, update).checked)
+        swipeRow(settings, update).onChange(false)
+        assertFalse(settings.behavior.client.reading.navigation.forumSwipe)
     }
 
     private fun swipeRow(

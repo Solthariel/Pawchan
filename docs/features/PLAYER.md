@@ -64,7 +64,7 @@ PiP лишь до deadline. Screen-off закрывает PiP. Это не ос�
 режим, когда он известен. Плавность, расход энергии и совместимость зависят от устройства.
 
 На устройстве проверять codecs/fallback, seek около EOF и при недокачанном файле,
-повторные seek, pause/play, 0.5–2x, A/V sync, Bluetooth/audio focus, PiP и отзыв
+повторные seek, pause/play, 0.25–2x, A/V sync, Bluetooth/audio focus, PiP и отзыв
 доступа. JVM-модель AudioTrack не заменяет настоящее AudioTrack/MediaCodec.
 Метрики — по [протоколу](../contracts/PERFORMANCE.md), команды —
 [DEVELOPMENT.md](../DEVELOPMENT.md).

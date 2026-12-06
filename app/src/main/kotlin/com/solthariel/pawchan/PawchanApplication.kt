@@ -18,7 +18,11 @@ import kotlinx.coroutines.cancel
 class PawchanApplication :
     Application(),
     Configuration.Provider,
-    MediaLocaleHost {
+    MediaLocaleHost,
+    com.solthariel.pawchan.media.video.MediaVideoHost {
+    override val mediaVideoRuntime =
+        com.solthariel.pawchan.media.video
+            .MediaVideoRuntime()
     private val applicationScope = CoroutineScope(SupervisorJob() + Dispatchers.IO)
     internal val backupRecovery by lazy {
         BackupRecovery(this, preferences, applicationScope) {
@@ -61,6 +65,7 @@ class PawchanApplication :
 
     override fun onTerminate() {
         applicationScope.cancel()
+        mediaVideoRuntime.close()
         super.onTerminate()
     }
 

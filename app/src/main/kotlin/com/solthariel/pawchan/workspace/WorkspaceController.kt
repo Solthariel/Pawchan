@@ -171,7 +171,7 @@ internal class WorkspaceController(
         postId: Long,
         offset: Int,
     ) {
-        if (!readingPreferences.rememberPosition) return
+        if (!readingPreferences.resume.rememberPosition) return
         reading.position(address, postId, offset)
         change { it.withReadingPosition(address, postId, offset) }
     }

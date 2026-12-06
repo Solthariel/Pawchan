@@ -8,10 +8,11 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.unit.dp
+import com.solthariel.pawchan.domain.settings.NavigationPreferences
 import kotlin.math.abs
 
 /** «Треды и каталог → Каталог → Смена форума свайпом»; выключено — боковой жест не перехватывается. */
-internal val LocalForumSwipe = staticCompositionLocalOf { true }
+internal val LocalForumSwipe = staticCompositionLocalOf { NavigationPreferences.DEFAULT_FORUM_SWIPE }
 
 @Composable
 internal fun Modifier.forumSwipeGesture(onSwipe: ((BoardSwipeDirection) -> Unit)?): Modifier {

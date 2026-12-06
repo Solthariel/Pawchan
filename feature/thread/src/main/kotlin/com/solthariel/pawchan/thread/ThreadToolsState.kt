@@ -68,6 +68,9 @@ internal class ThreadToolsState(
     private var job: Job? = null
     private var generation = 0
 
+    /** Query and flag of the published results: only a new query or flag starts the counter over. */
+    private var appliedSearch: Pair<String, ThreadSearchFlag?>? = null
+
     fun openPostPreview(
         target: PostPreviewTarget,
         local: ThreadUiState.Content?,
@@ -90,10 +93,16 @@ internal class ThreadToolsState(
         val posts = content?.posts
         if (posts == null) {
             searching = false
-            results = emptyList()
+            clearResults()
             return
         }
         val activeFlag = flag
+        val key = input to activeFlag
+        if (activeFlag == null && parseThreadSearch(input).isEmpty()) {
+            searching = false
+            publish(key, visiblePostIds(posts))
+            return
+        }
         searching = true
         job =
             scope.launch {
@@ -108,14 +117,30 @@ internal class ThreadToolsState(
                                     matchesThreadSearch(post, terms, activeFlag)
                                 }.map(ThreadPostUi::id)
                         }
-                    if (generation == expected) {
-                        results = ids
-                        resultIndex = -1
-                    }
+                    if (generation == expected) publish(key, ids)
                 } finally {
                     if (generation == expected) searching = false
                 }
             }
+    }
+
+    /**
+     * The same search runs again whenever the thread content changes (a refresh starts or ends, new posts arrive).
+     * Such a run keeps the match the user stepped to; resetting it showed 0 and restarted from the top post.
+     */
+    private fun publish(
+        key: Pair<String, ThreadSearchFlag?>,
+        ids: List<Long>,
+    ) {
+        resultIndex = if (key == appliedSearch) keptSearchIndex(results, resultIndex, ids) else -1
+        results = ids
+        appliedSearch = key
+    }
+
+    private fun clearResults() {
+        results = emptyList()
+        resultIndex = -1
+        appliedSearch = null
     }
 
     /** Search survives leaving the screen: the restored query runs again once the thread content is shown. */
@@ -143,7 +168,7 @@ internal class ThreadToolsState(
         searchOpen = false
         query = ""
         flag = null
-        results = emptyList()
+        clearResults()
     }
 
     fun toggleSelection(id: Long) {

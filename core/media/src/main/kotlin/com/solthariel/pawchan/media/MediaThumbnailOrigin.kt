@@ -59,17 +59,21 @@ class MediaThumbnailOrigin internal constructor(
         coordinates = value
     }
 
-    fun capture(enabled: Boolean = true) {
+    fun capture(
+        enabled: Boolean = true,
+        bitmap: Bitmap? = null,
+    ) {
         val position = coordinates?.takeIf { it.isAttached }
         val url = item.thumbnailUrl
-        val bitmap =
-            if (enabled && item.viewer == AttachmentViewer.IMAGE && url != null) {
-                loader?.cached(url)
+        val canAnimateViewer = item.viewer == AttachmentViewer.IMAGE || item.viewer == AttachmentViewer.VIDEO
+        val capturedBitmap =
+            if (enabled && canAnimateViewer && url != null) {
+                bitmap ?: loader?.cached(url)
             } else {
                 null
             }
         val snapshot =
-            if (position != null && bitmap != null) {
+            if (position != null && capturedBitmap != null) {
                 val location = IntArray(2)
                 view.getLocationOnScreen(location)
                 val point = position.positionInRoot()
@@ -77,7 +81,7 @@ class MediaThumbnailOrigin internal constructor(
                 val y = location[1] + point.y
                 val size = position.size
                 val bounds = Rect(x, y, x + size.width, y + size.height)
-                MediaThumbnailSnapshot(item.thumbnailKey(), bounds, cornerPx, bitmap)
+                MediaThumbnailSnapshot(item.thumbnailKey(), bounds, cornerPx, capturedBitmap)
             } else {
                 null
             }

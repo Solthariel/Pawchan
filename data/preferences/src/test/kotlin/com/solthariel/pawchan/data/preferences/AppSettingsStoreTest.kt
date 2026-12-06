@@ -8,6 +8,7 @@ import com.solthariel.pawchan.domain.filter.ContentFilterRule
 import com.solthariel.pawchan.domain.model.DomainOutcome
 import com.solthariel.pawchan.domain.settings.AppBehavior
 import com.solthariel.pawchan.domain.settings.AppSettings
+import com.solthariel.pawchan.domain.settings.AutohidePreferences
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.SupervisorJob
@@ -29,6 +30,7 @@ class AppSettingsStoreTest {
         val behavior = old.toAppSettings().behavior
         assertEquals(false, behavior.showHiddenThreads)
         assertEquals(true, behavior.showHiddenPosts)
+        assertEquals(false, behavior.hideSagePosts)
     }
 
     @Test
@@ -79,11 +81,15 @@ class AppSettingsStoreTest {
                             updateSavedCopies = false,
                             showHiddenThreads = true,
                             showHiddenPosts = false,
+                            autohide = AutohidePreferences(hideSagePosts = true),
                             client =
                                 com.solthariel.pawchan.domain.settings.ClientPreferences(
                                     media =
                                         com.solthariel.pawchan.domain.settings.MediaPreferences(
-                                            playAfterScroll = false,
+                                            autoplay =
+                                                com.solthariel.pawchan.domain.settings.VideoAutoplayPreferences(
+                                                    afterScroll = false,
+                                                ),
                                             syncThreadPosition = true,
                                             clearCacheOnExit = true,
                                         ),

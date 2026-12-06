@@ -74,7 +74,7 @@ private fun MetadataRowView(row: MediaMetadataRow) {
             color = MaterialTheme.colorScheme.onSurfaceVariant,
             style = MaterialTheme.typography.bodyMedium,
         )
-        Text(row.value, Modifier.weight(1f - LABEL_WEIGHT), style = MaterialTheme.typography.bodyMedium)
+        Text(modelLabel(row.value), Modifier.weight(1f - LABEL_WEIGHT), style = MaterialTheme.typography.bodyMedium)
     }
 }
 

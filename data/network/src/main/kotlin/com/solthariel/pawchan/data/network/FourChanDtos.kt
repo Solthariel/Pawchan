@@ -13,6 +13,7 @@ internal data class FourChanBoardDto(
     val board: String,
     val title: String,
     @SerialName("ws_board") val worksafe: Int = 0,
+    @SerialName("bump_limit") val bumpLimit: Int? = null,
 )
 
 @Serializable

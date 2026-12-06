@@ -10,6 +10,7 @@ import androidx.compose.foundation.lazy.LazyListState
 import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.rememberCoroutineScope
+import androidx.compose.runtime.snapshotFlow
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.test.junit4.v2.createComposeRule
@@ -98,7 +99,7 @@ class ThreadPostScrollRuntimeTest {
     }
 
     @Test
-    fun listShrinkingDuringAnimationStillStopsAtTheRemainingEnd() {
+    fun listShrinkingRightAfterTheTransitionStillStopsAtTheRemainingEnd() {
         showList()
         compose.mainClock.autoAdvance = false
         lateinit var animation: Job
@@ -125,8 +126,10 @@ class ThreadPostScrollRuntimeTest {
         compose.mainClock.autoAdvance = false
         lateinit var first: Job
         lateinit var second: Job
-        compose.runOnIdle { first = scope.launch { list.scrollToThreadPost(800) } }
+        // A nearby post animates, so the first transition is still running when the second starts.
+        compose.runOnIdle { first = scope.launch { list.scrollToThreadPost(6) } }
         compose.mainClock.advanceTimeByFrame()
+        compose.runOnIdle { assertTrue(first.isActive) }
         compose.runOnIdle { second = scope.launch { list.scrollToThreadPost(20) } }
         compose.mainClock.autoAdvance = true
         compose.waitUntil(timeoutMillis = 10_000) { first.isCompleted && second.isCompleted }
@@ -143,7 +146,7 @@ class ThreadPostScrollRuntimeTest {
         compose.mainClock.autoAdvance = false
         lateinit var automatic: Job
         lateinit var gesture: Job
-        compose.runOnIdle { automatic = scope.launch { list.scrollToThreadPost(800) } }
+        compose.runOnIdle { automatic = scope.launch { list.scrollToThreadPost(6) } }
         compose.mainClock.advanceTimeByFrame()
         compose.runOnIdle {
             gesture = scope.launch { list.scroll(MutatePriority.UserInput) { scrollBy(80f) } }
@@ -153,6 +156,23 @@ class ThreadPostScrollRuntimeTest {
         compose.runOnIdle {
             assertTrue(automatic.isCancelled)
             assertFalse(gesture.isCancelled)
+        }
+    }
+
+    @Test
+    fun aDistantPostIsReachedInOneJumpWithoutShowingThePostsBeforeIt() {
+        showList()
+        val seen = mutableListOf<Int>()
+        lateinit var watcher: Job
+        compose.runOnIdle {
+            watcher = scope.launch { snapshotFlow { list.firstVisibleItemIndex }.collect { seen += it } }
+        }
+        moveTo(800)
+        compose.runOnIdle {
+            watcher.cancel()
+            assertEquals(800, list.firstVisibleItemIndex)
+            // The old two-step scroll landed a screen early (about 797) and then slid down.
+            assertEquals(listOf(0, 800), seen.distinct())
         }
     }
 

@@ -76,7 +76,7 @@ class FourChanReadApi internal constructor(
                     DomainOutcome.Failure(DomainFailure.NotFound)
                 } else {
                     DomainOutcome.Success(
-                        BoardInformation(board, entry.title, "", null, null, null),
+                        BoardInformation(board, entry.title, "", null, entry.bumpLimit, null),
                     )
                 }
             }

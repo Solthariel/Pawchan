@@ -9,4 +9,5 @@
     <string name="update_not_configured">La dirección del servidor de actualizaciones aún no está configurada.</string>
     <string name="update_error">No se pudo comprobar ni descargar la actualización.</string>
     <string name="update_permission">Permite instalar las actualizaciones y pulsa «Instalar» otra vez.</string>
+    <string name="update_direct_download_notice">El APK se descarga directamente desde GitHub, omitiendo las comprobaciones de la tienda.</string>
 </resources>

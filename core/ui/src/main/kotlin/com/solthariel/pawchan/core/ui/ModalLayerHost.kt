@@ -54,11 +54,10 @@ internal fun rememberModalEntry(
     state: ModalLayerState,
     kind: ModalLayerKind,
     strength: ModalScrimStrength = ModalScrimStrength.STANDARD,
-    replacesPageScrim: Boolean = false,
 ): Any {
-    val token = remember(state, kind, strength, replacesPageScrim) { Any() }
+    val token = remember(state, kind, strength) { Any() }
     DisposableEffect(state, token) {
-        state.enter(ModalLayerEntry(token, kind, strength, replacesPageScrim = replacesPageScrim))
+        state.enter(ModalLayerEntry(token, kind, strength))
         onDispose { state.leave(token) }
     }
     return token
@@ -103,3 +102,7 @@ fun modalSystemBarBackground(background: Color): Color {
     val alpha = LocalModalLayers.current?.systemBarAlpha() ?: 0f
     return Color.Black.copy(alpha = alpha).compositeOver(background)
 }
+
+/** Backdrop opacity for a full-screen window opened over a page that is already dimmed (see [scrimOverDim]). */
+@Composable
+fun modalBackdropAlpha(target: Float): Float = scrimOverDim(target, LocalModalLayers.current?.pageAlpha() ?: 0f)

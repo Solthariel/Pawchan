@@ -12797,22 +12797,6 @@ com.google.accompanist:accompanist-drawablepainter:0.37.3
 Licensing source: resolved Gradle POM
 The Apache Software License, Version 2.0 — http://www.apache.org/licenses/LICENSE-2.0.txt
 
-com.google.android.gms:play-services-base:18.5.0
-Licensing source: resolved Gradle POM
-Android Software Development Kit License — https://developer.android.com/studio/terms.html
-
-com.google.android.gms:play-services-basement:18.9.0
-Licensing source: resolved Gradle POM
-Android Software Development Kit License — https://developer.android.com/studio/terms.html
-
-com.google.android.gms:play-services-cronet:18.1.1
-Licensing source: resolved Gradle POM
-Android Software Development Kit License — https://developer.android.com/studio/terms.html
-
-com.google.android.gms:play-services-tasks:18.2.0
-Licensing source: resolved Gradle POM
-Android Software Development Kit License — https://developer.android.com/studio/terms.html
-
 com.google.guava:listenablefuture:1.0
 Licensing source: resolved Gradle POM
 The Apache Software License, Version 2.0 — http://www.apache.org/licenses/LICENSE-2.0.txt
@@ -12908,10 +12892,6 @@ The Apache License, Version 2.0 — https://www.apache.org/licenses/LICENSE-2.0.
 io.coil-kt.coil3:coil:3.3.0
 Licensing source: resolved Gradle POM
 The Apache License, Version 2.0 — https://www.apache.org/licenses/LICENSE-2.0.txt
-
-org.chromium.net:cronet-api:119.6045.31
-Licensing source: resolved Gradle POM
-Chromium and built-in dependencies — https://storage.cloud.google.com/chromium-cronet/android/119.0.6045.31/Release/cronet/LICENSE
 
 org.jetbrains.androidx.lifecycle:lifecycle-common:2.9.5
 Licensing source: resolved Gradle POM

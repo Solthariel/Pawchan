@@ -10,12 +10,14 @@ import androidx.compose.runtime.setValue
 internal data class CaptchaDialogDisplay(
     val shown: ComposerCaptchaState,
     val status: ComposerScreenStatus,
-    val rendered: ComposerCaptchaState,
     val refreshing: Boolean,
-    val snapshot: Boolean,
+    val rows: Int,
 )
 
-/** The previous challenge is only layout material, never a valid session challenge. */
+/**
+ * The previous challenge is never drawn again: it only says whether this is a refresh (for the status label)
+ * and how many rows the placeholder needs to keep the dialog the same size.
+ */
 @Composable
 internal fun rememberCaptchaDialogDisplay(
     state: ComposerScreenState,
@@ -33,11 +35,8 @@ internal fun rememberCaptchaDialogDisplay(
     SideEffect {
         if (!status.progress.captchaLoading && shown.challenge != null) previousCaptcha = shown
     }
-    val failed = status.failure.hasStatusFailure()
-    val snapshot =
-        !suppressed && shown.challenge == null && !shown.satisfied && previousCaptcha?.challenge != null &&
-            (status.progress.captchaLoading || failed)
-    val refreshing = snapshot && status.progress.captchaLoading
-    val rendered = if (snapshot) requireNotNull(previousCaptcha) else shown
-    return CaptchaDialogDisplay(shown, status, rendered, refreshing, snapshot)
+    val previous = previousCaptcha?.takeIf { it.challenge != null }
+    val refreshing =
+        !suppressed && shown.challenge == null && !shown.satisfied && previous != null && status.progress.captchaLoading
+    return CaptchaDialogDisplay(shown, status, refreshing, captchaRows(previous?.keyboard?.size ?: 0))
 }

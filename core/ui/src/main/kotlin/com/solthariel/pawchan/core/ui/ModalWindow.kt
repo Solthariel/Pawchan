@@ -21,27 +21,27 @@ fun ModalWindow(
     strength: ModalScrimStrength = ModalScrimStrength.STANDARD,
     content: @Composable () -> Unit,
 ) {
-    ManagedModalWindow(onDismissRequest, properties, ModalLayerKind.WINDOW, strength, false, content)
+    ManagedModalWindow(onDismissRequest, properties, ModalLayerKind.WINDOW, strength, content)
 }
 
 /**
  * Full-screen media/composer owns an opaque/animated background, not an extra page scrim.
+ * [scrim] dims only a modal window this one covers; the page keeps the scrim of the first modal.
  * The window itself opens and closes at once: the platform window animation is off.
  */
 @Composable
 fun FullScreenModalWindow(
     onDismissRequest: () -> Unit,
     properties: DialogProperties = DialogProperties(decorFitsSystemWindows = false),
-    replacesPageScrim: Boolean = false,
     dimUnderlying: Boolean = true,
+    scrim: ModalScrimStrength = ModalScrimStrength.STANDARD,
     content: @Composable () -> Unit,
 ) {
     ManagedModalWindow(
         onDismissRequest,
         properties,
         ModalLayerKind.FULL_SCREEN,
-        if (dimUnderlying) ModalScrimStrength.STANDARD else ModalScrimStrength.NONE,
-        replacesPageScrim,
+        if (dimUnderlying) scrim else ModalScrimStrength.NONE,
         content,
     )
 }
@@ -52,12 +52,11 @@ private fun ManagedModalWindow(
     properties: DialogProperties,
     kind: ModalLayerKind,
     strength: ModalScrimStrength,
-    replacesPageScrim: Boolean,
     content: @Composable () -> Unit,
 ) {
     val inherited = LocalModalLayers.current
     val state = inherited ?: remember { ModalLayerState(hosted = false) }
-    val token = rememberModalEntry(state, kind, strength, replacesPageScrim)
+    val token = rememberModalEntry(state, kind, strength)
     CompositionLocalProvider(
         LocalModalLayers provides state,
         LocalModalToken provides token,
@@ -67,9 +66,7 @@ private fun ManagedModalWindow(
         Dialog(onDismissRequest, properties = properties) {
             DisablePlatformDim(restoreDim = kind != ModalLayerKind.FULL_SCREEN || strength != ModalScrimStrength.NONE)
             if (kind == ModalLayerKind.FULL_SCREEN) DisableWindowAnimation()
-            val fallback =
-                !state.hosted && state.first(token) &&
-                    kind == ModalLayerKind.WINDOW && !state.pageScrimReplaced
+            val fallback = !state.hosted && state.first(token) && kind == ModalLayerKind.WINDOW
             val backdrop = if (fallback) Modifier.background(Color.Black.copy(alpha = strength.alpha())) else Modifier
             val plane = if (kind == ModalLayerKind.FULL_SCREEN) Modifier.modalLayerSurface() else Modifier
             Box(Modifier.fillMaxSize().then(backdrop).then(plane)) { AppNoticeHost(content) }

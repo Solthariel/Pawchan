@@ -19,6 +19,13 @@
         android:theme="@style/Theme.Pawchan"
         android:usesCleartextTraffic="false"
         tools:targetApi="33">
+        <!-- Системный WebView нужен только для кук и проверки сайта: без отчётов и Safe Browsing в Google. -->
+        <meta-data
+            android:name="android.webkit.WebView.MetricsOptOut"
+            android:value="true" />
+        <meta-data
+            android:name="android.webkit.WebView.EnableSafeBrowsing"
+            android:value="false" />
         <activity
             android:name=".MainActivity"
             android:launchMode="singleTask"

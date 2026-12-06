@@ -9,6 +9,7 @@ import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.test.assertIsDisplayed
 import androidx.compose.ui.test.junit4.v2.createComposeRule
 import androidx.compose.ui.test.onAllNodesWithContentDescription
+import androidx.compose.ui.test.onAllNodesWithText
 import androidx.compose.ui.test.onNodeWithContentDescription
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
@@ -34,6 +35,9 @@ class ComposerAttachmentVisualUiTest {
             MaterialTheme(colorScheme = darkColorScheme()) {
                 ComposerAttachmentViewer(file, loader, true, {}, {}, { removed++ })
             }
+        }
+        compose.waitUntil(10_000) {
+            compose.onAllNodesWithText("Спойлер").fetchSemanticsNodes().isNotEmpty()
         }
         compose.onNodeWithText("Спойлер").assertIsDisplayed()
         compose.onNodeWithContentDescription("Переименовать").assertIsDisplayed()

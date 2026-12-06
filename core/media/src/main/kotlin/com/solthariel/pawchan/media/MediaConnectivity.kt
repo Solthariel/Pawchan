@@ -15,7 +15,7 @@ import com.solthariel.pawchan.domain.settings.ImagePreload
 
 @Composable
 internal fun neighborOriginalsAllowed(): Boolean {
-    val policy = LocalMediaPreferences.current.preloadImages
+    val policy = LocalMediaPreferences.current.images.preload
     val manager = LocalContext.current.getSystemService<ConnectivityManager>()
 
     fun wifi(): Boolean =

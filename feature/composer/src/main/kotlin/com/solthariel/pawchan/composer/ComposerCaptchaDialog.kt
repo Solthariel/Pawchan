@@ -10,6 +10,7 @@ import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.unit.dp
 import coil3.ImageLoader
+import com.solthariel.pawchan.core.ui.DisableWindowAnimation
 import com.solthariel.pawchan.feature.composer.R.string as L
 
 @Composable
@@ -33,9 +34,14 @@ internal fun ComposerCaptchaDialog(
             },
         )
     val display = rememberCaptchaDialogDisplay(state, flow)
-    val noChallenge = display.shown.challenge == null && !display.snapshot
-    val needsPlaceholder = display.status.progress.captchaLoading || display.status.failure.hasStatusFailure()
+    val showChallenge = !busy && display.shown.challenge != null
+    val waitingToSend = display.shown.satisfied && flow.pending
+    val loading = display.status.progress.captchaLoading
+    val showPlaceholder =
+        !showChallenge && (busy || waitingToSend || loading || display.status.failure.hasStatusFailure())
     ComposerModal(dismiss) {
+        // Капча появляется сразу на своём месте: без системного въезда окна снизу.
+        DisableWindowAnimation()
         Column(Modifier.padding(vertical = 8.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
             ComposerStatusLine(
                 display.shown,
@@ -44,17 +50,10 @@ internal fun ComposerCaptchaDialog(
                 imageLoader,
                 display.refreshing,
             )
-            if (!busy && noChallenge && needsPlaceholder) {
-                ComposerCaptchaPlaceholder(display.status.progress.captchaLoading)
-            }
-            if (!busy) {
-                ComposerCaptcha(
-                    display.rendered,
-                    display.status.progress,
-                    imageLoader,
-                    captchaActions,
-                    display.snapshot,
-                )
+            if (showChallenge) {
+                ComposerCaptcha(display.shown, display.status.progress, imageLoader, captchaActions)
+            } else if (showPlaceholder) {
+                ComposerCaptchaPlaceholder(display.rows)
             }
             if (!busy && !flow.pending && state.status.canSubmit) {
                 TextButton(

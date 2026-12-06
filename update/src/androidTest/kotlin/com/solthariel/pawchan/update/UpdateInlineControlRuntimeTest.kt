@@ -21,13 +21,17 @@ class UpdateInlineControlRuntimeTest {
         val model = UpdateViewModel(client)
         val controller = UpdatePanelController(model, UpdateConfiguration("https://example.org/feed", 1, "1"))
         compose.setContent { MaterialTheme { UpdateInlineControl(controller) { _, _ -> } } }
+        val directNotice = "APK загружается напрямую с GitHub в обход проверок каталога приложений."
+        compose.onNodeWithText(directNotice).assertDoesNotExist()
         compose.onNodeWithText("Проверить обновления").performClick()
         compose.onNodeWithText("Проверяем обновления…").assertIsDisplayed().assertIsNotEnabled()
         compose.runOnIdle { client.check.complete(client.release to null) }
         compose.onNodeWithText("Скачать обновление").assertIsDisplayed()
+        compose.onNodeWithText(directNotice).assertIsDisplayed()
         compose.runOnIdle { assertEquals(0, client.downloadCount) }
         compose.onNodeWithText("Скачать обновление").performClick()
         compose.onNodeWithText("Загрузка: 50%").assertIsDisplayed().assertIsNotEnabled()
+        compose.onNodeWithText(directNotice).assertDoesNotExist()
         compose.runOnIdle { client.download.complete(File("verified.apk")) }
         compose.onNodeWithText("Установить обновление").assertIsDisplayed()
     }

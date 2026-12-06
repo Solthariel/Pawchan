@@ -26,7 +26,9 @@ internal fun Preferences.readNavigation(): NavigationPreferences =
                 this[THREADS_IN_MENU]?.let(::parseThreadsHubItems)?.toSet().orEmpty(),
             ),
         keyboard = readKeyboardPreferences(),
-        forumSwipe = this[FORUM_SWIPE] ?: true,
+        forumSwipe = this[FORUM_SWIPE] ?: NavigationPreferences.DEFAULT_FORUM_SWIPE,
+        threadPreviews = this[THREAD_PREVIEWS] ?: NavigationPreferences.DEFAULT_THREAD_PREVIEWS,
+        threadsPanel = this[THREADS_PANEL] ?: false,
     ).normalized()
 
 private fun Preferences.readKeyboardPreferences(): KeyboardPreferences {
@@ -50,6 +52,8 @@ internal fun MutablePreferences.writeNavigation(value: NavigationPreferences) {
     this[KEYBOARD_COMPOSER] = normalized.keyboard.composer
     this[AUTO_OPEN_KEYBOARD] = normalized.keyboard.search && normalized.keyboard.board && normalized.keyboard.composer
     this[FORUM_SWIPE] = normalized.forumSwipe
+    this[THREAD_PREVIEWS] = normalized.threadPreviews
+    this[THREADS_PANEL] = normalized.threadsPanel
 }
 
 private val TOP_BAR_TRANSPARENCY = intPreferencesKey("navigation_top_bar_transparency_percent")
@@ -63,3 +67,6 @@ private val KEYBOARD_SEARCH = booleanPreferencesKey("navigation_keyboard_search"
 private val KEYBOARD_BOARD = booleanPreferencesKey("navigation_keyboard_board")
 private val KEYBOARD_COMPOSER = booleanPreferencesKey("navigation_keyboard_composer")
 private val FORUM_SWIPE = booleanPreferencesKey("navigation_forum_swipe")
+
+private val THREAD_PREVIEWS = booleanPreferencesKey("navigation_thread_previews")
+private val THREADS_PANEL = booleanPreferencesKey("navigation_threads_panel")

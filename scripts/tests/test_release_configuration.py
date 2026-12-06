@@ -92,6 +92,20 @@ class ReleaseConfigurationTests(unittest.TestCase):
         self.assertNotIn('private-update-access.bin', production)
         self.assertNotIn('Authorization', production)
 
+    def test_universal_updater_gates_on_official_signer_and_warns_before_download(self):
+        settings = ROOT / 'app/src/main/kotlin/com/solthariel/pawchan/settings'
+        config = (settings / 'ReleaseUpdateConfiguration.kt').read_text(encoding='utf-8')
+        signer_tool = (ROOT / 'update/publishing/tools/check_release_signer.py').read_text(encoding='utf-8')
+        tool_sha = re.search(r'RELEASE_SIGNER_SHA256\s*=\s*"([0-9a-f]{64})"', signer_tool)
+        app_sha = re.search(r'OFFICIAL_RELEASE_SIGNER_SHA256\s*=\s*"([0-9a-f]{64})"', config)
+        self.assertIsNotNone(tool_sha)
+        self.assertIsNotNone(app_sha)
+        self.assertEqual(tool_sha.group(1), app_sha.group(1))
+        screen = (settings / 'SettingsScreen.kt').read_text(encoding='utf-8')
+        self.assertIn('isSelfUpdateAvailable(context, OFFICIAL_RELEASE_SIGNER_SHA256)', screen)
+        control = (ROOT / 'update/src/main/kotlin/com/solthariel/pawchan/update/UpdateInlineControl.kt')
+        self.assertIn('R.string.update_direct_download_notice', control.read_text(encoding='utf-8'))
+
     def test_all_device_scripts_include_update_runtime_tests(self):
         for suffix in ('ps1', 'sh'):
             script = (ROOT / ('scripts/device-smoke.' + suffix)).read_text(encoding='utf-8')

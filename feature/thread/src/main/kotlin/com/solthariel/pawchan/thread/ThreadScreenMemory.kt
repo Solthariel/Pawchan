@@ -36,12 +36,15 @@ internal class ThreadScreenMemory(
         delta: Int,
     ) {
         val positions = content?.presentation?.postPositions ?: return
-        val anchor = if (searchScroll?.isActive == true) searchTarget?.let(positions::get) else null
-        val target = threadSearchTarget(tools.results, positions, anchor ?: list.firstVisibleItemIndex, delta) ?: return
+        val pending = if (searchScroll?.isActive == true) searchTarget?.let(positions::get) else null
+        val current = tools.results.getOrNull(tools.resultIndex)?.let(positions::get)
+        val shown = current != null && list.layoutInfo.visibleItemsInfo.any { it.index == current }
+        val anchor = threadSearchAnchor(pending, current, shown, list.firstVisibleItemIndex)
+        val target = threadSearchTarget(tools.results, positions, anchor, delta) ?: return
         tools.resultIndex = tools.results.indexOf(target)
         searchTarget = target
         searchScroll?.cancel()
-        searchScroll = scope.launch { list.animateScrollToItem(positions.getValue(target)) }
+        searchScroll = scope.launch { list.scrollToThreadPost(positions.getValue(target)) }
     }
 
     private var openedState by mutableStateOf<MediaAttachmentUi?>(null)
@@ -97,7 +100,7 @@ internal class ThreadScreenMemory(
             ?.presentation
             ?.postPositions
             ?.get(id)
-            ?.let { index -> scope.launch { list.animateScrollToItem(index) } }
+            ?.let { index -> scope.launch { list.scrollToThreadPost(index) } }
     }
 }
 

@@ -11,6 +11,7 @@ data class BoardDirectoryEntry(
     val postsPerHour: Int,
     val postingEnabled: Boolean,
     val requiresPostingAccess: Boolean = false,
+    val bumpLimit: Int? = null,
 )
 
 interface BoardDirectoryRepository {

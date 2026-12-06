@@ -1,25 +1,26 @@
 package com.solthariel.pawchan.catalog
 
-import android.widget.Toast
 import androidx.compose.foundation.layout.Column
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
-import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.platform.LocalResources
 import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
 import com.solthariel.pawchan.R
+import com.solthariel.pawchan.core.ui.rememberCompactNotifier
 import com.solthariel.pawchan.domain.boards.BoardInformation
 import com.solthariel.pawchan.domain.model.isRateLimited
 import com.solthariel.pawchan.core.ui.AppAlertDialog as AlertDialog
 
 @Composable
 internal fun CatalogMenuDialogs(menu: CatalogMenuBindings) {
-    val context = LocalContext.current
+    val notify = rememberCompactNotifier()
+    val resources = LocalResources.current
     val saveFailed = menu.state.preferences.saveFailed
     LaunchedEffect(saveFailed) {
         if (saveFailed) {
-            Toast.makeText(context, R.string.board_save_failed, Toast.LENGTH_SHORT).show()
+            notify(resources.getString(R.string.board_save_failed))
             menu.onDismiss()
         }
     }

@@ -1,5 +1,6 @@
 package com.solthariel.pawchan
 
+import android.app.Application
 import android.graphics.Bitmap
 import androidx.test.platform.app.InstrumentationRegistry
 import com.solthariel.pawchan.media.thumbnail.ThumbnailLoader
@@ -223,6 +224,29 @@ class ThumbnailLoaderRuntimeTest {
             }
         }
 
+    @Test
+    fun aBitmapStillOnScreenIsFoundEvenAfterTheSystemTookTheCacheBack() =
+        runBlocking {
+            val client = imageClient(AtomicInteger())
+            val loader = loader(client)
+            val url = uniqueUrl()
+            val application = InstrumentationRegistry.getInstrumentation().targetContext.applicationContext
+            try {
+                val target = withContext(Dispatchers.Main) { loader.subscription(url).also { it.onRemembered() } }
+                val shown = withTimeout(5_000) { target.bitmap.filterNotNull().first() }
+                withContext(Dispatchers.Main) {
+                    (application as Application).onTrimMemory(TRIM_LEVEL_EVERYTHING)
+                    // Opening the viewer asks for exactly this bitmap to animate from the thumbnail.
+                    assertSame(shown, loader.cached(url))
+                    target.onForgotten()
+                }
+            } finally {
+                withContext(Dispatchers.Main) { loader.close() }
+                client.dispatcher.executorService.shutdownNow()
+                client.connectionPool.evictAll()
+            }
+        }
+
     private fun loader(client: OkHttpClient): ThumbnailLoader =
         ThumbnailLoader(InstrumentationRegistry.getInstrumentation().targetContext, client)
 
@@ -254,3 +278,6 @@ class ThumbnailLoaderRuntimeTest {
             }.build()
     }
 }
+
+/** The deepest system trim level (80): the loader gives back its whole memory cache. */
+private const val TRIM_LEVEL_EVERYTHING = 80

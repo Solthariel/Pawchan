@@ -1,12 +1,12 @@
 **Русский** | [English](README.en.md)
 
-<img src="docs/screenshots/icon-dark.png#gh-dark-mode-only" width="64" align="right" alt="">
-<img src="docs/screenshots/icon-light.png#gh-light-mode-only" width="64" align="right" alt="">
+<img src="docs/screenshots/icon-dark.png#gh-dark-mode-only" width="60" height="60" align="right" alt="">
+<img src="docs/screenshots/icon-light.png#gh-light-mode-only" width="60" height="60" align="right" alt="">
 
 # Pawchan 0.1.55
 
 Android-клиент для имиджборд с поддержкой 2ch, 4chan и Архивача.  
-Требования: Android 11+ и ARM64.
+Требования: Android 11+, ARM64 и ARMv7 (универсальный APK).
 
 <!--
 Код версии Android (`versionCode`): **56**.
@@ -50,6 +50,20 @@ Android-клиент для имиджборд с поддержкой 2ch, 4cha
 Откройте в Android Studio папку, в которой лежит `settings.gradle.kts`.
 Для сборки нужны JDK 25, Android SDK Platform 37, NDK 29.0.14206865 и CMake 3.22.1.
 [Среда разработки и команды проверки](docs/DEVELOPMENT.md).
+
+## Проверка
+
+Из папки с `settings.gradle.kts`, телефон подключён по USB с включённой отладкой.
+
+- **Всё сразу (Windows):** двойной клик по `Full-Check.bat` или `.\scripts\full-check.ps1` в PowerShell
+  (в том числе отдельная сборка под каждую ABI). Отчёты прогона потом лежат одним zip в папке `check-reports`.
+- **Linux/macOS:** `./scripts/full-check.sh`.
+- **Личные следы и секреты:** `python scripts/check_personal_traces.py --history` (входит в «Всё сразу»).
+- **Актуальность тестов:** `python scripts/check_test_freshness.py` (входит в «Всё сразу»): тест не должен импортировать исчезнувший код.
+- **По частям:** `.\scripts\local-check.ps1` (сборка, Lint, Detekt, unit-тесты),
+  `python -B -m unittest discover -s scripts/tests -v` (и ещё два набора из
+  [порядка проверки](docs/DEVELOPMENT.md#обязательный-порядок-после-каждого-патча)),
+  `.\scripts\device-smoke.ps1` (тесты на телефоне).
 
 ## Документация
 

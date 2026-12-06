@@ -20,10 +20,11 @@ internal fun retainPreview(
 internal fun PostPreviewState.withPreviewFilters(
     rules: List<ContentFilterRule>,
     showHiddenPosts: Boolean,
+    hideSagePosts: Boolean = false,
 ): PostPreviewState {
     val source = if (remote) content else null
-    val filtered =
-        source?.filteredContent(rules, showHiddenPosts = showHiddenPosts) as? ThreadUiState.Content ?: return this
+    val filteredState = source?.filteredContent(rules, showHiddenPosts = showHiddenPosts, hideSagePosts = hideSagePosts)
+    val filtered = filteredState as? ThreadUiState.Content ?: return this
     val omitted = filtered.presentation.contentFilters.omittedPosts
     val visible =
         posts.mapNotNull { post ->

@@ -161,8 +161,8 @@ class ToolchainTest(ProjectCase):
         self.assertIsNone(bundle.find_ndk(self.root, {}))
 
     def test_windows_sdk_path_is_unescaped(self):
-        (self.root / 'local.properties').write_text('sdk.dir=C\\:\\\\Users\\\\Eva\\\\Android\\\\Sdk\n', encoding='utf-8')
-        self.assertEqual('C:\\Users\\Eva\\Android\\Sdk', bundle.local_sdk(self.root))
+        (self.root / 'local.properties').write_text('sdk.dir=C\\:\\\\Users\\\\User\\\\Android\\\\Sdk\n', encoding='utf-8')
+        self.assertEqual('C:\\Users\\User\\Android\\Sdk', bundle.local_sdk(self.root))
 
     def test_another_ndk_revision_is_not_accepted(self):
         other = fixture.ndk(self.root.with_name('other'), '27.0.12077973')

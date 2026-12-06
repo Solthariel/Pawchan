@@ -46,7 +46,7 @@ internal class SettingsCacheState(
 }
 
 @Composable
-internal fun rememberSettingsEnvironment(updates: @Composable () -> Unit): SettingsEnvironment {
+internal fun rememberSettingsEnvironment(updates: (@Composable () -> Unit)?): SettingsEnvironment {
     val res = LocalResources.current
 
     val context = LocalContext.current

@@ -3,6 +3,9 @@
 video-ffmpeg/native-prebuilt/external/**/*.h text eol=lf
 video-ffmpeg/mpv-libraries.sha256 text eol=lf
 
+# Windows launchers need CRLF.
+*.bat text eol=crlf
+
 # Release generators and checkout must preserve LF on Windows as well.
 update/publishing/**/*.json text eol=lf
 update/publishing/changelogs/**/*.txt text eol=lf

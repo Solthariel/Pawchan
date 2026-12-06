@@ -94,4 +94,13 @@
     <string name="shot_capture_missing">La publicación aún no se ha dibujado. Vuelve a seleccionarla.</string>
     <string name="shot_width_changed">Ha cambiado el ancho de la pantalla. Vuelve a seleccionar las publicaciones.</string>
     <string name="shot_too_large">Captura demasiado grande. Selecciona menos publicaciones.</string>
+    <string name="ui_enable_rollover">Activar continuación automática</string>
+    <string name="ui_disable_rollover">Desactivar continuación automática</string>
+    <string name="ui_search_flag_my">Mis publicaciones</string>
+    <string name="ui_search_flag_replies">Respuestas para mí</string>
+    <string name="ui_search_flag_attachments">Con adjuntos</string>
+    <string name="ui_search_flag_deleted">Eliminadas</string>
+    <string name="ui_search_flag_edited">Editadas</string>
+    <string name="ui_search_flag_new">Nuevas</string>
+    <string name="ui_search_flag_author">Publicaciones del autor del hilo</string>
 </resources>

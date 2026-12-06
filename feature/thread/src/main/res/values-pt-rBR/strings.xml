@@ -94,4 +94,13 @@
     <string name="shot_capture_missing">A publicação ainda não foi desenhada. Selecione-a novamente.</string>
     <string name="shot_width_changed">A largura da tela mudou. Selecione as publicações novamente.</string>
     <string name="shot_too_large">Captura muito grande. Selecione menos publicações.</string>
+    <string name="ui_enable_rollover">Ativar continuação automática</string>
+    <string name="ui_disable_rollover">Desativar continuação automática</string>
+    <string name="ui_search_flag_my">Minhas publicações</string>
+    <string name="ui_search_flag_replies">Respostas para mim</string>
+    <string name="ui_search_flag_attachments">Com anexos</string>
+    <string name="ui_search_flag_deleted">Excluídas</string>
+    <string name="ui_search_flag_edited">Editadas</string>
+    <string name="ui_search_flag_new">Novas</string>
+    <string name="ui_search_flag_author">Publicações do autor da thread</string>
 </resources>

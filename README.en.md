@@ -1,12 +1,12 @@
 [Русский](README.md) | **English**
 
-<img src="docs/screenshots/icon-dark.png#gh-dark-mode-only" width="64" align="right" alt="">
-<img src="docs/screenshots/icon-light.png#gh-light-mode-only" width="64" align="right" alt="">
+<img src="docs/screenshots/icon-dark.png#gh-dark-mode-only" width="60" height="60" align="right" alt="">
+<img src="docs/screenshots/icon-light.png#gh-light-mode-only" width="60" height="60" align="right" alt="">
 
 # Pawchan
 
 An Android imageboard client with support for 2ch, 4chan, and Arhivach.  
-Requirements: Android 11+ and ARM64.
+Requirements: Android 11+, ARM64, and ARMv7 (universal APK).
 
 [![Latest release](https://img.shields.io/github/v/release/Solthariel/Pawchan?label=release)](https://github.com/Solthariel/Pawchan/releases/latest)
 [![Release downloads](https://img.shields.io/github/downloads/Solthariel/Pawchan/latest/total?label=downloads)](https://github.com/Solthariel/Pawchan/releases/latest)
@@ -46,6 +46,19 @@ Installation and update requirements are described in the [installation guide](d
 Open the folder containing `settings.gradle.kts` in Android Studio.
 The build requires JDK 25, Android SDK Platform 37, NDK 29.0.14206865, and CMake 3.22.1.
 See the [development environment and checks](docs/DEVELOPMENT.md) (in Russian).
+
+## Checks
+
+Run from the folder containing `settings.gradle.kts`, with a phone connected over USB debugging.
+
+- **Everything (Windows):** double-click `Full-Check.bat`, or run `.\scripts\full-check.ps1` in PowerShell
+  (including a separate build for each ABI).
+- **Linux/macOS:** `./scripts/full-check.sh`.
+- **Personal traces and secrets:** `python scripts/check_personal_traces.py --history` (part of "Everything").
+- **Test freshness:** `python scripts/check_test_freshness.py` (part of "Everything"): a test must not import code that no longer exists.
+- **Step by step:** `.\scripts\local-check.ps1` (build, Lint, Detekt, unit tests), the three Python suites
+  listed in the [check order](docs/DEVELOPMENT.md#обязательный-порядок-после-каждого-патча) (in Russian),
+  and `.\scripts\device-smoke.ps1` (tests on the phone).
 
 ## Documentation
 

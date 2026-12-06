@@ -14,6 +14,11 @@ class AboutGroupsTest {
         assertEquals(listOf("Версии компонентов", "Лицензии"), groups[3].items.map { it.title })
     }
 
+    @Test fun updateRowIsOmittedWhenSelfUpdateIsDisabled() {
+        val groups = aboutGroups(SettingsEnvironment(cacheSize = null, onClearCache = {}, updates = null))
+        assertEquals(listOf("Версия", "Список изменений"), groups[0].items.map { it.title })
+    }
+
     @Test fun statisticsRowOpensTheStatisticsScreen() {
         var opened = 0
         val groups = aboutGroups(SettingsEnvironment(cacheSize = null, onClearCache = {})) { opened++ }

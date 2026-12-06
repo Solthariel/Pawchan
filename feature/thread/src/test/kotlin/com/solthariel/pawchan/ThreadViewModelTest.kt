@@ -19,6 +19,8 @@ import com.solthariel.pawchan.domain.model.RemoteUrl
 import com.solthariel.pawchan.domain.model.ThreadAddress
 import com.solthariel.pawchan.domain.model.ThreadFlags
 import com.solthariel.pawchan.domain.model.ThreadSnapshot
+import com.solthariel.pawchan.domain.settings.AppSettings
+import com.solthariel.pawchan.domain.settings.AppSettingsRepository
 import com.solthariel.pawchan.media.AttachmentViewer
 import com.solthariel.pawchan.thread.ThreadError
 import com.solthariel.pawchan.thread.ThreadPersistence
@@ -297,6 +299,70 @@ class ThreadViewModelTest {
             byteSize = requireNotNull(ByteSize.parse(1024L)),
             kind = MediaKind.VIDEO,
         )
+
+    @Test
+    fun rolloverAddsFavoriteAndCanBeDisabledWithoutRemovingIt() =
+        runTest {
+            Dispatchers.setMain(StandardTestDispatcher(testScheduler))
+            try {
+                val address = requireNotNull(threadAddress("dvach", "vg", 42L))
+                val library = FakeThreadLibrary()
+                val settings = RolloverTestSettings()
+                val model =
+                    ThreadViewModel(
+                        address,
+                        FakeThreadRepository(success(address)),
+                        ThreadPersistence(library, FakeWatchRepository(), appSettings = settings),
+                    )
+                advanceUntilIdle()
+                model.setRollover(true)
+                advanceUntilIdle()
+                assertEquals(true, library.favorite)
+                assertEquals(setOf("dvach/vg/42"), settings.appSettings.value.behavior.client.reading.rolloverThreads)
+                assertEquals(false, settings.appSettings.value.behavior.client.reading.followRollovers)
+                model.setRollover(false)
+                advanceUntilIdle()
+                assertEquals(true, library.favorite)
+                val disabled = settings.appSettings.value.behavior.client.reading.disabledRolloverThreads
+                assertEquals(setOf("dvach/vg/42"), disabled)
+            } finally {
+                Dispatchers.resetMain()
+            }
+        }
+
+    @Test
+    fun rolloverCannotBeEnabledOnB() =
+        runTest {
+            Dispatchers.setMain(StandardTestDispatcher(testScheduler))
+            try {
+                val address = defaultThreadAddress(42L)
+                val library = FakeThreadLibrary()
+                val settings = RolloverTestSettings()
+                val model =
+                    ThreadViewModel(
+                        address,
+                        FakeThreadRepository(success(address)),
+                        ThreadPersistence(library, FakeWatchRepository(), appSettings = settings),
+                    )
+                advanceUntilIdle()
+                model.setRollover(true)
+                advanceUntilIdle()
+                assertEquals(false, library.favorite)
+                assertEquals(emptySet<String>(), settings.appSettings.value.behavior.client.reading.rolloverThreads)
+            } finally {
+                Dispatchers.resetMain()
+            }
+        }
+
+    private class RolloverTestSettings : AppSettingsRepository {
+        override val appSettings =
+            kotlinx.coroutines.flow.MutableStateFlow(AppSettings())
+
+        override suspend fun updateAppSettings(transform: (AppSettings) -> AppSettings): DomainOutcome<Unit> {
+            appSettings.value = transform(appSettings.value)
+            return DomainOutcome.Success(Unit)
+        }
+    }
 
     private fun success(
         address: ThreadAddress,

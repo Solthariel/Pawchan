@@ -48,7 +48,9 @@ internal suspend fun runBackgroundChecks(
     // Бамп-лимит берётся у доски, как и при открытых «Тредах»: иначе в фоне перекат засчитался бы раньше.
     val rollover =
         if (checks.followRollovers) {
-            FavoriteRollover(storage.library, repository, bumpLimit = { board -> sources.boards.bumpLimit(board) })
+            FavoriteRollover(storage.library, repository, bumpLimit = { board ->
+                sources.boards.bumpLimit(board)
+            }, settings = sources.settings)
         } else {
             null
         }
@@ -60,11 +62,12 @@ internal suspend fun runBackgroundChecks(
 /** Что проверять в фоне: автоматика и автоперекат избранного. */
 internal data class BackgroundCheckSettings(
     val automation: AutomationPreferences,
-    val followRollovers: Boolean = true,
+    val followRollovers: Boolean = false,
 )
 
 /** Сеть фоновой проверки: треды и сведения о досках (бамп-лимит для автопереката). */
 internal data class BackgroundSources(
     val threads: ThreadRepository,
     val boards: BoardDetailsRepository,
+    val settings: com.solthariel.pawchan.domain.settings.AppSettingsRepository,
 )

@@ -9,7 +9,11 @@ data class NavigationPreferences(
     /** Автооткрытие клавиатуры по типам полей. */
     val keyboard: KeyboardPreferences = KeyboardPreferences(),
     /** Боковой свайп в каталоге и на «Досках» переключает форум. */
-    val forumSwipe: Boolean = true,
+    val forumSwipe: Boolean = DEFAULT_FORUM_SWIPE,
+    /** Компактные превью вместо значков источников в списках тредов. */
+    val threadPreviews: Boolean = DEFAULT_THREAD_PREVIEWS,
+    /** Кнопка «Треды» открывает боковую панель вместо полного экрана. */
+    val threadsPanel: Boolean = false,
 ) {
     fun normalized(): NavigationPreferences =
         copy(
@@ -22,6 +26,8 @@ data class NavigationPreferences(
     val bottomBarOrder: List<BottomBarButton> get() = layout.bottomBar
 
     companion object {
+        const val DEFAULT_FORUM_SWIPE = false
+        const val DEFAULT_THREAD_PREVIEWS = true
         const val DEFAULT_BOTTOM_BAR_TRANSPARENCY = 20
         const val DEFAULT_TOP_BAR_TRANSPARENCY = 0
         const val MAX_TRANSPARENCY_PERCENT = 100

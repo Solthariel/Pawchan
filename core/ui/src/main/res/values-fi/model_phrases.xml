@@ -1,0 +1,44 @@
+<?xml version='1.0' encoding='utf-8'?>
+<resources>
+    <string name="model_age_minutes">%1$s min sitten</string>
+    <string name="model_age_hours">%1$s t sitten</string>
+    <string name="model_age_days">%1$s pv sitten</string>
+    <string name="model_age_weeks">%1$s vk sitten</string>
+    <string name="model_age_months">%1$s kk sitten</string>
+    <string name="model_duration_minutes">%1$s min</string>
+    <string name="model_duration_hours_minutes">%1$s t %2$s min</string>
+    <string name="model_usage_threads_opened">Avatut viestiketjut</string>
+    <string name="model_usage_posts_sent">Lähetetyt viestit</string>
+    <string name="model_usage_threads_created">Luodut viestiketjut</string>
+    <string name="model_usage_replies_received">Saadut vastaukset</string>
+    <string name="model_usage_images_opened">Avatut kuvat</string>
+    <string name="model_usage_videos_opened">Avatut videot</string>
+    <string name="model_usage_files_downloaded">Ladatut tiedostot</string>
+    <string name="model_usage_time_in_app">Aika sovelluksessa</string>
+    <string name="model_gallery_all">Kaikki</string>
+    <string name="model_gallery_images">Kuvat</string>
+    <string name="model_crop_free">Vapaa</string>
+    <string name="model_crop_original">Alkuperäinen</string>
+    <string name="model_upload_calculating">Lasketaan kokoa…</string>
+    <string name="model_upload_too_large">Liitteiden kokonaiskoko ylittyy</string>
+    <plurals name="model_age_years">
+        <item quantity="one">%1$d v sitten</item>
+        <item quantity="other">%1$d v sitten</item>
+    </plurals>
+    <plurals name="model_replies">
+        <item quantity="one">%1$d vastaus</item>
+        <item quantity="other">%1$d vastausta</item>
+    </plurals>
+    <plurals name="model_new_posts">
+        <item quantity="one">%1$d uusi</item>
+        <item quantity="other">%1$d uutta</item>
+    </plurals>
+    <plurals name="model_new_messages">
+        <item quantity="one">%1$d uusi viesti</item>
+        <item quantity="other">%1$d uutta viestiä</item>
+    </plurals>
+    <plurals name="model_deleted_posts">
+        <item quantity="one">%1$d poistettu</item>
+        <item quantity="other">%1$d poistettua</item>
+    </plurals>
+</resources>

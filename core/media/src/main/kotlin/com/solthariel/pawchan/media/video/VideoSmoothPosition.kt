@@ -46,7 +46,7 @@ internal suspend fun followVideoPosition(
     }
 }
 
-/** Скорость воспроизведения как множитель (0.5, 1, 1.5, 2). */
+/** Скорость воспроизведения как множитель (от 0.25 до 2). */
 @Composable
 internal fun rememberVideoSpeed(controls: VideoSoundControls): Float =
     controls.sound

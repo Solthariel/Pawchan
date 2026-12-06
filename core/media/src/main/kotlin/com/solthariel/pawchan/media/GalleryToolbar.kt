@@ -30,6 +30,7 @@ import com.solthariel.pawchan.core.ui.APP_TOOLBAR_HORIZONTAL_INSET
 import com.solthariel.pawchan.core.ui.APP_TOP_BAR_HEIGHT
 import com.solthariel.pawchan.core.ui.UiIcon
 import com.solthariel.pawchan.core.ui.UiIconKind
+import com.solthariel.pawchan.core.ui.modelLabel
 import com.solthariel.pawchan.core.media.R.string as L
 
 @Composable
@@ -85,13 +86,14 @@ internal fun GalleryFilterButton(
     onClick: () -> Unit,
 ) {
     val color = if (active) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.onSurfaceVariant
+    val label = modelLabel(filter.label)
     Row(
         Modifier
             .heightIn(min = 48.dp)
             .widthIn(min = 48.dp)
             .clip(CircleShape)
             .semantics {
-                contentDescription = "${filter.label}: $count"
+                contentDescription = "$label: $count"
                 selected = active
             }.clickable(role = Role.Button, onClick = onClick)
             .padding(horizontal = 2.dp),

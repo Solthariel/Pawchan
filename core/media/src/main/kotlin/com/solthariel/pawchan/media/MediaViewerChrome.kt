@@ -23,13 +23,17 @@ import androidx.compose.ui.draw.drawBehind
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.unit.IntOffset
+import com.solthariel.pawchan.core.ui.ModalScrimStrength
+import com.solthariel.pawchan.core.ui.modalBackdropAlpha
 
 @Composable
 internal fun MediaBackdrop(
     motion: ImageViewerMotion,
-    opacity: Float = 1f,
+    opacity: Float = ModalScrimStrength.MEDIA.alpha(),
 ) {
-    Box(Modifier.fillMaxSize().drawBehind { drawRect(Color.Black, alpha = motion.backgroundAlpha * opacity) })
+    if (LocalOpeningBackdropActive.current) return
+    val missing = modalBackdropAlpha(opacity)
+    Box(Modifier.fillMaxSize().drawBehind { drawRect(Color.Black, alpha = motion.backgroundAlpha * missing) })
 }
 
 @OptIn(androidx.compose.foundation.layout.ExperimentalLayoutApi::class)

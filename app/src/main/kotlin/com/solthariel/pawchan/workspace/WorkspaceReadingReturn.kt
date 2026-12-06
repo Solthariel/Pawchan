@@ -21,7 +21,7 @@ internal fun WorkspaceController.requestPost(
         source
             ?.takeIf { target != null && (it.first != target || it.second > 0) }
             ?.let { ReadingReturnPoint(it.first, it.second) }
-    if (readingPreferences.rememberPosition && point != null) {
+    if (readingPreferences.resume.rememberPosition && point != null) {
         change { it.withReadingReturn(address, point) }
     }
     requestedPost = target?.let { RequestedThreadPost(address, it) }
@@ -32,7 +32,7 @@ internal fun WorkspaceController.completeReadingReturn(
     address: ThreadAddress,
     point: ReadingReturnPoint,
 ) {
-    val remember = readingPreferences.rememberPosition
+    val remember = readingPreferences.resume.rememberPosition
     if (remember) reading.position(address, point.postId, point.offset)
     change { state ->
         val returned = state.withoutReadingReturn(address, point)

@@ -22,8 +22,11 @@ internal fun BindVideoPlaybackLifecycle(
     val access = LocalVideoPrivacyAccess.current
     val picker = com.solthariel.pawchan.media.LocalMediaPickerPlayback.current
     val startDelay = com.solthariel.pawchan.media.LocalViewerStartDelay.current
+    val speedMemory = com.solthariel.pawchan.media.LocalViewerVideoSpeed.current
+    val handoff = LocalMediaVideoRuntime.current?.handoff
+    val pool = LocalVideoSessionPool.current
     BindVideoPickerReturn(session, access)
-    DisposableEffect(session, lifecycle, access, picker) {
+    DisposableEffect(session, lifecycle, access, picker, handoff, pool) {
         session.audio(context)
         session.privacy.bind(access)
         val observer =
@@ -47,11 +50,12 @@ internal fun BindVideoPlaybackLifecycle(
         } else if (pooled != null) {
             session.reattach(pooled && autoPlay && access?.isAllowed() != false)
         } else {
-            session.startFresh(autoPlay, access?.isAllowed() != false, initialPosition, startDelay)
+            session.startFresh(autoPlay, access?.isAllowed() != false, initialPosition, startDelay, handoff)
         }
+        speedMemory?.value = session.sound.value.speed
         onDispose {
             lifecycle.removeObserver(observer)
-            session.leave(retainOnDispose)
+            session.leave(retainOnDispose, pool)
         }
     }
 }
@@ -62,8 +66,9 @@ private fun VideoPlaybackSession.startFresh(
     allowed: Boolean,
     initialPosition: Long,
     startDelay: Long,
+    handoff: VideoPipHandoff?,
 ) {
-    val resume = VideoPipHandoff.takeResume(url)
+    val resume = handoff?.takeResume(url)
     if (resume == null) {
         startAt(initialPosition, autoPlay && allowed, startDelay)
     } else {
@@ -76,7 +81,10 @@ private fun VideoPlaybackSession.startFresh(
  * Сессию, переданную окну PiP, закрывает уже оно; ушли свайпом — сессия ждёт возврата в запасе.
  * Не успевшая открыться за паузу быстрого листания в запас не идёт: возобновлять в ней нечего.
  */
-private fun VideoPlaybackSession.leave(retain: Boolean) {
+private fun VideoPlaybackSession.leave(
+    retain: Boolean,
+    pool: VideoSessionLease?,
+) {
     if (inPip) return
-    if (retain && opened) VideoSessionPool.retain(this) else close()
+    if (retain && opened && pool != null) pool.retain(this) else close()
 }

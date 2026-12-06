@@ -1,6 +1,5 @@
 package com.solthariel.pawchan.media
 
-import android.widget.Toast
 import androidx.compose.foundation.combinedClickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -29,6 +28,7 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.window.DialogProperties
 import com.solthariel.pawchan.core.media.R
 import com.solthariel.pawchan.core.ui.PawchanThinRowScrollbar
+import com.solthariel.pawchan.core.ui.rememberCompactNotifier
 import com.solthariel.pawchan.media.MEDIA_ATTACHMENT_COLUMNS
 import com.solthariel.pawchan.media.thumbnail.DeferredThumbnail
 import com.solthariel.pawchan.media.thumbnail.ThumbnailLoader
@@ -96,6 +96,7 @@ private fun rememberSelectionBarActions(
     actions: MediaGalleryActions,
     session: MediaGallerySession,
 ): GallerySelectionBarActions {
+    val notify = rememberCompactNotifier()
     val context = LocalContext.current
     val chosen = { gallery.all.selectedItems(session.selected) }
     val favorited = stringResource(R.string.gallery_favorited)
@@ -115,7 +116,7 @@ private fun rememberSelectionBarActions(
             actions.onFavoriteAll?.let { favorite ->
                 {
                     favorite(chosen())
-                    Toast.makeText(context, favorited, Toast.LENGTH_SHORT).show()
+                    notify(favorited)
                     session.clearSelection()
                 }
             },

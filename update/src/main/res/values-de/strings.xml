@@ -9,4 +9,5 @@
     <string name="update_not_configured">Die Adresse des Aktualisierungsservers ist noch nicht konfiguriert.</string>
     <string name="update_error">Die Aktualisierung konnte nicht geprüft oder heruntergeladen werden.</string>
     <string name="update_permission">Erlauben Sie die Installation von Updates und drücken Sie erneut „Installieren“.</string>
+    <string name="update_direct_download_notice">Die APK wird direkt von GitHub heruntergeladen und umgeht die Prüfungen des App-Katalogs.</string>
 </resources>

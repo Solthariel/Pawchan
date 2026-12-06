@@ -4,6 +4,7 @@ import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.darkColorScheme
+import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.test.assertCountEquals
@@ -14,7 +15,9 @@ import androidx.compose.ui.test.junit4.v2.createComposeRule
 import androidx.compose.ui.test.onAllNodesWithText
 import androidx.compose.ui.test.onNodeWithContentDescription
 import androidx.compose.ui.test.performClick
+import com.solthariel.pawchan.media.LocalViewerVideoSpeed
 import com.solthariel.pawchan.media.MediaViewerNavigation
+import com.solthariel.pawchan.media.ViewerVideoSpeed
 import com.solthariel.pawchan.media.video.VideoOutputDetails
 import com.solthariel.pawchan.media.video.VideoPlaybackControls
 import com.solthariel.pawchan.media.video.VideoPlaybackPanel
@@ -77,6 +80,24 @@ class VideoPlaybackPanelRuntimeTest {
         compose.runOnIdle { player.status.value = player.status.value.copy(output = VideoOutputDetails(hardwareDecoded = false)) }
         compose.onNodeWithContentDescription("Программный декодер. Попробовать аппаратный").performClick()
         compose.runOnIdle { assertEquals(false, player.status.value.attempt.software) }
+    }
+
+    @Test
+    fun speedButtonUpdatesViewerSpeedForTheNextVideo() {
+        val player = TestVideoControls()
+        val viewerSpeed = ViewerVideoSpeed(VideoSpeed.NORMAL)
+        compose.setContent {
+            CompositionLocalProvider(LocalViewerVideoSpeed provides viewerSpeed) {
+                MaterialTheme(colorScheme = darkColorScheme()) { VideoPlaybackPanel(player) }
+            }
+        }
+        compose.onNodeWithContentDescription("Скорость воспроизведения: 1x").performClick()
+        compose.runOnIdle {
+            assertEquals(VideoSpeed.ONE_QUARTER, viewerSpeed.value)
+            val next = TestVideoControls()
+            viewerSpeed.applyTo(next, adopted = false)
+            assertEquals(VideoSpeed.ONE_QUARTER, next.sound.value.speed)
+        }
     }
 
     @Test

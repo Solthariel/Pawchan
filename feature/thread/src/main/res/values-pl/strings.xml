@@ -95,4 +95,13 @@
     <string name="shot_capture_missing">Post nie został jeszcze wyświetlony. Wybierz go ponownie.</string>
     <string name="shot_width_changed">Szerokość ekranu uległa zmianie. Wybierz posty ponownie.</string>
     <string name="shot_too_large">Zrzut jest zbyt duży. Wybierz mniej postów.</string>
+    <string name="ui_enable_rollover">Włącz automatyczną kontynuację</string>
+    <string name="ui_disable_rollover">Wyłącz automatyczną kontynuację</string>
+    <string name="ui_search_flag_my">Moje posty</string>
+    <string name="ui_search_flag_replies">Odpowiedzi do mnie</string>
+    <string name="ui_search_flag_attachments">Z załącznikami</string>
+    <string name="ui_search_flag_deleted">Usunięte</string>
+    <string name="ui_search_flag_edited">Edytowane</string>
+    <string name="ui_search_flag_new">Nowe</string>
+    <string name="ui_search_flag_author">Posty autora wątku</string>
 </resources>

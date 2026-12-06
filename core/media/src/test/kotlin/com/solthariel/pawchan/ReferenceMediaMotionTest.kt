@@ -28,8 +28,6 @@ class ReferenceMediaMotionTest {
 
     @Test
     fun settlementUsesReferenceDurationsAndCaps() {
-        assertEquals(500, ReferenceMediaMotion.closeDuration(200f, 0f))
-        assertEquals(150, ReferenceMediaMotion.closeDuration(1f, 1000f))
         assertEquals(400, ReferenceMediaMotion.pageDuration(300f, 300f, 0f, 400f))
         assertEquals(600, ReferenceMediaMotion.pageDuration(300f, 300f, 500f, 400f))
     }

@@ -35,6 +35,7 @@ import kotlinx.coroutines.launch
  * останавливает видео. Следующее видео, отправленное в PiP при открытом окне, занимает это же окно.
  */
 class VideoPipActivity : LocalizedPipActivity() {
+    private val handoff get() = (application as? MediaVideoHost)?.mediaVideoRuntime?.handoff
     private val scope = MainScope()
     private var session: VideoPlaybackSession? = null
     private var request: VideoPipRequest? = null
@@ -51,7 +52,7 @@ class VideoPipActivity : LocalizedPipActivity() {
                     session?.engine?.detach(view)
                     view.removeAllViews()
                 }
-                session?.rememberPipPosition()
+                session?.rememberPipPosition(handoff)
                 session?.close()
                 session = null
                 finishAndRemoveTask()
@@ -79,8 +80,13 @@ class VideoPipActivity : LocalizedPipActivity() {
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
-        val request = VideoPipHandoff.pending
-        VideoPipHandoff.pending = null
+        val handoff =
+            handoff ?: run {
+                finish()
+                return
+            }
+        val request = handoff.pending
+        handoff.pending = null
         if (request == null || request.access?.isAllowed() == false) {
             request?.session?.pause()
             request?.session?.inPip = false
@@ -108,8 +114,9 @@ class VideoPipActivity : LocalizedPipActivity() {
     override fun onNewIntent(intent: Intent) {
         super.onNewIntent(intent)
         // Запрос пришёл, пока окно ещё сворачивалось: это видео остаётся в своём просмотрщике.
-        val late = VideoPipHandoff.pending ?: return
-        VideoPipHandoff.pending = null
+        val handoff = handoff ?: return
+        val late = handoff.pending ?: return
+        handoff.pending = null
         if (late.session !== session) late.session.inPip = false
     }
 
@@ -138,7 +145,7 @@ class VideoPipActivity : LocalizedPipActivity() {
                     player.engine.attach(view)
                     player.redrawPaused()
                 }
-                VideoPipHandoff.window = liveWindow
+                handoff?.window = liveWindow
                 request?.onShown?.invoke()
             }
         ) {
@@ -159,7 +166,7 @@ class VideoPipActivity : LocalizedPipActivity() {
         val open = !isFinishing && privacy.allowed() && next.access?.isAllowed() != false
         if (view == null || current == null || !open) return false
         if (next.session !== current) {
-            current.rememberPipPosition()
+            current.rememberPipPosition(handoff)
             session = next.session
             request = next
             next.session.audio(this)
@@ -190,7 +197,7 @@ class VideoPipActivity : LocalizedPipActivity() {
         if (lifecycle.currentState.isAtLeast(Lifecycle.State.STARTED)) {
             returnToApp()
         } else {
-            session?.rememberPipPosition()
+            session?.rememberPipPosition(handoff)
             finish()
         }
     }
@@ -199,7 +206,7 @@ class VideoPipActivity : LocalizedPipActivity() {
         super.onStop()
         // Окно смахнули: видео останавливается вместе с ним.
         if (!isChangingConfigurations && !isFinishing) {
-            session?.rememberPipPosition()
+            session?.rememberPipPosition(handoff)
             finish()
         }
     }
@@ -213,9 +220,10 @@ class VideoPipActivity : LocalizedPipActivity() {
         val player = session
         val request = request
         if (player != null && request != null) {
-            VideoPipHandoff.park(player)
+            val transfer = handoff ?: return
+            transfer.park(player)
             session = null
-            VideoPipHandoff.returning.value = VideoPipReturn(request.attachment)
+            transfer.returning.value = VideoPipReturn(request.attachment)
         }
         packageManager.getLaunchIntentForPackage(packageName)?.let { launch ->
             startActivity(launch.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK))
@@ -225,7 +233,7 @@ class VideoPipActivity : LocalizedPipActivity() {
 
     override fun onDestroy() {
         if (BuildConfig.DEBUG) Log.i("PawMpv", "pip destroyed, ownsSession=${session != null}")
-        if (VideoPipHandoff.window === liveWindow) VideoPipHandoff.window = null
+        handoff?.let { if (it.window === liveWindow) it.window = null }
         if (receiving) unregisterReceiver(controls)
         session?.close()
         session = null
@@ -290,8 +298,8 @@ private fun VideoPipActivity.tryEnterPip(params: (forceSquare: Boolean) -> Pictu
     }
 
 /** Позиция, на которой видео ушло из окна: просмотрщик того же файла продолжит с неё. */
-private fun VideoPlaybackSession.rememberPipPosition() {
-    VideoPipHandoff.remember(url, VideoPipResume(status.value.position, false, sound.value.speed))
+private fun VideoPlaybackSession.rememberPipPosition(handoff: VideoPipHandoff?) {
+    handoff?.remember(url, VideoPipResume(status.value.position, false, sound.value.speed))
 }
 
 /** Пока видео в окне: пауза и пропорции обновляют параметры окна, запрет показа закрывает его. */

@@ -19,6 +19,7 @@ import androidx.compose.ui.platform.LocalResources
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import com.solthariel.pawchan.core.ui.modelLabel
 import kotlinx.coroutines.launch
 import com.solthariel.pawchan.core.ui.AppAlertDialog as AlertDialog
 import com.solthariel.pawchan.feature.thread.R.string as L
@@ -61,7 +62,7 @@ private fun HiddenRuleRow(
 
     Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
         Text(
-            rule.title,
+            modelLabel(rule.title),
             Modifier.weight(1f).padding(vertical = 8.dp),
             style = MaterialTheme.typography.bodyMedium,
             maxLines = 2,

@@ -41,7 +41,11 @@ wrapper остаётся на 9.6.1. Mockito 5.20.0 содержит Byte Buddy 
 1. Завершить правки и выбрать окончательную рабочую папку с проверяемыми исходниками.
    Фокусные проверки во время разработки полезны, но не заменяют следующие этапы.
 2. Запустить полный `scripts/local-check`: debug/release и `qualityCheck` всех
-   production-модулей, включая unit-тесты.
+   production-модулей, включая unit-тесты. С ключом `-AllAbis` (`--all-abis` в sh), как в `Full-Check`,
+   приложение дополнительно собирается отдельно под каждую ABI комплекта
+   (`-Ppawchan.videoAbis=<abi>`, список берётся из `video-ffmpeg/mpv-libraries.sha256`), до общей сборки:
+   в `build/outputs` остаются универсальные APK. Каждая такая сборка сама проверяет, что в APK лежат
+   библиотеки только этой ABI и все закреплённые.
 3. Выполнить все три отдельных Python-набора: `scripts/tests`,
    `update/publishing/tests` и `update/publishing/tools/tests`.
 4. С разрешённой ADB-отладкой на подключённом ARM-устройстве (ARM64 или ARMv7 из комплекта) либо совместимом
@@ -61,6 +65,12 @@ Windows PowerShell, из окончательной рабочей папки:
 ```powershell
 & {
     $ErrorActionPreference = "Stop"
+    python -B scripts\check_personal_traces.py --history
+    if ($LASTEXITCODE -ne 0) { throw "PRIVACY CHECK failed" }
+
+    python -B scripts\check_test_freshness.py
+    if ($LASTEXITCODE -ne 0) { throw "TEST FRESHNESS failed" }
+
     & ".\scripts\local-check.ps1"
     if ($LASTEXITCODE -ne 0) { throw "LOCAL CHECK failed" }
 
@@ -76,17 +86,32 @@ Windows PowerShell, из окончательной рабочей папки:
 }
 ```
 
-Linux/macOS — аналогичная цепочка с остановкой при ошибке:
+Тот же блок одной командой: `.\scripts\full-check.ps1` или двойной клик по `Full-Check.bat`.
+При любом исходе все отчёты прогона (тесты, lint, Detekt, тесты на устройстве, лог консоли и `summary.txt`
+со списком упавших тестов) складываются в `check-reports\Full-Check_<время>_<PASS|FAIL>.zip` в папке проекта;
+хранятся 10 последних. Папка не попадает в git, в `Clean-And-Zip.bat` и в проверку приватности.
+
+Linux/macOS — аналогичная цепочка с остановкой при ошибке (она же `./scripts/full-check.sh`):
 
 ```sh
 sh -ec '
-./scripts/local-check.sh
+python3 -B scripts/check_personal_traces.py --history
+python3 -B scripts/check_test_freshness.py
+./scripts/local-check.sh --all-abis
 python3 -B -m unittest discover -s scripts/tests -v
 python3 -B -m unittest discover -s update/publishing/tests -v
 python3 -B -m unittest discover -s update/publishing/tools/tests -v
 ./scripts/device-smoke.sh
 '
 ```
+
+Первый шаг, `scripts/check_personal_traces.py`, ищет в проекте ключи, токены, папки профиля
+(`C:\Users\<имя>`, `/Users/<имя>`, `/home/<имя>`), имя учётной записи и компьютера, на котором он запущен,
+а также слова из переменной `PAWCHAN_PRIVACY_TERMS` (через запятую, например модель телефона).
+Найденное в выводе скрыто звёздочками, лог можно показывать. С `--history` то же проверяется по всей истории
+Git и показываются адреса авторов коммитов, которые не `@users.noreply.github.com`. Старую историю файлами
+не исправить, поэтому находки в ней только предупреждают; `--strict-history` делает их ошибкой.
+Если история содержит личное, её переписывают (`git filter-repo`) до публикации, а не после.
 
 Device-smoke проверяет свежие XML всех модулей на наличие тестов, ошибки, пропуски
 и совпадение набора устройств. Старые или лишние отчёты не считаются результатом

@@ -1,7 +1,9 @@
 package com.solthariel.pawchan.media.thumbnail
 
 import android.app.ActivityManager
+import android.content.ComponentCallbacks2
 import android.content.Context
+import android.content.res.Configuration
 import android.graphics.Bitmap
 import android.os.Looper
 import android.os.Process
@@ -43,11 +45,25 @@ class ThumbnailLoader(
             null
         }
     private val memory = thumbnailMemoryCache(context)
+    private val appContext = context.applicationContext
+    private val memoryCallbacks =
+        object : ComponentCallbacks2 {
+            override fun onTrimMemory(level: Int) = memory.trimTo(memoryToKeep(level))
+
+            @Deprecated("Kept for Android versions that still call it; onTrimMemory carries the level.")
+            override fun onLowMemory() = memory.clear()
+
+            override fun onConfigurationChanged(newConfig: Configuration) = Unit
+        }
     private val pipeline = ThumbnailPipeline(baseHttpClient, disk, dispatcher, context.resources.displayMetrics.density)
     private val active = LinkedHashSet<ThumbnailSubscription>()
     private val tasks = HashMap<String, ThumbnailTask>()
     private val failures = LruCache<String, Long>(MAX_FAILURE_KEYS)
     private val keys = LruCache<String, String>(MAX_FAILURE_KEYS)
+
+    init {
+        appContext.registerComponentCallbacks(memoryCallbacks)
+    }
 
     internal fun subscription(url: String): ThumbnailSubscription {
         checkMainThread()
@@ -57,7 +73,12 @@ class ThumbnailLoader(
     /** Уже декодированная миниатюра из памяти, без загрузки; null — её там нет. */
     fun cached(url: String): Bitmap? {
         checkMainThread()
-        return memory[cacheKey(url)]
+        val key = cacheKey(url)
+        memory[key]?.let { return it }
+        // The cache may have handed memory back to the system while the thumbnail is still on screen.
+        val shown = active.firstNotNullOfOrNull { if (it.url == url) it.bitmap.value else null }
+        if (shown != null) memory.put(key, shown)
+        return shown
     }
 
     internal fun attach(target: ThumbnailSubscription) {
@@ -193,6 +214,7 @@ class ThumbnailLoader(
         tasks.clear()
         active.clear()
         mainScope.cancel()
+        appContext.unregisterComponentCallbacks(memoryCallbacks)
         dispatcher.close()
         executor.shutdownNow()
         disk?.close()
@@ -204,22 +226,43 @@ private fun checkMainThread() {
     check(Looper.myLooper() == Looper.getMainLooper()) { "Thumbnail subscriptions must run on Main" }
 }
 
+/**
+ * Единый размер для всех телефонов: четыре вкладки по сто тредов дают до 400 превью, каждое до 250 КБ
+ * в памяти, то есть около 100 МБ; 128 МБ хватает на всё с запасом. Слабым устройствам достаётся 32 МБ.
+ */
 private fun thumbnailMemoryCache(context: Context): ThumbnailMemoryCache {
     val manager = context.getSystemService(Context.ACTIVITY_SERVICE) as ActivityManager
-    return ThumbnailMemoryCache(
-        maxEntries = if (manager.isLowRamDevice) LOW_RAM_ENTRIES else NORMAL_ENTRIES,
-        maxSizeBytes = if (manager.isLowRamDevice) LOW_RAM_BYTES else NORMAL_BYTES,
-    )
+    return if (manager.isLowRamDevice) {
+        ThumbnailMemoryCache(LOW_RAM_ENTRIES, LOW_RAM_BYTES)
+    } else {
+        ThumbnailMemoryCache(NORMAL_ENTRIES, NORMAL_BYTES)
+    }
 }
+
+/** Какую долю кэша оставить при сигнале системы о нехватке памяти (значения уровней зафиксированы Android). */
+internal fun memoryToKeep(level: Int): Float =
+    when {
+        level >= TRIM_BACKGROUND -> 0f
+        level >= TRIM_UI_HIDDEN -> 1f
+        level >= TRIM_RUNNING_CRITICAL -> KEEP_QUARTER
+        level >= TRIM_RUNNING_LOW -> KEEP_HALF
+        else -> 1f
+    }
 
 internal const val TRANSIENT_FAILURE_MILLIS = 30_000L
 internal const val MISSING_THUMBNAIL_MILLIS = 300_000L
 private const val LOADER_THREAD_COUNT = 3
-private const val DISK_BYTES = 2L * 1024L * 1024L * 1024L
+private const val DISK_BYTES = 512L * 1024L * 1024L
 private const val LOW_RAM_ENTRIES = 50
-private const val NORMAL_ENTRIES = 200
-private const val LOW_RAM_BYTES = 16L * 1024L * 1024L
-private const val NORMAL_BYTES = 64L * 1024L * 1024L
+private const val NORMAL_ENTRIES = 1_000
+private const val LOW_RAM_BYTES = 32L * 1024L * 1024L
+private const val NORMAL_BYTES = 128L * 1024L * 1024L
+private const val TRIM_RUNNING_LOW = 10
+private const val TRIM_RUNNING_CRITICAL = 15
+private const val TRIM_UI_HIDDEN = 20
+private const val KEEP_QUARTER = 0.25f
+private const val KEEP_HALF = 0.5f
+private const val TRIM_BACKGROUND = 40
 private const val MAX_FAILURE_KEYS = 1_000
 private const val BYTE_MASK = 0xff
 private const val HALF_BYTE_MASK = 0x0f

@@ -11,7 +11,7 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import com.solthariel.pawchan.domain.settings.MediaPreferences
 import com.solthariel.pawchan.media.video.BindVideoPipReturn
-import com.solthariel.pawchan.media.video.VideoSessionPool
+import com.solthariel.pawchan.media.video.LocalVideoSessionPool
 
 internal data class ViewerSession(
     val navigation: MediaViewerNavigation,
@@ -30,18 +30,19 @@ internal fun rememberViewerSession(selection: MediaViewerSelection): ViewerSessi
     val attachment = selection.attachment
     val viewing = attachment != null && attachment.viewer != AttachmentViewer.NONE
     val events = LocalMediaViewEvents.current
+    val pool = requireNotNull(LocalVideoSessionPool.current)
     LaunchedEffect(attachment, viewing) {
         if (viewing) events.opened(attachment)
     }
-    LaunchedEffect(viewing) {
+    LaunchedEffect(viewing, pool) {
         if (!viewing) {
             afterScroll = false
             startDelay = 0L
             pace.reset()
-            VideoSessionPool.clear()
+            pool.clear()
         }
     }
-    DisposableEffect(Unit) { onDispose { VideoSessionPool.clear() } }
+    DisposableEffect(pool) { onDispose { pool.clear() } }
     BindVideoPipReturn(selection.items, selection.onSelect)
     val navigation =
         selection
@@ -61,4 +62,4 @@ internal fun rememberViewerSession(selection: MediaViewerSelection): ViewerSessi
 internal fun viewerAutoPlay(
     preferences: MediaPreferences,
     afterScroll: Boolean,
-): Boolean = if (afterScroll) preferences.playAfterScroll else preferences.playOnOpen
+): Boolean = if (afterScroll) preferences.autoplay.afterScroll else preferences.autoplay.onOpen

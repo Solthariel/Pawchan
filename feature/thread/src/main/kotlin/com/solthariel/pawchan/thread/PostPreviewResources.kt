@@ -2,7 +2,7 @@ package com.solthariel.pawchan.thread
 
 import com.solthariel.pawchan.domain.filter.ContentFilterRule
 import com.solthariel.pawchan.domain.model.ThreadAddress
-import com.solthariel.pawchan.domain.settings.DEFAULT_SHOW_HIDDEN_POSTS
+import com.solthariel.pawchan.domain.settings.PostVisibilityOptions
 import com.solthariel.pawchan.domain.thread.ThreadRepository
 import com.solthariel.pawchan.media.thumbnail.ThumbnailLoader
 import kotlinx.coroutines.flow.Flow
@@ -14,7 +14,7 @@ data class PostPreviewResources(
     val thumbnails: ThumbnailLoader,
     val actions: PostPreviewActions,
     val contentFilters: Flow<List<ContentFilterRule>> = flowOf(emptyList()),
-    val showHiddenPosts: Flow<Boolean> = flowOf(DEFAULT_SHOW_HIDDEN_POSTS),
+    val postVisibility: Flow<PostVisibilityOptions> = flowOf(PostVisibilityOptions()),
 )
 
 /** App handles persisted effects and navigation; no thread UI state crosses this port. */

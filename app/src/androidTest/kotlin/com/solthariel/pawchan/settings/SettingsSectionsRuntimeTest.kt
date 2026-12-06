@@ -39,6 +39,9 @@ class SettingsSectionsRuntimeTest {
         assertTrue(names.getValue(SettingsSection.THREADS).contains("Выводить скрытые посты"))
         assertFalse(names.getValue(SettingsSection.INTERFACE).contains("Выводить скрытые посты"))
         val gallery = content.getValue(SettingsSection.MEDIA).first { it.title == "Галерея и видео" }
-        assertEquals("Видео без звука", gallery.items.first().title)
+        assertEquals(
+            listOf("Анимация открытия изображений", "Видео без звука"),
+            gallery.items.take(2).map { it.title },
+        )
     }
 }

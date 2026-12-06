@@ -1,6 +1,7 @@
 package com.solthariel.pawchan
 
 import androidx.compose.material3.MaterialTheme
+import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.ui.test.assertIsDisplayed
 import androidx.compose.ui.test.junit4.v2.createComposeRule
 import androidx.compose.ui.test.onNodeWithContentDescription
@@ -15,10 +16,12 @@ import com.solthariel.pawchan.domain.model.ThreadId
 import com.solthariel.pawchan.library.LibraryEntryUi
 import com.solthariel.pawchan.library.LibraryUiState
 import com.solthariel.pawchan.navigation.chrome.AppBottomActions
+import com.solthariel.pawchan.threads.LocalThreadsPanel
 import com.solthariel.pawchan.threads.ThreadRowUi
 import com.solthariel.pawchan.threads.ThreadsHistoryInput
 import com.solthariel.pawchan.threads.ThreadsLinkActions
 import com.solthariel.pawchan.threads.ThreadsPageActions
+import com.solthariel.pawchan.threads.ThreadsPanel
 import com.solthariel.pawchan.threads.ThreadsScreen
 import com.solthariel.pawchan.threads.ThreadsScreenActions
 import com.solthariel.pawchan.threads.ThreadsScreenInput
@@ -38,6 +41,7 @@ class ThreadsSelectionRuntimeTest {
                 ThreadsScreen(input, actions(onClose = { closed += it }), AppBottomActions({}, {}, {}, {}), onBack = {})
             }
         }
+        compose.onNodeWithContentDescription("Закрыть страницу").assertDoesNotExist()
         startSelection()
         compose.onNodeWithText("Выбрано: 0").assertIsDisplayed()
         compose.onNodeWithContentDescription("Отменить выделение").performClick()
@@ -72,6 +76,59 @@ class ThreadsSelectionRuntimeTest {
         compose.onNodeWithContentDescription("Удалить").performClick()
         compose.onNodeWithText("Удалить").performClick()
         compose.runOnIdle { assertEquals(setOf(entries[1].address), removed) }
+    }
+
+    @Test fun favoriteAndReplySelectionUseTheirOwnActions() {
+        val removedFavorites = mutableListOf<ThreadAddress>()
+        val dismissedReplies = mutableListOf<ThreadAddress>()
+        val favorite = row(4, "Любимый тред")
+        val reply = row(5, "Тред с ответом")
+        val input = ThreadsScreenInput(emptyList(), listOf(favorite), listOf(reply), null, setOf(favorite.address))
+        val handlers =
+            actions().copy(
+                setFavorite = { item, enabled -> if (!enabled) removedFavorites += item.address },
+                dismissReplies = { dismissedReplies += it },
+            )
+        compose.setContent {
+            MaterialTheme { ThreadsScreen(input, handlers, AppBottomActions({}, {}, {}, {}), onBack = {}) }
+        }
+        compose.onNodeWithText("Избранное").performClick()
+        startSelection()
+        compose.onNodeWithText("Любимый тред").performClick()
+        compose.onNodeWithContentDescription("Удалить").performClick()
+        compose.onNodeWithText("Удалить").performClick()
+        compose.runOnIdle { assertEquals(listOf(favorite.address), removedFavorites) }
+        compose.onNodeWithText("Ответы").performClick()
+        startSelection()
+        compose.onNodeWithText("Тред с ответом").performClick()
+        compose.onNodeWithContentDescription("Удалить").performClick()
+        compose.onNodeWithText("Удалить").performClick()
+        compose.runOnIdle { assertEquals(listOf(reply.address), dismissedReplies) }
+    }
+
+    @Test fun panelUsesSameTabsAndCanOpenFullScreen() {
+        var openedFullScreen = false
+        val favorite = row(4, "Избранный в панели")
+        val input =
+            ThreadsScreenInput(
+                emptyList(),
+                listOf(favorite),
+                emptyList(),
+                null,
+                setOf(favorite.address),
+            )
+        compose.setContent {
+            MaterialTheme {
+                CompositionLocalProvider(LocalThreadsPanel provides ThreadsPanel { openedFullScreen = true }) {
+                    ThreadsScreen(input, actions(), AppBottomActions({}, {}, {}, {}), onBack = {})
+                }
+            }
+        }
+        compose.onNodeWithText("Избранное").performClick()
+        compose.onNodeWithText("Избранный в панели").assertIsDisplayed()
+        compose.onNodeWithContentDescription("Меню").performClick()
+        compose.onNodeWithText("Открыть полный экран тредов").performClick()
+        compose.runOnIdle { assertEquals(true, openedFullScreen) }
     }
 
     private fun startSelection() {

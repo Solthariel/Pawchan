@@ -13,6 +13,7 @@ import androidx.compose.ui.platform.LocalResources
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.unit.dp
 import com.solthariel.pawchan.core.ui.UiChoiceSegments
+import com.solthariel.pawchan.core.ui.modelLabel
 import com.solthariel.pawchan.domain.filter.ContentFilterMode
 import com.solthariel.pawchan.domain.filter.FilterBoundary
 import com.solthariel.pawchan.R.string as L
@@ -32,7 +33,7 @@ internal fun FilterEditorFields(draft: ContentFilterDraft) {
         }
         FilterOptionGroup(
             res.getString(L.ui_where_to_hide),
-            FilterPostScope.entries.map { it.name to it.label },
+            FilterPostScope.entries.map { it.name to modelLabel(it.label) },
             draft.postScope,
         ) { draft.postScope = it }
         FilterOptionGroup(

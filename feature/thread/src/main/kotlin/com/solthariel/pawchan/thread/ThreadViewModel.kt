@@ -7,6 +7,8 @@ import androidx.lifecycle.viewmodel.viewModelFactory
 import com.solthariel.pawchan.domain.filter.ContentFilterStatisticsRepository
 import com.solthariel.pawchan.domain.filter.activeContentFilters
 import com.solthariel.pawchan.domain.library.ThreadLibraryRepository
+import com.solthariel.pawchan.domain.library.followsRollovers
+import com.solthariel.pawchan.domain.library.rolloverKey
 import com.solthariel.pawchan.domain.model.BoardPost
 import com.solthariel.pawchan.domain.model.DomainOutcome
 import com.solthariel.pawchan.domain.model.PostId
@@ -14,7 +16,7 @@ import com.solthariel.pawchan.domain.model.ThreadAddress
 import com.solthariel.pawchan.domain.model.ThreadSnapshot
 import com.solthariel.pawchan.domain.postpreferences.PostPreferencesRepository
 import com.solthariel.pawchan.domain.settings.AppSettingsRepository
-import com.solthariel.pawchan.domain.settings.hiddenPostPlaceholders
+import com.solthariel.pawchan.domain.settings.postVisibilityOptions
 import com.solthariel.pawchan.domain.thread.CachedThreadRepository
 import com.solthariel.pawchan.domain.thread.ReportingThreadRepository
 import com.solthariel.pawchan.domain.thread.ThreadHistoryRepository
@@ -52,6 +54,7 @@ internal class ThreadViewModel(
 
     private val ownPostIds = mutableSetOf<Long>()
     private val library = persistence.library
+    private val settings = persistence.appSettings
     private val watches = persistence.watches
     private val workspaceEvents = persistence.workspaceEvents
     private val visits = ThreadVisitRecorder(address, library, workspaceEvents, environment.nowMillis)
@@ -102,9 +105,10 @@ internal class ThreadViewModel(
             mutableState,
             activeContentRules,
             revealedFilters,
-            persistence.appSettings.hiddenPostPlaceholders(),
-        ) { content, rules, revealed, placeholders -> content.filteredContent(rules, revealed, placeholders) }
-            .flowOn(environment.uiDispatcher)
+            persistence.appSettings.postVisibilityOptions(),
+        ) { content, rules, revealed, visibility ->
+            content.filteredContent(rules, revealed, visibility.showHiddenPosts, visibility.hideSagePosts)
+        }.flowOn(environment.uiDispatcher)
             .stateIn(viewModelScope, SharingStarted.Eagerly, ThreadUiState.Loading)
     override val reports =
         ThreadReportController(
@@ -112,6 +116,23 @@ internal class ThreadViewModel(
             address,
             repository as? ReportingThreadRepository,
         )
+    private val showSnapshot: suspend (ThreadSnapshot, Boolean) -> Unit = { snapshot, favorite ->
+        workspaceEvents?.observe(snapshot)
+        val previous = mutableState.value
+        val own = ownPostIds.toSet()
+        mutableState.value =
+            favorites.decorate(
+                postPreferences.prepare(
+                    withContext(environment.uiDispatcher) {
+                        DomainOutcome
+                            .Success(snapshot)
+                            .toThreadUiState(favorite)
+                            .withPostHistory(previous, own)
+                    },
+                ),
+            )
+    }
+
     override val watcher =
         ThreadWatcherController(
             scope = viewModelScope,
@@ -233,9 +254,49 @@ internal class ThreadViewModel(
                 stored,
                 requestMutex,
                 { mutableState.value as? ThreadUiState.Content },
-                ::showSnapshot,
+                showSnapshot,
             ).actions(::refresh)
         }
+
+    override val rolloverEnabled =
+        settings?.appSettings?.map { state ->
+            val reading = state.behavior.client.reading
+            val key = address.rolloverKey()
+            key in reading.rolloverThreads && key !in reading.disabledRolloverThreads
+        } ?: flowOf(false)
+
+    override val rolloverGloballyEnabled =
+        settings?.appSettings?.map { it.behavior.client.reading.followRollovers } ?: flowOf(false)
+
+    override fun setRollover(enabled: Boolean) {
+        val repo = settings ?: return
+        if (!address.board.followsRollovers()) return
+        viewModelScope.launch {
+            if (enabled) {
+                val subject = (mutableState.value as? ThreadUiState.Content)?.subject
+                val result = library.setFavorite(address, subject, true, environment.nowMillis())
+                if (result is DomainOutcome.Failure) return@launch
+                favorites.refresh()
+            }
+            val key = address.rolloverKey()
+            repo.updateAppSettings { app ->
+                val client = app.behavior.client
+                val reading = client.reading
+                val updated =
+                    reading.copy(
+                        rolloverThreads = reading.rolloverThreads + key,
+                        disabledRolloverThreads =
+                            if (enabled) {
+                                reading.disabledRolloverThreads - key
+                            } else {
+                                reading.disabledRolloverThreads +
+                                    key
+                            },
+                    )
+                app.copy(behavior = app.behavior.copy(client = client.copy(reading = updated)))
+            }
+        }
+    }
 
     override fun setFavorite(favorite: Boolean) = favorites.set(favorite)
 
@@ -292,26 +353,6 @@ internal class ThreadViewModel(
             showSnapshot(snapshot, requireNotNull(previous).isFavorite)
         }
         return update?.poll
-    }
-
-    private suspend fun showSnapshot(
-        snapshot: ThreadSnapshot,
-        favorite: Boolean,
-    ) {
-        workspaceEvents?.observe(snapshot)
-        val previous = mutableState.value
-        val own = ownPostIds.toSet()
-        mutableState.value =
-            favorites.decorate(
-                postPreferences.prepare(
-                    withContext(environment.uiDispatcher) {
-                        DomainOutcome
-                            .Success(snapshot)
-                            .toThreadUiState(favorite)
-                            .withPostHistory(previous, own)
-                    },
-                ),
-            )
     }
 
     companion object {

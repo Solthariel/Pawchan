@@ -56,6 +56,7 @@ internal fun PawchanNavHost(
                     ?.behavior
                     ?.client
                     ?.reading
+                    ?.resume
                     ?.restoreLastScreen == true,
             )
         }
@@ -64,20 +65,15 @@ internal fun PawchanNavHost(
     val navController = rememberNavController(remember { InstantNavigator() })
     val backStackEntry by navController.currentBackStackEntryAsState()
     val destinationRoute = backStackEntry?.destination?.route
-    val currentCatalogRoute =
-        backStackEntry
-            ?.takeIf { destinationRoute == AppRoute.CATALOG }
-            ?.arguments
-            ?.toBoardAddress()
-            ?.let(AppRoute::catalog)
+    val currentCatalogRoute = currentCatalogRoute(backStackEntry)
     val (lastCatalogRoute, selectedForum) = rememberForumSelection(baseRoute, currentCatalogRoute)
     val catalogStates = rememberSaveableStateHolder()
     val archiveOwner = checkNotNull(LocalViewModelStoreOwner.current)
     val boardLists = remember { mutableStateMapOf<String, com.solthariel.pawchan.boards.BoardsListUi>() }
     PrewarmBoardLists(dependencies, archiveOwner, boardLists)
     val lastThreadRoute = rememberLastThreadRoute(navController)
-    // «Каталог» всегда возвращает туда, где читали: выбор форума в «Досках» меняет только список.
-    val bottomActions = bottomActions(navController) { navController.navigateCatalogTab() }
+    val threadsPanelOpen = rememberSaveable { mutableStateOf(false) }
+    val bottomActions = rememberThreadsBottomActions(settings, navController, destinationRoute, threadsPanelOpen)
     BindWorkspaceRoute(navController, workspace?.controller)
     workspace?.let { BindWorkspaceReplyChecks(it) }
     val threadSessions = rememberThreadSessionStores(workspace?.controller)
@@ -97,9 +93,65 @@ internal fun PawchanNavHost(
                 baseRoute,
             )
             if (destinationRoute in THREAD_WORKSPACE_ROUTES) SharedThreadsBar(bottomActions)
+            ThreadsPanelHost(
+                threadsPanelOpen,
+                dependencies,
+                navController,
+                bottomActions,
+                archiveOwner,
+                lastThreadRoute,
+            )
         }
     }
     BindTabNavigation(navController, backStackEntry?.id, destinationRoute, restored)
+}
+
+private fun currentCatalogRoute(entry: androidx.navigation.NavBackStackEntry?): String? =
+    entry
+        ?.takeIf { it.destination.route == AppRoute.CATALOG }
+        ?.arguments
+        ?.toBoardAddress()
+        ?.let(AppRoute::catalog)
+
+@Composable
+private fun rememberThreadsBottomActions(
+    settings: SettingsViewModel,
+    navController: androidx.navigation.NavHostController,
+    destinationRoute: String?,
+    panelOpen: androidx.compose.runtime.MutableState<Boolean>,
+): AppBottomActions {
+    val navigation by settings.app.collectAsStateWithLifecycle()
+    return bottomActions(navController) { navController.navigateCatalogTab() }.copy(onLibraryClick = {
+        if (navigation.behavior.client.reading.navigation.threadsPanel && destinationRoute != AppRoute.LIBRARY) {
+            panelOpen.value = !panelOpen.value
+        } else {
+            navController.navigateTab(AppRoute.LIBRARY)
+        }
+    })
+}
+
+@Composable
+private fun ThreadsPanelHost(
+    open: androidx.compose.runtime.MutableState<Boolean>,
+    dependencies: AppDependencies,
+    navController: androidx.navigation.NavHostController,
+    bottomActions: AppBottomActions,
+    owner: androidx.lifecycle.ViewModelStoreOwner,
+    lastThreadRoute: State<String?>,
+) {
+    val panelStates = rememberSaveableStateHolder()
+    if (open.value) {
+        panelStates.SaveableStateProvider("threads-panel") {
+            ThreadsDrawer(
+                dependencies = dependencies,
+                navController = navController,
+                bottomActions = bottomActions,
+                owner = owner,
+                currentThread = { lastThreadRoute.value?.let(AppRoute::threadAddress) },
+                onClose = { open.value = false },
+            )
+        }
+    }
 }
 
 @Composable

@@ -12,6 +12,7 @@ import com.solthariel.pawchan.core.ui.LocalTextLeadingMultiplier
 import com.solthariel.pawchan.core.ui.PostExpandAction
 import com.solthariel.pawchan.core.ui.PostFooterLayout
 import com.solthariel.pawchan.core.ui.PostSubjectText
+import com.solthariel.pawchan.core.ui.modelLabel
 
 /** Shared body order for a post, regardless of its source. */
 @Composable
@@ -48,7 +49,7 @@ fun PostFooterActions(
     if (replyLabel == null && !limited) return
     PostFooterLayout {
         replyLabel?.let { label ->
-            PostRepliesFooter(label, enabled, onReplies, if (limited) Modifier else Modifier.weight(1f))
+            PostRepliesFooter(modelLabel(label), enabled, onReplies, if (limited) Modifier else Modifier.weight(1f))
         }
         if (limited) PostExpandAction(enabled, onExpand)
     }

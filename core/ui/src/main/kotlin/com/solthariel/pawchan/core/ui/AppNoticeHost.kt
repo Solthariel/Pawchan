@@ -1,5 +1,6 @@
 package com.solthariel.pawchan.core.ui
 
+import android.widget.Toast
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.BoxWithConstraints
@@ -13,7 +14,6 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.systemBarsPadding
 import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.rememberScrollState
-import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.MaterialTheme
@@ -31,10 +31,12 @@ import androidx.compose.runtime.staticCompositionLocalOf
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalAccessibilityManager
+import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.semantics.LiveRegionMode
 import androidx.compose.ui.semantics.liveRegion
 import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.takeOrElse
@@ -173,7 +175,7 @@ private fun AppNoticePill(
     if (notice.actionOnly) {
         Surface(
             modifier = surfaceModifier,
-            shape = CircleShape,
+            shape = PILL_SHAPE,
             color = MaterialTheme.colorScheme.surfaceContainerHighest,
             shadowElevation = 6.dp,
             content = content,
@@ -185,7 +187,7 @@ private fun AppNoticePill(
                 if (notice.compactAction) notice.action?.onClick?.invoke()
             },
             modifier = surfaceModifier,
-            shape = if (notice.compactAction) CircleShape else RoundedCornerShape(24.dp),
+            shape = if (notice.compactAction) PILL_SHAPE else RoundedCornerShape(24.dp),
             color = MaterialTheme.colorScheme.surfaceContainerHighest,
             shadowElevation = 6.dp,
             content = content,
@@ -198,8 +200,17 @@ private fun CompactNoticeContent(
     notice: AppNotice,
     dismiss: () -> Unit,
 ) {
-    Row(Modifier.height(PILL_HEIGHT).padding(horizontal = 18.dp), verticalAlignment = Alignment.CenterVertically) {
-        Text(modelLabel(notice.message), style = MaterialTheme.typography.bodyMedium, maxLines = 1)
+    Row(
+        Modifier.heightIn(min = PILL_HEIGHT).padding(horizontal = 18.dp, vertical = 8.dp),
+        verticalAlignment = Alignment.CenterVertically,
+    ) {
+        Text(
+            modelLabel(notice.message),
+            Modifier.weight(1f, fill = false),
+            style = MaterialTheme.typography.bodyMedium,
+            maxLines = NOTICE_MAX_LINES,
+            overflow = TextOverflow.Ellipsis,
+        )
         notice.action?.let { action ->
             VerticalDivider(
                 Modifier.padding(horizontal = 12.dp).height(16.dp),
@@ -223,7 +234,48 @@ private fun CompactNoticeContent(
     }
 }
 
+/** Короткая однострочная плашка из обработчика события; без окна-хозяина падает на системный Toast. */
+class CompactNotifier internal constructor(
+    private val show: (String, NoticeAction?) -> Unit,
+) {
+    operator fun invoke(
+        message: String,
+        action: NoticeAction? = null,
+    ) = show(message, action)
+}
+
+@Composable
+fun rememberCompactNotifier(): CompactNotifier {
+    val state = LocalAppNotices.current
+    val inset = noticeBottomInset()
+    val context = LocalContext.current
+    return remember(state, inset, context) {
+        CompactNotifier { message, action ->
+            if (state == null) {
+                Toast.makeText(context, message, Toast.LENGTH_SHORT).show()
+            } else {
+                state.show(compactNotice(message, action, inset))
+            }
+        }
+    }
+}
+
+private fun compactNotice(
+    message: String,
+    action: NoticeAction?,
+    inset: Dp,
+): AppNotice =
+    AppNotice(message, action, inset, compactAction = true, onDismiss = {}).apply {
+        timeoutMillis = if (action == null) COMPACT_STATUS_TIMEOUT_MILLIS else COMPACT_ACTION_TIMEOUT_MILLIS
+        actionOnly = true
+    }
+
 private const val COMPACT_STATUS_TIMEOUT_MILLIS = 3_500L
+private const val COMPACT_ACTION_TIMEOUT_MILLIS = 6_000L
+private const val NOTICE_MAX_LINES = 3
 
 /** Компактная плашка одной высоты с диском обновления: на общем уровне совпадают оба их края. */
 private val PILL_HEIGHT = PULL_REFRESH_RADIUS * 2
+
+/** Капсула на одну строку; длинный текст переносится, а не режется многоточием, и углы остаются круглыми. */
+private val PILL_SHAPE = RoundedCornerShape(PILL_HEIGHT / 2)

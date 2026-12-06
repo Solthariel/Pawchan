@@ -8,7 +8,7 @@ import androidx.lifecycle.viewmodel.viewModelFactory
 import com.solthariel.pawchan.domain.filter.ContentFilterRule
 import com.solthariel.pawchan.domain.filter.activeContentFilters
 import com.solthariel.pawchan.domain.model.ThreadAddress
-import com.solthariel.pawchan.domain.settings.DEFAULT_SHOW_HIDDEN_POSTS
+import com.solthariel.pawchan.domain.settings.PostVisibilityOptions
 import com.solthariel.pawchan.domain.thread.ThreadRepository
 import kotlinx.coroutines.CoroutineDispatcher
 import kotlinx.coroutines.Dispatchers
@@ -43,15 +43,15 @@ internal class PostPreviewViewModel(
     rules: Flow<List<ContentFilterRule>> = flowOf(emptyList()),
     initial: PostPreviewState = PostPreviewState(),
     private val presentationDispatcher: CoroutineDispatcher = Dispatchers.Default,
-    showHiddenPosts: Flow<Boolean> = flowOf(DEFAULT_SHOW_HIDDEN_POSTS),
+    postVisibility: Flow<PostVisibilityOptions> = flowOf(PostVisibilityOptions()),
 ) : ViewModel() {
     private val mutableState = MutableStateFlow(initial)
     private var job: Job? = null
     private var loadedTarget: PostPreviewTarget? = null
     private var loadedLocal: ThreadUiState.Content? = null
     val state =
-        combine(mutableState, rules.activeContentFilters(), showHiddenPosts) { raw, filters, placeholders ->
-            raw.withPreviewFilters(filters, placeholders)
+        combine(mutableState, rules.activeContentFilters(), postVisibility) { raw, filters, visibility ->
+            raw.withPreviewFilters(filters, visibility.showHiddenPosts, visibility.hideSagePosts)
         }.flowOn(presentationDispatcher).stateIn(viewModelScope, SharingStarted.Eagerly, initial)
 
     fun load(
@@ -137,12 +137,12 @@ internal class PostPreviewViewModel(
             target: PostPreviewTarget? = null,
             local: ThreadUiState.Content? = null,
             presentationDispatcher: CoroutineDispatcher = Dispatchers.Default,
-            showHiddenPosts: Flow<Boolean> = flowOf(DEFAULT_SHOW_HIDDEN_POSTS),
+            postVisibility: Flow<PostVisibilityOptions> = flowOf(PostVisibilityOptions()),
         ): ViewModelProvider.Factory {
             val initial = target?.let { localPostPreview(it, local) } ?: PostPreviewState()
             return viewModelFactory {
                 initializer {
-                    PostPreviewViewModel(repository, rules, initial, presentationDispatcher, showHiddenPosts)
+                    PostPreviewViewModel(repository, rules, initial, presentationDispatcher, postVisibility)
                 }
             }
         }

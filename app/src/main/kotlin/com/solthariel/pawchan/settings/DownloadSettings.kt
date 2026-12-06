@@ -35,11 +35,12 @@ internal fun downloadGroups(
                         res.getString(L.ui_wi_fi_only),
                         res.getString(L.ui_any_network),
                     ),
-                    value.media.preloadImages.ordinal,
+                    value.media.images.preload.ordinal,
                 ) { index ->
                     update { current ->
                         current.withClient { client ->
-                            client.copy(media = client.media.copy(preloadImages = ImagePreload.entries[index]))
+                            val images = client.media.images.copy(preload = ImagePreload.entries[index])
+                            client.copy(media = client.media.copy(images = images))
                         }
                     }
                 },

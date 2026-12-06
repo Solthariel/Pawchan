@@ -156,7 +156,7 @@ private fun createMediaLoaders(
         mediaDownloadQueue = MediaDownloadQueue(context, settings),
         contentClient = contentClient,
         threadRepository = threadRepository,
-        vocaroo = VocarooNetwork(context.applicationContext, contentClient),
+        vocaroo = VocarooNetwork(contentClient),
     )
 
 internal data class NetworkRepositories(
@@ -175,7 +175,7 @@ internal data class MediaLoaders(
     val mediaDownloadQueue: MediaDownloadQueue,
     val contentClient: OkHttpClient,
     val threadRepository: ThreadRepository? = null,
-    /** Записи Vocaroo: Cronet и журнал; null — обычный клиент медиа (тесты, превью). */
+    /** Записи Vocaroo: свой диспетчер и журнал; null — обычный клиент медиа (тесты, превью). */
     val vocaroo: VocarooNetwork? = null,
 ) {
     val viewer = MediaViewerResources(imageLoader, contentClient)

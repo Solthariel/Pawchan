@@ -3,7 +3,6 @@ package com.solthariel.pawchan.media
 import android.content.Context
 import android.widget.Scroller
 import androidx.compose.animation.core.Animatable
-import androidx.compose.animation.core.LinearEasing
 import androidx.compose.animation.core.VectorConverter
 import androidx.compose.animation.core.tween
 import androidx.compose.runtime.withFrameNanos
@@ -71,15 +70,16 @@ internal class ImageViewerTransitions(
         action: (() -> Unit)?,
     ) {
         hold()
+        if (result == ImageRelease.CLOSE && action != null) {
+            motion.fadeWindow(1f)
+            action()
+            return
+        }
         // Решённый переход записан сразу: касание, пришедшее раньше первого кадра анимации, его не потеряет.
         pendingSteps = if (result == ImageRelease.CLOSE || action == null) 0 else steps
         animation =
             scope.launch {
                 when {
-                    result == ImageRelease.CLOSE && action != null -> {
-                        close(velocity.y, action)
-                    }
-
                     motion.closing -> {
                         restore()
                     }
@@ -94,26 +94,6 @@ internal class ImageViewerTransitions(
                     }
                 }
             }
-    }
-
-    /**
-     * Файл улетает за экран как в эталоне: линейно, со скоростью отпускания, за 150–500 мс;
-     * прозрачность и масштаб доезжают сами, потому что привязаны к сдвигу.
-     */
-    private suspend fun close(
-        velocity: Float,
-        action: () -> Unit,
-    ) {
-        val extent = (motion.viewport.height + motion.viewport.fittedHeight * motion.transform.scale) / 2f
-        val target = if (motion.displacement.y < 0f) -extent - motion.transform.y else extent - motion.transform.y
-        val start = motion.displacement.y
-        val duration = ReferenceMediaMotion.closeDuration(target - start, velocity)
-        motion.fadeWindow(0f)
-        Animatable(0f).animateTo(1f, tween(duration, easing = LinearEasing)) {
-            motion.frame(shift = Offset(0f, start + (target - start) * value), close = true)
-            motion.fadeWindow(value)
-        }
-        action()
     }
 
     private suspend fun restore() {

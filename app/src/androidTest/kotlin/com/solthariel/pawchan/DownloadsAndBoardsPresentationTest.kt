@@ -21,7 +21,6 @@ import com.solthariel.pawchan.boards.BoardsScreen
 import com.solthariel.pawchan.boards.BoardsUiState
 import com.solthariel.pawchan.boards.prepareBoardsList
 import com.solthariel.pawchan.catalog.BoardsActions
-import com.solthariel.pawchan.core.ui.rememberFloatingTopChromeState
 import com.solthariel.pawchan.domain.boards.BoardDirectoryEntry
 import com.solthariel.pawchan.domain.model.BoardAddress
 import com.solthariel.pawchan.domain.model.BoardId
@@ -159,7 +158,7 @@ class DownloadsAndBoardsPresentationTest {
             )
         compose.setContent {
             MaterialTheme {
-                val cache = BoardsPresentationCache(entries, rememberFloatingTopChromeState())
+                val cache = BoardsPresentationCache(entries)
                 key(selected.value) {
                     BoardsScreen(
                         BoardsUiState.Loading,

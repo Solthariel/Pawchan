@@ -1,0 +1,17 @@
+<?xml version='1.0' encoding='utf-8'?>
+<resources>
+    <string name="ui_copy_date_unknown">Päivämäärä tuntematon</string>
+    <string name="ui_copy_size_unknown">Koko tuntematon</string>
+    <string name="ui_copy_size_kb">%1$d KB</string>
+    <string name="ui_copy_unavailable">Ei saatavilla</string>
+    <string name="ui_copy_no_app">Ei sovellusta tiedoston avaamiseen</string>
+    <string name="ui_copy_file_unavailable">Tiedosto ei ole saatavilla</string>
+    <plurals name="ui_minutes_count">
+        <item quantity="one">%1$d minuutti</item>
+        <item quantity="other">%1$d minuuttia</item>
+    </plurals>
+    <plurals name="ui_seconds_count">
+        <item quantity="one">%1$d sekunti</item>
+        <item quantity="other">%1$d sekuntia</item>
+    </plurals>
+</resources>

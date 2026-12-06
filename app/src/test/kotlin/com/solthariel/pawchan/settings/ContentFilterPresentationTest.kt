@@ -31,22 +31,30 @@ class ContentFilterPresentationTest {
     }
 
     @Test
-    fun displayGroupsFourIndependentSwitchesBeforeTextControls() {
+    fun displayGroupsIndependentSwitchesBeforeTextControls() {
         var current = AppSettings(textSize = 15, collapseLines = 17)
         val original = current
         val group = displaySettingsGroup(current) { change -> current = change(current) }
         val switches = group.items.filterIsInstance<SettingsItem.Toggle>()
         val scales = group.items.filterIsInstance<SettingsItem.Scale>()
         assertEquals(
-            listOf("Скрывать стикеры", "Скрывать ответы @monkey", "Выводить скрытые треды", "Выводить скрытые посты"),
+            listOf(
+                "Скрывать стикеры",
+                "Скрывать ответы @monkey",
+                "Скрывать посты с sage",
+                "Выводить скрытые треды",
+                "Выводить скрытые посты",
+            ),
             switches.map { it.title },
         )
         assertEquals(listOf("Размер текста", "Строк до сворачивания"), scales.map { it.title })
         assertEquals(switches + scales, group.items)
-        assertEquals(listOf(false, false, false, true), switches.map { it.checked })
+        assertEquals(listOf(false, false, false, false, true), switches.map { it.checked })
         switches.first().onChange(true)
         switches[1].onChange(true)
         assertEquals(original.copy(hideStickers = true, hideMonkeyReplies = true), current)
+        switches[2].onChange(true)
+        assertTrue(current.behavior.hideSagePosts)
         val beforeText = current
         scales[0].onChange(16)
         scales[1].onChange(AppSettings.NO_COLLAPSE)

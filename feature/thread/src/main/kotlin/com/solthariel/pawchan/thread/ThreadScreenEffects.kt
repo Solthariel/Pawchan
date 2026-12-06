@@ -1,11 +1,11 @@
 package com.solthariel.pawchan.thread
 
-import android.widget.Toast
 import androidx.activity.compose.BackHandler
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.LaunchedEffect
-import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.platform.LocalResources
+import com.solthariel.pawchan.core.ui.rememberCompactNotifier
 import com.solthariel.pawchan.feature.thread.R
 
 @Composable
@@ -15,11 +15,12 @@ internal fun BindThreadScreenEffects(
     actions: ThreadActions,
     exports: ThreadExportActions,
 ) {
+    val notify = rememberCompactNotifier()
     val tools = memory.tools
-    val context = LocalContext.current
+    val resources = LocalResources.current
     LaunchedEffect(content?.address, content?.presentation?.missingThreadNotice) {
         if ((content?.presentation?.missingThreadNotice ?: 0) > 0) {
-            Toast.makeText(context, R.string.thread_not_exists, Toast.LENGTH_SHORT).show()
+            notify(resources.getString(R.string.thread_not_exists))
         }
     }
     DisposableEffect(tools) { onDispose { tools.cancel() } }
@@ -36,7 +37,7 @@ internal fun BindThreadScreenEffects(
             null -> {}
 
             else -> {
-                Toast.makeText(context, shotNotice(context, notice), Toast.LENGTH_SHORT).show()
+                notify(shotNotice(resources, notice))
                 tools.notice = null
             }
         }
@@ -60,12 +61,12 @@ internal fun BindThreadScreenEffects(
 }
 
 private fun shotNotice(
-    context: android.content.Context,
+    resources: android.content.res.Resources,
     notice: String,
 ): String =
     when (notice) {
-        SHOT_MISSING -> context.getString(R.string.shot_capture_missing)
-        SHOT_WIDTH_CHANGED -> context.getString(R.string.shot_width_changed)
-        SHOT_TOO_LARGE -> context.getString(R.string.shot_too_large)
+        SHOT_MISSING -> resources.getString(R.string.shot_capture_missing)
+        SHOT_WIDTH_CHANGED -> resources.getString(R.string.shot_width_changed)
+        SHOT_TOO_LARGE -> resources.getString(R.string.shot_too_large)
         else -> notice
     }

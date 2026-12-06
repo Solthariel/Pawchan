@@ -27,6 +27,7 @@ import com.solthariel.pawchan.core.ui.UiIcon
 import com.solthariel.pawchan.core.ui.UiIconKind
 import com.solthariel.pawchan.core.ui.UiToolbarButton
 import com.solthariel.pawchan.media.LocalMediaRotation
+import com.solthariel.pawchan.media.LocalViewerVideoSpeed
 import com.solthariel.pawchan.media.MediaViewerNavigation
 
 @Composable
@@ -68,7 +69,10 @@ private fun SoundAndSpeed(
         enabled = sound.hasAudio,
         onClick = player::toggleMuted,
     )
-    VideoSpeedButton(sound.speed, player::cycleSpeed)
+    val speedMemory = LocalViewerVideoSpeed.current
+    VideoSpeedButton(sound.speed) {
+        if (speedMemory == null) player.cycleSpeed() else speedMemory.cycle(player)
+    }
 }
 
 @Composable

@@ -68,6 +68,7 @@ internal class ThreadWatchWorker(
                 BackgroundSources(
                     ThreadCheckPassRepository(watchRepository(client, secondary)),
                     watchBoards(client, secondary),
+                    preferences,
                 )
             if (com.solthariel.pawchan.watch.runBackgroundChecks(
                     applicationContext,

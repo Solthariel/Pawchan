@@ -41,9 +41,12 @@ internal fun DisablePlatformDim(restoreDim: Boolean = true) {
     }
 }
 
-/** Полноэкранные окна открываются и закрываются сразу, как разделы настроек: без системной анимации окна. */
+/**
+ * Окно открывается и закрывается сразу, без системной анимации (въезд снизу, затухание).
+ * Полноэкранные окна делают это сами; остальным (например, капче) вызывается внутри содержимого окна.
+ */
 @Composable
-internal fun DisableWindowAnimation() {
+fun DisableWindowAnimation() {
     val window = (LocalView.current.parent as? DialogWindowProvider)?.window
     SideEffect { window?.setWindowAnimations(0) }
 }

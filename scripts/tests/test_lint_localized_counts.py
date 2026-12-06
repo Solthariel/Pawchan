@@ -15,16 +15,27 @@ FORMS = {
     'values-fi': {'one', 'other'}, 'values-ja': {'other'},
 }
 NUMERIC = {
-    'app': {'ui_replies_6b38': 'sd', **dict.fromkeys((
+    'app': {'ui_replies_6b38': 'sd', 'ui_copy_size_kb': 'd', **dict.fromkeys((
         'ui_total_pages', 'ui_show_auto_hidden', 'ui_triggers', 'ui_thread_no',
         'platform_new_replies_to_your_posts_s'), 'd')},
-    'core/ui': {'ui_from_to': 'dd'}, 'feature/applock': {'ui_digits_entered_of': 'dd'},
+    'core/ui': {'ui_from_to': 'dd', **dict.fromkeys(('model_age_minutes', 'model_age_hours', 'model_age_days',
+                                                       'model_age_weeks', 'model_age_months',
+                                                       'model_duration_minutes'), 's'),
+               'model_duration_hours_minutes': 'ss', 'model_error_code': 'ss', 'model_mirror_replies': 'ss',
+               'model_mirror_available': 'sss', 'model_copy_files': 'ss', 'model_replies_label': 's',
+               **dict.fromkeys(('model_unit_khz', 'model_unit_mbps', 'model_unit_kbps', 'model_unit_bits',
+                                'model_unit_ms'), 's'),
+               **dict.fromkeys(('model_hidden_post', 'model_hidden_post_and_replies', 'model_hidden_name',
+                                'model_hidden_similar', 'model_missing_field'), 's')}, 'feature/applock': {'ui_digits_entered_of': 'dd'},
     'feature/composer': dict.fromkeys(('ui_filled', 'ui_color', 'ui_seconds_remaining'), 'd'),
     'feature/thread': dict.fromkeys(('ui_selected', 'ui_report_on_posts', 'ui_sent',
                                      'ui_post_hidden_tap_to_show', 'ui_hidden_comments', 'ui_post_text_sp'), 'd'),
 }
 QUANTITIES = {
-    'app': dict.fromkeys(('number_posts_per_hour', 'watcher_notification_posts', 'board_comment_limit'), 'd'),
+    'app': dict.fromkeys(('number_posts_per_hour', 'watcher_notification_posts', 'board_comment_limit',
+                          'ui_minutes_count', 'ui_seconds_count'), 'd'),
+    'core/ui': dict.fromkeys(('model_age_years', 'model_replies', 'model_new_posts', 'model_new_messages',
+                              'model_deleted_posts'), 'd'),
     'feature/applock': {'ui_retry_in_sec': 'd'}, 'feature/thread': {'ui_collapse_after_lines': 'd'},
     'feature/composer': {'composer_limits': 'sdd'},
 }

@@ -92,4 +92,13 @@
     <string name="shot_capture_missing">投稿はまだ描画されていません。もう一度選択してください。</string>
     <string name="shot_width_changed">画面の幅が変わりました。投稿をもう一度選択してください。</string>
     <string name="shot_too_large">画像が大きすぎます。選択する投稿を減らしてください。</string>
+    <string name="ui_enable_rollover">自動次スレ追跡をオン</string>
+    <string name="ui_disable_rollover">自動次スレ追跡をオフ</string>
+    <string name="ui_search_flag_my">自分の投稿</string>
+    <string name="ui_search_flag_replies">自分への返信</string>
+    <string name="ui_search_flag_attachments">添付ファイルあり</string>
+    <string name="ui_search_flag_deleted">削除済み</string>
+    <string name="ui_search_flag_edited">編集済み</string>
+    <string name="ui_search_flag_new">新着</string>
+    <string name="ui_search_flag_author">スレッド作成者の投稿</string>
 </resources>

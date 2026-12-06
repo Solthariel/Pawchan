@@ -17,6 +17,7 @@ import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.solthariel.pawchan.core.ui.LocalBottomOverlayInset
 import com.solthariel.pawchan.core.ui.LocalTopOverlayInset
+import com.solthariel.pawchan.core.ui.modelLabel
 import com.solthariel.pawchan.domain.settings.AppSettings
 import com.solthariel.pawchan.domain.statistics.UsageMetric
 import com.solthariel.pawchan.domain.statistics.UsageStatisticsRepository
@@ -103,6 +104,8 @@ internal fun UsageStatisticsList(
             .verticalScroll(rememberScrollState())
             .padding(top = LocalTopOverlayInset.current + 12.dp, bottom = LocalBottomOverlayInset.current + 12.dp),
     ) {
-        SettingsValueCard(UsageMetric.entries.map { it.usageLabel() to usageValueText(it, values[it] ?: 0L) })
+        SettingsValueCard(
+            UsageMetric.entries.map { modelLabel(it.usageLabel()) to modelLabel(usageValueText(it, values[it] ?: 0L)) },
+        )
     }
 }

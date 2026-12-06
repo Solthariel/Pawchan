@@ -87,4 +87,13 @@
     <string name="ui_files">Файлов</string>
     <string name="ui_quote">Цитировать</string>
     <string name="ui_this_post">Этот пост</string>
+    <string name="ui_enable_rollover">Включить автоперекат</string>
+    <string name="ui_disable_rollover">Выключить автоперекат</string>
+    <string name="ui_search_flag_my">Мои посты</string>
+    <string name="ui_search_flag_replies">Ответы мне</string>
+    <string name="ui_search_flag_attachments">С вложениями</string>
+    <string name="ui_search_flag_deleted">Удалённые</string>
+    <string name="ui_search_flag_edited">Изменённые</string>
+    <string name="ui_search_flag_new">Новые</string>
+    <string name="ui_search_flag_author">Посты автора треда</string>
 </resources>

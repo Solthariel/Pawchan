@@ -3,6 +3,7 @@ package com.solthariel.pawchan.domain.filter
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertNotNull
 import org.junit.Assert.assertNull
+import org.junit.Assert.assertTrue
 import org.junit.Test
 
 /** Режим «Регулярное выражение»: синтаксис Java с флагами m и i, как на regex101. */
@@ -76,5 +77,12 @@ class RegexFilterTest {
             assertEquals("Условие пустое", contentFilterValidationError(rule))
             assertNull(ranges(rule, "кот"))
         }
+    }
+
+    @Test
+    fun validRegexIsActuallyAppliedToPostText() {
+        val engine = ContentFilterEngine(listOf(regexRule("кот[а-я]+", "собака")))
+        assertTrue(engine.comment(builderBoard, "котёнок и собака") != null)
+        assertNull(engine.comment(builderBoard, "дом"))
     }
 }

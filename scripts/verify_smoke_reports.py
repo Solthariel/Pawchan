@@ -41,9 +41,13 @@ def inspect_file(path, since_ns):
         devices.update(suite_devices)
         for case in cases:
             for tag, key in (('failure', 'failures'), ('error', 'errors'), ('skipped', 'skipped')):
-                if case.find(tag) is not None:
+                node = case.find(tag)
+                if node is not None:
                     actual[key] += 1
-                    issues.append(f"{suite.get('name', '?')}#{case.get('name', '?')}: {tag}")
+                    lines = [line.strip() for line in (node.text or '').splitlines() if line.strip()]
+                    detail = f' ({lines[0]})' if lines else ''
+                    owner = case.get('classname') or suite.get('name', '?')
+                    issues.append(f"{owner}#{case.get('name', '?')}: {tag}{detail}")
         if expected != actual:
             raise ValueError(f'inconsistent suite counts: {suite.get("name", "?")}')
         for key in COUNTS:

@@ -25,6 +25,7 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clipToBounds
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.asImageBitmap
 import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.layout.onSizeChanged
@@ -108,6 +109,7 @@ private fun MediaAttachmentUi.viewerImageModel(pages: ViewerImagePages): ViewerI
         height = dimensions?.height ?: 0,
         thumbnailUrl = thumbnailUrl,
         thumbnailPainter = thumbnailUrl?.let { pages.painters[resolvedMediaUrl(it)] },
+        openingThumbnail = LocalOpeningOrigin.current?.takeIf { it.key == thumbnailKey() }?.bitmap,
     )
 
 @Composable
@@ -165,6 +167,7 @@ private data class ViewerImageModel(
     val height: Int,
     val thumbnailUrl: String?,
     val thumbnailPainter: AsyncImagePainter?,
+    val openingThumbnail: android.graphics.Bitmap?,
 )
 
 @Composable
@@ -178,7 +181,14 @@ private fun ViewerImagePlaceholder(
     var previewFailed by remember(model.originalUrl, model.thumbnailUrl, imageLoader) { mutableStateOf(false) }
     val preview = model.thumbnailPainter
     val previewState = key(preview) { preview?.state?.collectAsState()?.value }
-    if (preview != null && previewState is AsyncImagePainter.State.Success) {
+    if (model.openingThumbnail != null) {
+        Image(
+            bitmap = remember(model.openingThumbnail) { model.openingThumbnail.asImageBitmap() },
+            contentDescription = null,
+            modifier = Modifier.fillMaxSize().mediaTransform(motion),
+            contentScale = ContentScale.Fit,
+        )
+    } else if (preview != null && previewState is AsyncImagePainter.State.Success) {
         Image(preview, null, Modifier.fillMaxSize().mediaTransform(motion), contentScale = ContentScale.Fit)
     } else {
         MediaLoadingImage(
@@ -188,7 +198,8 @@ private fun ViewerImagePlaceholder(
             onState = { previewFailed = it == "coil_failed" || it == "missing_url" },
         )
     }
-    if (originalFailed && previewState !is AsyncImagePainter.State.Success && previewFailed) ImageError(onRetry)
+    val noPreview = model.openingThumbnail == null && previewState !is AsyncImagePainter.State.Success
+    if (originalFailed && noPreview && previewFailed) ImageError(onRetry)
 }
 
 @Composable

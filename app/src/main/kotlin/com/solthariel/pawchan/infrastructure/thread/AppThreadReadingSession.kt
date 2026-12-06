@@ -71,7 +71,7 @@ internal class AppThreadReadingSession(
         address: ThreadAddress,
         position: ThreadReadingPosition,
     ) {
-        if (workspace.readingPreferences.rememberPosition) {
+        if (workspace.readingPreferences.resume.rememberPosition) {
             workspace.reading.position(address, position.postId, position.offset)
         }
     }

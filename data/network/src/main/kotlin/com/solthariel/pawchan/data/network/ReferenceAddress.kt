@@ -23,4 +23,7 @@ internal fun referenceThread(href: String): ThreadAddress? {
 }
 
 private val REFERENCE_PATH =
-    Regex("(?:^|https://(?:2ch\\.su|2ch\\.hk|2ch\\.pm))/([a-zA-Z0-9_]+)/(?:(?:arch/)?res)/(\\d+)\\.html(?:#.*)?$")
+    Regex(
+        "^(?:https://(?:2ch\\.su|2ch\\.hk|2ch\\.pm|2ch\\.org|2ch\\.life))?" +
+            "/([a-zA-Z0-9_]+)/(?:(?:arch/)?res)/(\\d+)\\.html(?:#.*)?$",
+    )

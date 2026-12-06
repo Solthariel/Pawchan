@@ -12,7 +12,6 @@ internal data class ModalLayerEntry(
     val kind: ModalLayerKind,
     val strength: ModalScrimStrength = ModalScrimStrength.STANDARD,
     val panel: ModalPanelGeometry? = null,
-    val replacesPageScrim: Boolean = false,
 )
 
 internal data class ModalPanelGeometry(
@@ -41,9 +40,8 @@ internal class ModalLayerState(
         return index >= 0 && index < entries.lastIndex
     }
 
-    fun pageAlpha(): Float = if (dimPage() && !pageScrimReplaced) entries.first().strength.alpha() else 0f
-
-    val pageScrimReplaced: Boolean get() = entries.any { it.replacesPageScrim }
+    /** The first modal's scrim stays on the page while others open above it, so the page never lightens. */
+    fun pageAlpha(): Float = if (dimPage()) entries.first().strength.alpha() else 0f
 
     fun coveredAlpha(token: Any): Float {
         val index = entries.indexOfFirst { it.token === token }

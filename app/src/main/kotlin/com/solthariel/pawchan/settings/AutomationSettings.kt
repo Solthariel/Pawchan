@@ -15,6 +15,22 @@ internal fun automationGroups(
     return listOf(
         foregroundRefreshGroup(value, change),
         SettingsGroup(
+            "Автоперекат",
+            listOf(
+                rolloverToggle(app, update),
+                SettingsItem.Toggle(
+                    "Оставлять старый тред в избранном",
+                    null,
+                    app.behavior.client.reading.keepOldRolloverFavorite,
+                ) { on ->
+                    update { current ->
+                        current.withClient { it.copy(reading = it.reading.copy(keepOldRolloverFavorite = on)) }
+                    }
+                },
+                SettingsItem.Custom("Треды с автоперекатом") { RolloverThreadsSetting(app, update) },
+            ),
+        ),
+        SettingsGroup(
             "Фоновая проверка",
             listOf(
                 SettingsItem.Toggle(
@@ -24,7 +40,6 @@ internal fun automationGroups(
                 ) { on ->
                     change { it.copy(favorites = on) }
                 },
-                rolloverToggle(app, update),
                 SettingsItem.Toggle(
                     "Проверять ответы мне",
                     "На отслеживаемые посты",
@@ -85,7 +100,7 @@ private fun rolloverToggle(
 ): SettingsItem =
     SettingsItem.Toggle(
         "Следовать за перекатами",
-        "Заменять тред в избранном",
+        "Только выбранные треды из избранного",
         app.behavior.client.reading.followRollovers,
     ) { on ->
         update { current -> current.withClient { it.copy(reading = it.reading.copy(followRollovers = on)) } }

@@ -2,6 +2,7 @@ package com.solthariel.pawchan.data.network
 
 import com.solthariel.pawchan.domain.network.MirrorAvailability
 import com.solthariel.pawchan.domain.network.MirrorObservation
+import com.solthariel.pawchan.domain.settings.ForumConnectionPreferences
 import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.test.StandardTestDispatcher
 import kotlinx.coroutines.test.advanceTimeBy
@@ -56,6 +57,8 @@ class ManualMirrorCheckTest {
                     callbacks.add(host to report)
                     client.newCall(Request.Builder().url("https://$host/index.json").build())
                 }, {}, StandardTestDispatcher(testScheduler))
+            // Turn automatic fallback on before the manual check: changing settings cancels a running check.
+            recovery.configure(ForumConnectionPreferences("2ch.su", automaticFallback = true))
             recovery.checkAvailability()
             runCurrent()
             val auto = recovery.recover("2ch.su")

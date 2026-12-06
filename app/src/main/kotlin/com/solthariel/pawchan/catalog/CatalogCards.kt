@@ -134,6 +134,7 @@ internal fun CatalogThreadUi.toThreadListCardUi(
             ),
         status = ThreadListStatusUi(pinned, closed, endless),
         ageText = age.text,
+        showEmptyPreview = true,
         hiddenText =
             if (hidden) {
                 flags.autoHide?.let { "Автоскрытие: ${it.label}" } ?: "Скрытый тред #$id"

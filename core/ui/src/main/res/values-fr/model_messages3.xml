@@ -1,0 +1,14 @@
+<?xml version='1.0' encoding='utf-8'?>
+<resources>
+    <string name="core_ui_search">Rechercher</string>
+    <string name="core_ui_clear_search">Effacer la recherche</string>
+    <string name="model_mirror_replies">Réponses : %1$s sur %2$s</string>
+    <string name="model_mirror_available">Disponibles : %1$s sur %2$s — vérifié à %3$s</string>
+    <string name="model_copy_files">fichiers %1$s/%2$s</string>
+    <string name="model_replies_label">Réponses : %1$s</string>
+    <string name="model_unit_khz">%1$s kHz</string>
+    <string name="model_unit_mbps">%1$s Mbit/s</string>
+    <string name="model_unit_kbps">%1$s kbit/s</string>
+    <string name="model_unit_bits">%1$s bits</string>
+    <string name="model_unit_ms">%1$s ms</string>
+</resources>

@@ -8,6 +8,7 @@ import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalResources
 import androidx.compose.ui.unit.dp
+import com.solthariel.pawchan.core.ui.modelLabel
 import com.solthariel.pawchan.core.ui.uiChoiceGroup
 import com.solthariel.pawchan.domain.drafts.cropToAspect
 import com.solthariel.pawchan.feature.composer.R
@@ -57,8 +58,9 @@ private fun CropPresetGroup(
                     ImageCropPreset.ORIGINAL -> R.drawable.ic_tool_crop_original
                     else -> null
                 }
+            val label = modelLabel(displayed.label)
             EditorChoiceButton(
-                EditorChoice(displayed.label, icon, displayed.label, selected),
+                EditorChoice(label, icon, label, selected),
                 enabled,
                 Modifier.weight(1f),
             ) {

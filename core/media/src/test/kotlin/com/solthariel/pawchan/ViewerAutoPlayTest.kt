@@ -1,6 +1,7 @@
 package com.solthariel.pawchan
 
 import com.solthariel.pawchan.domain.settings.MediaPreferences
+import com.solthariel.pawchan.domain.settings.VideoAutoplayPreferences
 import com.solthariel.pawchan.media.viewerAutoPlay
 import org.junit.Assert.assertFalse
 import org.junit.Assert.assertTrue
@@ -16,14 +17,14 @@ class ViewerAutoPlayTest {
 
     @Test
     fun aTappedVideoWaitsWhenAutostartOnOpenIsOff() {
-        val preferences = MediaPreferences(playOnOpen = false)
+        val preferences = MediaPreferences(autoplay = VideoAutoplayPreferences(onOpen = false))
         assertFalse(viewerAutoPlay(preferences, afterScroll = false))
         assertTrue(viewerAutoPlay(preferences, afterScroll = true))
     }
 
     @Test
     fun aFlippedVideoWaitsWhenAutostartOnFlipIsOff() {
-        val preferences = MediaPreferences(playAfterScroll = false)
+        val preferences = MediaPreferences(autoplay = VideoAutoplayPreferences(afterScroll = false))
         assertTrue(viewerAutoPlay(preferences, afterScroll = false))
         assertFalse(viewerAutoPlay(preferences, afterScroll = true))
     }

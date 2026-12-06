@@ -23,14 +23,9 @@ import com.solthariel.pawchan.boards.BoardsNavigation
 import com.solthariel.pawchan.boards.BoardsPresentationCache
 import com.solthariel.pawchan.boards.BoardsScreen
 import com.solthariel.pawchan.boards.BoardsViewModel
-import com.solthariel.pawchan.boards.CATEGORY_CHIPS_HEIGHT
-import com.solthariel.pawchan.boards.SOURCE_PICKER_HEIGHT
 import com.solthariel.pawchan.boards.adjacentBoardSourceTab
 import com.solthariel.pawchan.boards.forumSwipeGesture
 import com.solthariel.pawchan.catalog.BoardsActions
-import com.solthariel.pawchan.core.ui.APP_TOP_BAR_HEIGHT
-import com.solthariel.pawchan.core.ui.FloatingTopChromeState
-import com.solthariel.pawchan.core.ui.rememberFloatingTopChromeState
 import com.solthariel.pawchan.domain.boards.BoardDirectoryRepository
 import com.solthariel.pawchan.domain.model.BoardAddress
 import com.solthariel.pawchan.infrastructure.sites.ForumWebLink
@@ -54,8 +49,7 @@ internal fun BoardsRoute(
     boardLists: MutableMap<String, BoardsListUi>,
 ) {
     val sources = dependencies.repositories.boards.sources
-    val chrome = rememberFloatingTopChromeState(APP_TOP_BAR_HEIGHT + SOURCE_PICKER_HEIGHT + CATEGORY_CHIPS_HEIGHT)
-    val presentationCache = remember(chrome, boardLists) { BoardsPresentationCache(boardLists, chrome) }
+    val presentationCache = remember(boardLists) { BoardsPresentationCache(boardLists) }
     val screenStates = rememberSaveableStateHolder()
     val sharedSelection = LocalSelectedForum.current
     var localSelection by rememberSaveable {
@@ -93,7 +87,7 @@ internal fun BoardsRoute(
             }
         }
         if (archiveSelected) {
-            ArchiveDirectoryPlaceholder(picker, bottomActions.onCatalogClick, onForumSwipe, chrome)
+            ArchiveDirectoryPlaceholder(picker, bottomActions.onCatalogClick, onForumSwipe)
         } else {
             key(site.value) {
                 screenStates.SaveableStateProvider(site.value) {
@@ -117,11 +111,10 @@ private fun ArchiveDirectoryPlaceholder(
     picker: @Composable (Modifier) -> Unit,
     onBack: () -> Unit,
     onForumSwipe: (BoardSwipeDirection) -> Unit,
-    chrome: FloatingTopChromeState,
 ) {
     val res = LocalResources.current
 
-    com.solthariel.pawchan.core.ui.FloatingTopChrome(state = chrome, toolbar = {
+    com.solthariel.pawchan.core.ui.FloatingTopChrome(toolbar = {
         com.solthariel.pawchan.settings.SettingsPageToolbar(
             title = res.getString(L.ui_archiver),
             back = onBack,

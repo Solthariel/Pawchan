@@ -21,6 +21,15 @@ internal fun displaySettingsGroup(
                 app.hideMonkeyReplies,
             ) { on -> update { it.copy(hideMonkeyReplies = on) } },
             SettingsItem.Toggle(
+                "Скрывать посты с sage",
+                "Ответы с пометкой sage, кроме OP",
+                app.behavior.hideSagePosts,
+            ) { on ->
+                update { app ->
+                    app.copy(behavior = app.behavior.copy(autohide = app.behavior.autohide.copy(hideSagePosts = on)))
+                }
+            },
+            SettingsItem.Toggle(
                 "Выводить скрытые треды",
                 "Свёрнутые карточки в каталоге",
                 app.behavior.showHiddenThreads,

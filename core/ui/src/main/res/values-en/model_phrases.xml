@@ -1,0 +1,44 @@
+<?xml version='1.0' encoding='utf-8'?>
+<resources>
+    <string name="model_age_minutes">%1$s min ago</string>
+    <string name="model_age_hours">%1$s h ago</string>
+    <string name="model_age_days">%1$s d ago</string>
+    <string name="model_age_weeks">%1$s wk ago</string>
+    <string name="model_age_months">%1$s mo ago</string>
+    <string name="model_duration_minutes">%1$s min</string>
+    <string name="model_duration_hours_minutes">%1$s h %2$s min</string>
+    <string name="model_usage_threads_opened">Threads opened</string>
+    <string name="model_usage_posts_sent">Posts sent</string>
+    <string name="model_usage_threads_created">Threads created</string>
+    <string name="model_usage_replies_received">Replies received</string>
+    <string name="model_usage_images_opened">Images opened</string>
+    <string name="model_usage_videos_opened">Videos opened</string>
+    <string name="model_usage_files_downloaded">Files downloaded</string>
+    <string name="model_usage_time_in_app">Time in app</string>
+    <string name="model_gallery_all">All</string>
+    <string name="model_gallery_images">Images</string>
+    <string name="model_crop_free">Free</string>
+    <string name="model_crop_original">Original</string>
+    <string name="model_upload_calculating">Calculating size…</string>
+    <string name="model_upload_too_large">Total attachment size exceeded</string>
+    <plurals name="model_age_years">
+        <item quantity="one">%1$d yr ago</item>
+        <item quantity="other">%1$d yr ago</item>
+    </plurals>
+    <plurals name="model_replies">
+        <item quantity="one">%1$d reply</item>
+        <item quantity="other">%1$d replies</item>
+    </plurals>
+    <plurals name="model_new_posts">
+        <item quantity="one">%1$d new</item>
+        <item quantity="other">%1$d new</item>
+    </plurals>
+    <plurals name="model_new_messages">
+        <item quantity="one">%1$d new message</item>
+        <item quantity="other">%1$d new messages</item>
+    </plurals>
+    <plurals name="model_deleted_posts">
+        <item quantity="one">%1$d deleted</item>
+        <item quantity="other">%1$d deleted</item>
+    </plurals>
+</resources>

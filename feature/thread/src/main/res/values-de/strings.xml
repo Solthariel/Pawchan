@@ -93,4 +93,13 @@
     <string name="shot_capture_missing">Der Beitrag wurde noch nicht gezeichnet. Wähle ihn erneut aus.</string>
     <string name="shot_width_changed">Die Bildschirmbreite hat sich geändert. Wähle die Beiträge erneut aus.</string>
     <string name="shot_too_large">Screenshot zu groß. Wähle weniger Beiträge aus.</string>
+    <string name="ui_enable_rollover">Automatische Fortsetzung aktivieren</string>
+    <string name="ui_disable_rollover">Automatische Fortsetzung deaktivieren</string>
+    <string name="ui_search_flag_my">Meine Beiträge</string>
+    <string name="ui_search_flag_replies">Antworten an mich</string>
+    <string name="ui_search_flag_attachments">Mit Anhängen</string>
+    <string name="ui_search_flag_deleted">Gelöscht</string>
+    <string name="ui_search_flag_edited">Bearbeitet</string>
+    <string name="ui_search_flag_new">Neu</string>
+    <string name="ui_search_flag_author">Beiträge des Thread-Autors</string>
 </resources>

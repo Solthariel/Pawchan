@@ -12,6 +12,7 @@ import androidx.compose.ui.test.junit4.v2.createComposeRule
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
 import androidx.compose.ui.test.performScrollTo
+import androidx.test.platform.app.InstrumentationRegistry
 import com.solthariel.pawchan.domain.security.AppLockDelay
 import com.solthariel.pawchan.domain.security.appLockDelayChoices
 import com.solthariel.pawchan.security.AppLockSettingsContent
@@ -76,9 +77,13 @@ class SecuritySettingsLayoutRuntimeTest {
                 )
             }
         }
+        val resources = InstrumentationRegistry.getInstrumentation().targetContext.resources
         appLockDelayChoices(AppLockDelay.MINUTE_1).forEach { delay ->
             compose.onNodeWithText("Блокировать после выхода").performClick()
-            compose.onNode(hasText(delay.label) and hasAnyAncestor(isDialog())).performScrollTo().performClick()
+            compose
+                .onNode(hasText(delay.label(resources)) and hasAnyAncestor(isDialog()))
+                .performScrollTo()
+                .performClick()
             compose.runOnIdle { assertEquals(delay, state.value.delay) }
         }
     }

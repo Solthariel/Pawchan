@@ -10,10 +10,11 @@ internal fun ThreadUiState.filteredContent(
     rules: List<ContentFilterRule>,
     revealed: Set<Long> = emptySet(),
     showHiddenPosts: Boolean = DEFAULT_SHOW_HIDDEN_POSTS,
+    hideSagePosts: Boolean = false,
 ): ThreadUiState {
     if (this !is ThreadUiState.Content) return this
     val board = address?.board
-    return if (board == null) this else withContentFilters(board, rules, revealed, showHiddenPosts)
+    return if (board == null) this else withContentFilters(board, rules, revealed, showHiddenPosts, hideSagePosts)
 }
 
 private fun ThreadUiState.Content.withContentFilters(
@@ -21,6 +22,7 @@ private fun ThreadUiState.Content.withContentFilters(
     rules: List<ContentFilterRule>,
     revealed: Set<Long>,
     showHiddenPosts: Boolean,
+    hideSagePosts: Boolean,
 ): ThreadUiState.Content {
     val threadId = address?.thread?.value ?: id
     val engine = ContentFilterEngine(rules, ContentFilterPlace.THREAD)
@@ -35,7 +37,7 @@ private fun ThreadUiState.Content.withContentFilters(
                 .orEmpty(),
             threadId,
         )
-    val filtered = filteredThreadPosts(engine, revealed, showHiddenPosts)
+    val filtered = filteredThreadPosts(engine, revealed, showHiddenPosts, hideSagePosts)
     val filteredPosts = filtered.posts
     return copy(
         posts = filteredPosts,

@@ -42,6 +42,16 @@ internal fun threadsTabsGroup(
     return SettingsGroup(
         res.getString(L.ui_threads),
         listOf(
+            SettingsItem.Toggle(
+                res.getString(L.ui_thread_previews),
+                res.getString(L.ui_thread_previews_description),
+                app.behavior.client.reading.navigation.threadPreviews,
+            ) { enabled -> update { it.withNavigation { navigation -> navigation.copy(threadPreviews = enabled) } } },
+            SettingsItem.Toggle(
+                res.getString(L.ui_threads_panel),
+                res.getString(L.ui_threads_panel_description),
+                app.behavior.client.reading.navigation.threadsPanel,
+            ) { enabled -> update { it.withNavigation { navigation -> navigation.copy(threadsPanel = enabled) } } },
             SettingsItem.Custom(res.getString(L.ui_list_display)) {
                 ThreadsTabsRow(layout) { chosen -> update { it.withThreadsTabs(chosen) } }
             },

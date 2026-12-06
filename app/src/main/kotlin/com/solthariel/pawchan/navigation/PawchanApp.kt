@@ -16,6 +16,7 @@ import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalResources
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.viewmodel.compose.viewModel
+import com.solthariel.pawchan.PawchanApplication
 import com.solthariel.pawchan.archive.ArchiveController
 import com.solthariel.pawchan.archive.ArchiveUpdatePreference
 import com.solthariel.pawchan.archive.BindArchiveNotices
@@ -41,7 +42,7 @@ import com.solthariel.pawchan.infrastructure.MediaLoaders
 import com.solthariel.pawchan.infrastructure.media.MediaPresentationHost
 import com.solthariel.pawchan.media.LocalMediaPreferences
 import com.solthariel.pawchan.media.thumbnail.LocalThumbnailLoader
-import com.solthariel.pawchan.media.video.setVideoStartMuted
+import com.solthariel.pawchan.media.video.LocalMediaVideoRuntime
 import com.solthariel.pawchan.navigation.chrome.LocalBottomBarOrder
 import com.solthariel.pawchan.navigation.chrome.LocalBottomBarTransparency
 import com.solthariel.pawchan.settings.SettingsViewModel
@@ -202,6 +203,9 @@ private fun AppSessionSurface(
                                 LocalPostDisplayPreferences provides rememberPhonePostDisplay(appSettings),
                                 LocalComposerPreferences provides appSettings.behavior.client.composer,
                                 LocalMediaPreferences provides appSettings.behavior.client.media,
+                                LocalMediaVideoRuntime provides
+                                    (LocalContext.current.applicationContext as PawchanApplication)
+                                        .mediaVideoRuntime,
                                 com.solthariel.pawchan.media.LocalMediaViewEvents provides
                                     remember(storage.workspace) { mediaViewEvents(storage.workspace) },
                                 LocalWorkspace provides
@@ -249,7 +253,11 @@ private fun BindAppSettingsEffects(
     }
     LaunchedEffect(
         appSettings.behavior.videoStartMuted,
-    ) { setVideoStartMuted(appSettings.behavior.videoStartMuted) }
+    ) {
+        (context.applicationContext as PawchanApplication)
+            .mediaVideoRuntime
+            .setStartMuted(appSettings.behavior.videoStartMuted)
+    }
     LaunchedEffect(archives, appSettings.behavior.updateSavedCopies) {
         archives.updatesEnabled = appSettings.behavior.updateSavedCopies
         ArchiveUpdatePreference.set(context, appSettings.behavior.updateSavedCopies)

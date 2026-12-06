@@ -94,4 +94,13 @@
     <string name="shot_capture_missing">Il post non è ancora stato visualizzato. Selezionalo di nuovo.</string>
     <string name="shot_width_changed">La larghezza dello schermo è cambiata. Seleziona di nuovo i post.</string>
     <string name="shot_too_large">Immagine troppo grande. Seleziona meno post.</string>
+    <string name="ui_enable_rollover">Attiva continuazione automatica</string>
+    <string name="ui_disable_rollover">Disattiva continuazione automatica</string>
+    <string name="ui_search_flag_my">I miei post</string>
+    <string name="ui_search_flag_replies">Risposte a me</string>
+    <string name="ui_search_flag_attachments">Con allegati</string>
+    <string name="ui_search_flag_deleted">Eliminati</string>
+    <string name="ui_search_flag_edited">Modificati</string>
+    <string name="ui_search_flag_new">Nuovi</string>
+    <string name="ui_search_flag_author">Post dell’autore del thread</string>
 </resources>

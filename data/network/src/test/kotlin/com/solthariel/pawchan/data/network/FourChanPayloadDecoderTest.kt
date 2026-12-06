@@ -24,13 +24,15 @@ class FourChanPayloadDecoderTest {
         val boards =
             requireNotNull(
                 decoder.boards(
-                    """{"boards":[{"board":"g","title":"Technology","ws_board":1},
+                    """{"boards":[{"board":"g","title":"Technology","ws_board":1,"bump_limit":300},
           {"board":"b","title":"Random","ws_board":0},{"board":"../evil","title":"bad"}]}""",
                 ),
             )
         assertEquals(2, boards.size)
         assertEquals(board, boards.first().address)
         assertFalse(boards.first().postingEnabled)
+        assertEquals(300, boards.first().bumpLimit)
+        assertNull(boards.last().bumpLimit)
         assertEquals("Взрослым", boards.last().category)
     }
 

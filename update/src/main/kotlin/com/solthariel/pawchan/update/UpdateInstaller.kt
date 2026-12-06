@@ -12,23 +12,26 @@ internal object UpdateInstaller {
         context: Context,
         apk: File,
     ): Boolean {
-        if (!context.packageManager.canRequestPackageInstalls()) {
-            val permissionIntent =
-                Intent(
-                    Settings.ACTION_MANAGE_UNKNOWN_APP_SOURCES,
-                    "package:${context.packageName}".toUri(),
-                ).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
-            context.startActivity(permissionIntent)
-            return false
-        }
-        val uri = FileProvider.getUriForFile(context, "${context.packageName}.update-files", apk)
-        val installIntent =
-            Intent(Intent.ACTION_VIEW)
-                .setDataAndType(uri, APK_MIME_TYPE)
-                .addFlags(Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_GRANT_READ_URI_PERMISSION)
-        context.startActivity(installIntent)
-        return true
+        val allowed = context.packageManager.canRequestPackageInstalls()
+        context.startActivity(if (allowed) installIntent(context, apk) else permissionIntent(context))
+        return allowed
     }
 
-    private const val APK_MIME_TYPE = "application/vnd.android.package-archive"
+    fun permissionIntent(context: Context): Intent =
+        Intent(
+            Settings.ACTION_MANAGE_UNKNOWN_APP_SOURCES,
+            "package:${context.packageName}".toUri(),
+        ).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
+
+    fun installIntent(
+        context: Context,
+        apk: File,
+    ): Intent {
+        val uri = FileProvider.getUriForFile(context, "${context.packageName}.update-files", apk)
+        return Intent(Intent.ACTION_VIEW)
+            .setDataAndType(uri, APK_MIME_TYPE)
+            .addFlags(Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_GRANT_READ_URI_PERMISSION)
+    }
+
+    internal const val APK_MIME_TYPE = "application/vnd.android.package-archive"
 }

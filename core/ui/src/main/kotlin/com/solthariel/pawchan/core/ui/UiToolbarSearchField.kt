@@ -8,6 +8,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.focus.FocusRequester
 import androidx.compose.ui.focus.focusRequester
 import androidx.compose.ui.graphics.SolidColor
+import androidx.compose.ui.platform.LocalResources
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
 
@@ -18,11 +19,14 @@ fun UiToolbarSearchField(
     onQueryChange: (String) -> Unit,
     focusRequester: FocusRequester,
     modifier: Modifier,
-    placeholder: String = "Поиск",
-    clearDescription: String = "Очистить поиск",
+    placeholder: String? = null,
+    clearDescription: String? = null,
 ) {
-    UiToolbarSearchLayout(modifier, if (query.isNotEmpty()) ({ onQueryChange("") }) else null, clearDescription) {
-        ToolbarSearchInput(query, onQueryChange, focusRequester, placeholder, Modifier.weight(1f))
+    val resources = LocalResources.current
+    val hint = placeholder ?: resources.getString(R.string.core_ui_search)
+    val clear = clearDescription ?: resources.getString(R.string.core_ui_clear_search)
+    UiToolbarSearchLayout(modifier, if (query.isNotEmpty()) ({ onQueryChange("") }) else null, clear) {
+        ToolbarSearchInput(query, onQueryChange, focusRequester, hint, Modifier.weight(1f))
     }
 }
 

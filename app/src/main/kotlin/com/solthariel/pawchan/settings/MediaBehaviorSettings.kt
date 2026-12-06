@@ -3,6 +3,7 @@ package com.solthariel.pawchan.settings
 import com.solthariel.pawchan.domain.settings.AppSettings
 import com.solthariel.pawchan.domain.settings.MediaPreferences
 import com.solthariel.pawchan.domain.settings.VideoCompletion
+import com.solthariel.pawchan.domain.settings.VideoPlaybackSpeed
 
 internal fun mediaBehaviorGroups(
     app: AppSettings,
@@ -16,6 +17,9 @@ internal fun mediaBehaviorGroups(
         SettingsGroup(
             "Галерея и видео",
             listOf(
+                SettingsItem.Toggle("Анимация открытия изображений", null, media.images.animateOpening) { on ->
+                    change { it.copy(images = it.images.copy(animateOpening = on)) }
+                },
                 SettingsItem.Toggle(
                     "Видео без звука",
                     "Плеер запоминает выбор",
@@ -23,11 +27,12 @@ internal fun mediaBehaviorGroups(
                 ) { on ->
                     update { it.copy(behavior = it.behavior.copy(videoStartMuted = on)) }
                 },
-                SettingsItem.Toggle("Автозапуск при открытии", null, media.playOnOpen) { on ->
-                    change { it.copy(playOnOpen = on) }
+                videoStartSpeedChoice(media, change),
+                SettingsItem.Toggle("Автозапуск при открытии", null, media.autoplay.onOpen) { on ->
+                    change { it.copy(autoplay = it.autoplay.copy(onOpen = on)) }
                 },
-                SettingsItem.Toggle("Автозапуск при перелистывании", null, media.playAfterScroll) { on ->
-                    change { it.copy(playAfterScroll = on) }
+                SettingsItem.Toggle("Автозапуск при перелистывании", null, media.autoplay.afterScroll) { on ->
+                    change { it.copy(autoplay = it.autoplay.copy(afterScroll = on)) }
                 },
                 SettingsItem.Toggle(
                     "Позиция треда после галереи",
@@ -60,3 +65,13 @@ internal fun mediaBehaviorGroups(
         ),
     )
 }
+
+private fun videoStartSpeedChoice(
+    media: MediaPreferences,
+    change: ((MediaPreferences) -> MediaPreferences) -> Unit,
+): SettingsItem.Choice =
+    SettingsItem.Choice(
+        "Начальная скорость видео",
+        VideoPlaybackSpeed.entries.map { it.label },
+        media.startSpeed.ordinal,
+    ) { index -> change { it.copy(startSpeed = VideoPlaybackSpeed.entries[index]) } }

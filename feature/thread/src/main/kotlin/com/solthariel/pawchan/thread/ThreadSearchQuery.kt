@@ -1,16 +1,19 @@
 package com.solthariel.pawchan.thread
 
+import androidx.annotation.StringRes
+import com.solthariel.pawchan.feature.thread.R.string as L
+
 internal enum class ThreadSearchFlag(
     val token: String,
-    val title: String,
+    @param:StringRes val title: Int,
 ) {
-    MY("m", "Мои посты"),
-    REPLIES("r", "Ответы мне"),
-    ATTACHMENTS("a", "С вложениями"),
-    DELETED("d", "Удалённые"),
-    EDITED("e", "Изменённые"),
-    NEW("n", "Новые"),
-    OP("op", "Посты автора треда"),
+    MY("m", L.ui_search_flag_my),
+    REPLIES("r", L.ui_search_flag_replies),
+    ATTACHMENTS("a", L.ui_search_flag_attachments),
+    DELETED("d", L.ui_search_flag_deleted),
+    EDITED("e", L.ui_search_flag_edited),
+    NEW("n", L.ui_search_flag_new),
+    OP("op", L.ui_search_flag_author),
 }
 
 internal data class ThreadSearchTerm(
@@ -58,6 +61,12 @@ internal fun matchesThreadSearch(
         if (term.excluded) !found else found
     }
 }
+
+/**
+ * An empty query without a flag lists every visible post. The count is already known, so it is shown at once
+ * instead of waiting for the background search.
+ */
+internal fun visiblePostIds(posts: List<ThreadPostUi>): List<Long> = posts.filter { !it.metadata.hidden }.map { it.id }
 
 private fun ThreadPostUi.matchesFlag(flag: ThreadSearchFlag): Boolean =
     when (flag) {

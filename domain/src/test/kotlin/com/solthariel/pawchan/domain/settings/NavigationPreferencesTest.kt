@@ -24,8 +24,13 @@ class NavigationPreferencesTest {
     }
 
     @Test
-    fun forumSwipeIsOnByDefaultAndNormalizationKeepsTheChoice() {
-        assertEquals(true, NavigationPreferences().forumSwipe)
-        assertEquals(false, NavigationPreferences(forumSwipe = false).normalized().forumSwipe)
+    fun swipeAndPreviewDefaultsAndExplicitChoicesSurviveNormalization() {
+        assertFalse(NavigationPreferences().forumSwipe)
+        assertTrue(NavigationPreferences().threadPreviews)
+        for (choice in listOf(false, true)) {
+            val navigation = NavigationPreferences(forumSwipe = choice, threadPreviews = choice).normalized()
+            assertEquals(choice, navigation.forumSwipe)
+            assertEquals(choice, navigation.threadPreviews)
+        }
     }
 }

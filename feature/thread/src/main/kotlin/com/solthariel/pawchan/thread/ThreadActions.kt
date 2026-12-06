@@ -11,7 +11,22 @@ internal data class ThreadActions(
     val onWatcherToggle: () -> Unit = {},
     /** Открыть ответ; текст (цитата или >>номер) вставляется в форму, null — пустая форма. */
     val onReplyTo: (String?) -> Unit = {},
+    val menu: ThreadMenuActions = ThreadMenuActions(),
+) {
+    val history: ThreadHistoryActions? get() = menu.history
+    val rollover: ThreadRolloverAction get() = menu.rollover
+}
+
+internal data class ThreadMenuActions(
     val history: ThreadHistoryActions? = null,
+    val rollover: ThreadRolloverAction = ThreadRolloverAction(),
+)
+
+internal data class ThreadRolloverAction(
+    val enabled: Boolean = false,
+    /** Ложь, пока автоперекат выключен в общих настройках: пункта в меню тогда нет. */
+    val available: Boolean = true,
+    val toggle: () -> Unit = {},
 )
 
 /** Пункты «Содержимое ›» меню треда, работающие с историей. */

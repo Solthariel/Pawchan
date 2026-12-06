@@ -5,6 +5,7 @@ import androidx.compose.ui.test.junit4.v2.createComposeRule
 import com.solthariel.pawchan.media.video.VideoEngineBackend
 import com.solthariel.pawchan.media.video.VideoEvent
 import com.solthariel.pawchan.media.video.VideoPlaybackStatus
+import com.solthariel.pawchan.media.video.VideoSessionLease
 import com.solthariel.pawchan.media.video.VideoSessionPool
 import com.solthariel.pawchan.media.video.ownedVideoSession
 import org.junit.Assert.assertNotNull
@@ -20,17 +21,63 @@ class VideoSessionPoolRuntimeTest {
         val old = PoolEngine()
         compose.setContent {}
         compose.runOnIdle {
-            VideoSessionPool.clear()
+            val pool = VideoSessionLease(VideoSessionPool())
+            pool.clear()
             try {
-                VideoSessionPool.retain(ownedVideoSession(old, "https://example.test/old"))
-                VideoSessionPool.preload("https://example.test/next") {
+                pool.retain(ownedVideoSession(old, "https://example.test/old"))
+                pool.preload("https://example.test/next") {
                     ownedVideoSession(PoolEngine(), "https://example.test/next")
                 }
                 assertTrue(old.closed)
-                assertNull(VideoSessionPool.take("https://example.test/old"))
-                assertNotNull(VideoSessionPool.take("https://example.test/next")?.first?.also { it.close() })
+                assertNull(pool.take("https://example.test/old"))
+                assertNotNull(pool.take("https://example.test/next")?.first?.also { it.close() })
             } finally {
-                VideoSessionPool.clear()
+                pool.clear()
+            }
+        }
+    }
+
+    @Test fun closingAnotherViewerDoesNotClearTheActiveViewersSpare() {
+        compose.setContent {}
+        compose.runOnIdle {
+            val shared = VideoSessionPool()
+            val first = VideoSessionLease(shared)
+            val second = VideoSessionLease(shared)
+            val engine = PoolEngine()
+            try {
+                first.preload("https://example.test/next") {
+                    ownedVideoSession(engine, "https://example.test/next")
+                }
+                second.clear()
+                assertTrue(!engine.closed)
+                assertNotNull(first.take("https://example.test/next")?.first?.also { it.close() })
+            } finally {
+                first.clear()
+                second.clear()
+            }
+        }
+    }
+
+    @Test fun allViewersTogetherKeepOnlyOneSpare() {
+        compose.setContent {}
+        compose.runOnIdle {
+            val shared = VideoSessionPool()
+            val first = VideoSessionLease(shared)
+            val second = VideoSessionLease(shared)
+            val old = PoolEngine()
+            try {
+                first.preload("https://example.test/old") {
+                    ownedVideoSession(old, "https://example.test/old")
+                }
+                second.preload("https://example.test/next") {
+                    ownedVideoSession(PoolEngine(), "https://example.test/next")
+                }
+                assertTrue(old.closed)
+                assertNull(first.take("https://example.test/old"))
+                assertNotNull(second.take("https://example.test/next")?.first?.also { it.close() })
+            } finally {
+                first.clear()
+                second.clear()
             }
         }
     }
@@ -39,17 +86,18 @@ class VideoSessionPoolRuntimeTest {
         val previous = PoolEngine()
         compose.setContent {}
         compose.runOnIdle {
-            VideoSessionPool.clear()
+            val pool = VideoSessionLease(VideoSessionPool())
+            pool.clear()
             try {
-                VideoSessionPool.preload("https://example.test/next") {
+                pool.preload("https://example.test/next") {
                     ownedVideoSession(PoolEngine(), "https://example.test/next")
                 }
-                VideoSessionPool.retain(ownedVideoSession(previous, "https://example.test/old"))
+                pool.retain(ownedVideoSession(previous, "https://example.test/old"))
                 assertTrue(previous.closed)
-                assertNull(VideoSessionPool.take("https://example.test/old"))
-                assertNotNull(VideoSessionPool.take("https://example.test/next")?.first?.also { it.close() })
+                assertNull(pool.take("https://example.test/old"))
+                assertNotNull(pool.take("https://example.test/next")?.first?.also { it.close() })
             } finally {
-                VideoSessionPool.clear()
+                pool.clear()
             }
         }
     }

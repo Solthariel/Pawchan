@@ -10,6 +10,7 @@ import com.solthariel.pawchan.domain.model.PostId
 import com.solthariel.pawchan.domain.model.PostLink
 import com.solthariel.pawchan.domain.model.PostMetadata
 import com.solthariel.pawchan.domain.model.PostTextRun
+import com.solthariel.pawchan.domain.model.RemoteUrl
 import com.solthariel.pawchan.domain.model.SiteId
 import com.solthariel.pawchan.domain.model.ThreadAddress
 import com.solthariel.pawchan.domain.model.ThreadFlags
@@ -23,64 +24,65 @@ import org.junit.Test
 class ThreadRolloverTest {
     private val old = thread("vg", 1000)
     private val next = thread("vg", 2000)
-    private val rival = thread("vg", 1500)
 
     @Test
-    fun finishedThreadFollowsTheAnnouncedRollover() {
-        val snapshot = snapshot(old, listOf(post(old, 1010, "ПЕРЕКАТ ", next)), closed = true)
-        val best = rolloverCandidates(snapshot).single()
-        assertEquals(next, best.thread)
-        assertTrue(rolloverReady(snapshot, best, bumpLimit = 500))
-    }
-
-    @Test
-    fun earlyRolloverNeedsTheOpOrTwoDifferentPosts() {
-        val filler = List(200) { post(old, 1100L + it, "пост") }
-        val single = snapshot(old, filler + post(old, 1400, "перекат ", next))
-        assertFalse(rolloverReady(single, rolloverCandidates(single).single(), bumpLimit = 500))
-        val byOp = snapshot(old, filler + post(old, 1400, "перекат ", next, op = true))
-        assertTrue(rolloverReady(byOp, rolloverCandidates(byOp).single(), bumpLimit = 500))
-        val twice = snapshot(old, filler + post(old, 1400, "перекат ", next) + post(old, 1401, "Перекатываемся ", next))
-        assertTrue(rolloverReady(twice, rolloverCandidates(twice).single(), bumpLimit = 500))
-        assertTrue(rolloverReady(single, rolloverCandidates(single).single(), bumpLimit = 150))
-    }
-
-    @Test
-    fun competingRolloversPreferTheOpThenMoreMentionsThenTheEarliest() {
-        val first = post(old, 1010, "перекат ", rival)
-        val earliest = snapshot(old, listOf(first, post(old, 1020, "перекат ", next)))
-        assertEquals(listOf(rival, next), rolloverCandidates(earliest).map { it.thread })
-        val op = snapshot(old, listOf(first, post(old, 1020, "перекат ", next, op = true)))
-        assertEquals(next, rolloverCandidates(op).first().thread)
-        val crowd = snapshot(old, listOf(first, post(old, 1020, "перекат ", next), post(old, 1030, "перекат ", next)))
-        assertEquals(next, rolloverCandidates(crowd).first().thread)
-    }
-
-    @Test
-    fun onlyNewerThreadsOfTheSameBoardOutsideBAreTargets() {
-        val posts =
-            listOf(
-                post(old, 1010, "перекат ", thread("vg", 900)),
-                post(old, 1020, "перекат ", thread("v", 3000)),
-                post(old, 1030, "просто ссылка ", next),
+    fun findsReferenceAndFullMirrorUrlWithoutTriggerWord() {
+        val external = PostLink.External(requireNotNull(RemoteUrl.parse("https://2ch.su/vg/res/2000.html")))
+        val urlPost =
+            BoardPost(
+                PostAddress(old, requireNotNull(PostId.parse(1030))),
+                PostContent(
+                    PostDocument(listOf(PostTextRun("Чистокот "), PostTextRun(external.url.value, link = external))),
+                    PostMetadata(null, null, false),
+                ),
+                emptyList(),
             )
+        val snapshot = snapshot(old, listOf(post(old, 1020, "что угодно", next), urlPost))
+        val candidate = rolloverCandidates(snapshot).single()
+        assertEquals(next, candidate)
+    }
+
+    @Test
+    fun ignoresOtherHostsBoardsOlderAndDeletedLinks() {
+        val external = PostLink.External(requireNotNull(RemoteUrl.parse("https://evil.example/vg/res/2000.html")))
+        val bad =
+            BoardPost(
+                PostAddress(old, requireNotNull(PostId.parse(1030))),
+                PostContent(PostDocument(listOf(PostTextRun("x", link = external))), PostMetadata(null, null, false)),
+                emptyList(),
+            )
+        val posts = listOf(post(old, 1010, "x", thread("vg", 900)), post(old, 1020, "x", thread("v", 3000)), bad)
         assertTrue(rolloverCandidates(snapshot(old, posts)).isEmpty())
         assertFalse(thread("b", 1).board.followsRollovers())
         assertTrue(old.board.followsRollovers())
     }
 
     @Test
-    fun newThreadMustContinueTheOldOne() {
-        val previous = snapshot(old, emptyList(), subject = "Факторио тред №12")
-        val sameTopic = snapshot(next, listOf(post(next, 2000, "Новый тред")), subject = "Факторио тред №13")
-        val linksBack = snapshot(next, listOf(post(next, 2000, "Прошлый ", old)), subject = "Другое")
-        val unrelated = snapshot(next, listOf(post(next, 2000, "Привет")), subject = "Котики")
-        val closed = snapshot(next, emptyList(), subject = "Факторио тред №13", closed = true)
-        assertTrue(confirmsRollover(previous, sameTopic, byOriginalPoster = false))
-        assertTrue(confirmsRollover(previous, linksBack, byOriginalPoster = false))
-        assertFalse(confirmsRollover(previous, unrelated, byOriginalPoster = false))
-        assertTrue(confirmsRollover(previous, unrelated, byOriginalPoster = true))
-        assertFalse(confirmsRollover(previous, closed, byOriginalPoster = true))
+    fun waitsForKnownBumpLimit() {
+        val source = snapshot(old, listOf(post(old, 1010, "x", next)))
+        assertFalse(rolloverReady(source, null))
+        assertFalse(rolloverReady(source, 2))
+        assertTrue(rolloverReady(source, 1))
+    }
+
+    @Test
+    fun requiresBothExactNormalizedTitleAndBacklinkFromOpeningPost() {
+        val previous = snapshot(old, emptyList(), subject = "Тред о юниорском фигурном катании № 177")
+        val nextOp = post(next, 2000, "Предыдущий ", old)
+        val matching = snapshot(next, listOf(nextOp), subject = "Тред о юниорском фигурном катании № 178")
+        assertTrue(confirmsRollover(previous, matching))
+        assertFalse(confirmsRollover(previous, snapshot(next, listOf(nextOp), subject = "Другая тема № 178")))
+        val withoutBacklink = snapshot(next, listOf(post(next, 2000, "Привет")), subject = matching.subject.orEmpty())
+        assertFalse(confirmsRollover(previous, withoutBacklink))
+        assertFalse(
+            confirmsRollover(
+                previous,
+                snapshot(next, listOf(post(next, 2001, "ссылка", old)), subject = matching.subject.orEmpty()),
+            ),
+        )
+        assertTrue(sameTopic("Chromium Thread #27", "chromium thread #28"))
+        assertFalse(sameTopic("", ""))
+        assertFalse(sameTopic("Тред 2020 года №1", "Тред 2021 года №2"))
     }
 
     private fun thread(

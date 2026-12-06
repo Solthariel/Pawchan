@@ -13,11 +13,9 @@ import androidx.compose.ui.test.assertIsDisplayed
 import androidx.compose.ui.test.assertIsNotEnabled
 import androidx.compose.ui.test.junit4.v2.createComposeRule
 import androidx.compose.ui.test.onAllNodesWithTag
-import androidx.compose.ui.test.onNodeWithTag
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
 import androidx.compose.ui.text.AnnotatedString
-import androidx.compose.ui.unit.dp
 import com.solthariel.pawchan.core.ui.LocalPostDisplayPreferences
 import com.solthariel.pawchan.core.ui.PostDisplayPreferences
 import com.solthariel.pawchan.domain.model.BoardAddress
@@ -90,7 +88,7 @@ class ThreadCompactDialogsUiTest {
     }
 
     @Test
-    fun openThreadButtonSpansTheCardAndKeepsItsPostTarget() {
+    fun openThreadReplacesTheRepliesLabelAndKeepsItsPostTarget() {
         val address =
             ThreadAddress(
                 BoardAddress(requireNotNull(SiteId.parse("2ch")), requireNotNull(BoardId.parse("b"))),
@@ -120,12 +118,8 @@ class ThreadCompactDialogsUiTest {
                 )
             }
         }
-        val card = compose.onNodeWithTag("preview-active", useUnmergedTree = true).fetchSemanticsNode().boundsInRoot
         val button = compose.onNodeWithText("Открыть тред")
-        val bounds = button.assertIsDisplayed().fetchSemanticsNode().boundsInRoot
-        val inset = with(compose.density) { 16.dp.toPx() }
-        assertEquals(inset, bounds.left - card.left, 1f)
-        assertEquals(inset, card.right - bounds.right, 1f)
+        button.assertIsDisplayed()
         button.performClick()
         compose.runOnIdle { assertEquals(address to 11L, opened) }
     }

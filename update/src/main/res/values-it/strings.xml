@@ -9,4 +9,5 @@
     <string name="update_not_configured">L\'indirizzo del server degli aggiornamenti non è ancora configurato.</string>
     <string name="update_error">Impossibile verificare o scaricare l’aggiornamento.</string>
     <string name="update_permission">Consenti l’installazione degli aggiornamenti e premi di nuovo “Installa”.</string>
+    <string name="update_direct_download_notice">L’APK viene scaricato direttamente da GitHub, ignorando i controlli dello store.</string>
 </resources>

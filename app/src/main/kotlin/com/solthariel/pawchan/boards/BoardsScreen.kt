@@ -23,14 +23,11 @@ import androidx.compose.ui.res.stringResource
 import com.solthariel.pawchan.R
 import com.solthariel.pawchan.catalog.BoardsActions
 import com.solthariel.pawchan.catalog.CatalogError
-import com.solthariel.pawchan.core.ui.APP_TOP_BAR_HEIGHT
 import com.solthariel.pawchan.core.ui.BidirectionalPullRefreshBox
-import com.solthariel.pawchan.core.ui.FloatingTopChromeState
 import com.solthariel.pawchan.core.ui.LoadErrorPane
 import com.solthariel.pawchan.core.ui.PageLoadingIndicator
 import com.solthariel.pawchan.core.ui.TransientNotice
 import com.solthariel.pawchan.core.ui.overlayPullRefreshOptions
-import com.solthariel.pawchan.core.ui.rememberFloatingTopChromeState
 import com.solthariel.pawchan.domain.boards.BoardDirectoryEntry
 import com.solthariel.pawchan.domain.boards.resolveBoardAddressSearch
 import com.solthariel.pawchan.domain.model.BoardAddress
@@ -54,9 +51,6 @@ internal fun BoardsScreen(
     var category by rememberSaveable(address.site.value) { mutableStateOf("") }
     var invalidAttempt by remember { mutableLongStateOf(0L) }
     val listCache = presentationCache?.entries ?: remember { mutableMapOf<String, BoardsListUi>() }
-    val fallbackChrome =
-        rememberFloatingTopChromeState(APP_TOP_BAR_HEIGHT + SOURCE_PICKER_HEIGHT + CATEGORY_CHIPS_HEIGHT)
-    val chrome = presentationCache?.chrome ?: fallbackChrome
     val focus = LocalFocusManager.current
     val keyboard = LocalSoftwareKeyboardController.current
     val boards = (state as? BoardsUiState.Content)?.boards.orEmpty()
@@ -73,7 +67,7 @@ internal fun BoardsScreen(
         state is BoardsUiState.Loading ||
             (state as? BoardsUiState.Content)?.isRefreshing == true ||
             (state as? BoardsUiState.Error)?.isRefreshing == true
-    com.solthariel.pawchan.core.ui.FloatingTopChrome(state = chrome, toolbar = {
+    com.solthariel.pawchan.core.ui.FloatingTopChrome(toolbar = {
         BoardsSearchHeader(
             state = BoardsSearchBarState(query, invalidQuery, refreshing),
             invalidAttempt = invalidAttempt,
@@ -313,5 +307,4 @@ private fun openBoardsAddress(
 
 internal class BoardsPresentationCache(
     val entries: MutableMap<String, BoardsListUi>,
-    val chrome: FloatingTopChromeState,
 )

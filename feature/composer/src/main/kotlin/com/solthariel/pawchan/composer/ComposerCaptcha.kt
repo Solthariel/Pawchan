@@ -1,9 +1,11 @@
 package com.solthariel.pawchan.composer
 
+import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.aspectRatio
 import androidx.compose.foundation.layout.fillMaxSize
@@ -12,19 +14,22 @@ import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.lazy.grid.GridCells
 import androidx.compose.foundation.lazy.grid.LazyVerticalGrid
+import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.Card
 import androidx.compose.material3.CardDefaults
 import androidx.compose.runtime.Composable
-import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.draw.alpha
+import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.layout.ContentScale
+import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.res.stringResource
-import androidx.compose.ui.semantics.clearAndSetSemantics
+import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import coil3.ImageLoader
 import coil3.compose.AsyncImage
-import com.solthariel.pawchan.core.ui.PageLoadingIndicator
+import com.solthariel.pawchan.core.ui.skeletonShade
 import com.solthariel.pawchan.domain.posting.EmojiCaptchaOption
 import com.solthariel.pawchan.feature.composer.R
 import androidx.compose.foundation.lazy.grid.itemsIndexed as gridItemsIndexed
@@ -35,56 +40,77 @@ internal fun ComposerCaptcha(
     progress: ComposerProgressState,
     imageLoader: ImageLoader,
     actions: NewThreadCaptchaActions,
-    snapshot: Boolean = false,
 ) {
     val expired = rememberCaptchaRemainingSeconds(state) == 0L
-    val hideSnapshot = snapshot && (!progress.captchaLoading || expired)
     if (state.challenge != null) {
-        Box(Modifier.fillMaxWidth(), contentAlignment = Alignment.Center) {
-            Column(
+        Column(Modifier.fillMaxWidth(), verticalArrangement = Arrangement.spacedBy(CAPTCHA_SECTION_GAP)) {
+            val selecting = progress.captchaSelecting || expired
+            ComposerEmojiChallenge(
+                ComposerCaptchaPresentation(state, progress.copy(captchaSelecting = selecting)),
+                imageLoader,
+                actions.onEmojiSelected,
+            )
+        }
+    }
+}
+
+/**
+ * A still skeleton with the exact geometry of a challenge. It stands in whenever the challenge is missing
+ * (loading, refreshing, rejected, waiting for the answer), so the dialog never changes size and nothing blinks.
+ */
+@Composable
+internal fun ComposerCaptchaPlaceholder(rows: Int = CAPTCHA_MIN_ROWS) {
+    val shade = skeletonShade()
+    val description = stringResource(R.string.ui_loading_captcha)
+    BoxWithConstraints(
+        Modifier
+            .fillMaxWidth()
+            .testTag(CAPTCHA_PLACEHOLDER_TAG)
+            .semantics { contentDescription = description },
+    ) {
+        // Read once here: nested Column and Box scopes cannot see the maxWidth of this BoxWithConstraints.
+        val width = maxWidth
+        Column(verticalArrangement = Arrangement.spacedBy(CAPTCHA_SECTION_GAP)) {
+            Box(
                 Modifier
                     .fillMaxWidth()
-                    .alpha(
-                        if (hideSnapshot) {
-                            0f
-                        } else if (progress.captchaLoading) {
-                            CAPTCHA_REFRESH_ALPHA
-                        } else {
-                            1f
-                        },
-                    ).then(if (hideSnapshot) Modifier.clearAndSetSemantics { } else Modifier),
-                verticalArrangement = Arrangement.spacedBy(12.dp),
+                    .height(captchaImageHeight(width))
+                    .background(shade, RoundedCornerShape(CAPTCHA_IMAGE_CORNER)),
+            )
+            Column(
+                Modifier.fillMaxWidth().height(captchaGridHeight(width, rows)),
+                verticalArrangement = Arrangement.spacedBy(CAPTCHA_GAP_DP.dp),
             ) {
-                ComposerEmojiChallenge(
-                    ComposerCaptchaPresentation(
-                        state,
-                        progress.copy(captchaSelecting = progress.captchaSelecting || expired || snapshot),
-                    ),
-                    imageLoader,
-                    actions.onEmojiSelected,
-                )
-            }
-            if (progress.captchaLoading) {
-                PageLoadingIndicator(description = stringResource(R.string.ui_loading_captcha), size = 32.dp)
+                repeat(rows) { CaptchaPlaceholderRow(shade) }
             }
         }
     }
 }
 
-/** Keep the same geometry when the first load or a later request fails. */
 @Composable
-internal fun ComposerCaptchaPlaceholder(loading: Boolean) {
-    BoxWithConstraints(Modifier.fillMaxWidth()) {
-        val imageHeight = (maxWidth / CAPTCHA_IMAGE_ASPECT).coerceAtMost(160.dp)
-        val gap = CAPTCHA_GAP_DP.dp
-        val cell = (maxWidth - gap * (CAPTCHA_COLUMNS - 1)) / CAPTCHA_COLUMNS
-        Box(
-            Modifier.fillMaxWidth().height(imageHeight + 12.dp + cell * 2 + gap),
-            contentAlignment = Alignment.Center,
-        ) {
-            if (loading) PageLoadingIndicator(description = stringResource(R.string.ui_loading_captcha), size = 32.dp)
+private fun CaptchaPlaceholderRow(shade: Color) {
+    Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(CAPTCHA_GAP_DP.dp)) {
+        repeat(CAPTCHA_COLUMNS) {
+            Box(Modifier.weight(1f).aspectRatio(1f).background(shade, RoundedCornerShape(CAPTCHA_CELL_CORNER)))
         }
     }
+}
+
+/** Rows of the option grid; a challenge is at least two rows tall even when the server sends fewer options. */
+internal fun captchaRows(options: Int): Int {
+    val needed = (options + CAPTCHA_COLUMNS - 1) / CAPTCHA_COLUMNS
+    return needed.coerceAtLeast(CAPTCHA_MIN_ROWS)
+}
+
+private fun captchaImageHeight(width: Dp): Dp = (width / CAPTCHA_IMAGE_ASPECT).coerceAtMost(CAPTCHA_IMAGE_MAX_HEIGHT)
+
+private fun captchaGridHeight(
+    width: Dp,
+    rows: Int,
+): Dp {
+    val gap = CAPTCHA_GAP_DP.dp
+    val cell = (width - gap * (CAPTCHA_COLUMNS - 1)) / CAPTCHA_COLUMNS
+    return cell * rows + gap * (rows - 1).coerceAtLeast(0)
 }
 
 @Composable
@@ -100,7 +126,7 @@ private fun ComposerEmojiChallenge(
             imageLoader = imageLoader,
             contentDescription = stringResource(R.string.captcha_image),
             contentScale = ContentScale.Fit,
-            modifier = Modifier.fillMaxWidth().height((maxWidth / CAPTCHA_IMAGE_ASPECT).coerceAtMost(160.dp)),
+            modifier = Modifier.fillMaxWidth().height(captchaImageHeight(maxWidth)),
         )
     }
     CaptchaOptionsGrid(state.data.keyboard, imageLoader, !state.selectionEnabled, onEmojiSelected)
@@ -117,15 +143,14 @@ private fun CaptchaOptionsGrid(
     val stableColors =
         colors.copy(disabledContainerColor = colors.containerColor, disabledContentColor = colors.contentColor)
     BoxWithConstraints(Modifier.fillMaxWidth()) {
-        val rows = ((options.size + CAPTCHA_COLUMNS - 1) / CAPTCHA_COLUMNS).coerceAtLeast(2)
+        val rows = captchaRows(options.size)
         val gap = CAPTCHA_GAP_DP.dp
-        val cellSize = (maxWidth - gap * (CAPTCHA_COLUMNS - 1)) / CAPTCHA_COLUMNS
         LazyVerticalGrid(
             columns = GridCells.Fixed(CAPTCHA_COLUMNS),
             modifier =
                 Modifier
                     .fillMaxWidth()
-                    .height(cellSize * rows + gap * (rows - 1).coerceAtLeast(0)),
+                    .height(captchaGridHeight(maxWidth, rows)),
             horizontalArrangement = Arrangement.spacedBy(gap),
             verticalArrangement = Arrangement.spacedBy(gap),
             userScrollEnabled = false,
@@ -172,8 +197,13 @@ private fun EmojiImage(
     )
 }
 
-private const val CAPTCHA_REFRESH_ALPHA = 0.4f
+internal const val CAPTCHA_PLACEHOLDER_TAG = "captcha-placeholder"
 private const val CAPTCHA_COLUMNS = 4
+private const val CAPTCHA_MIN_ROWS = 2
 private const val CAPTCHA_GAP_DP = 8
+private val CAPTCHA_SECTION_GAP = 12.dp
+private val CAPTCHA_IMAGE_MAX_HEIGHT = 160.dp
+private val CAPTCHA_IMAGE_CORNER = 8.dp
+private val CAPTCHA_CELL_CORNER = 12.dp
 
 private const val CAPTCHA_IMAGE_ASPECT = 3f

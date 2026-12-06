@@ -9,4 +9,5 @@
     <string name="update_not_configured">Päivityspalvelimen osoitetta ei ole vielä määritetty.</string>
     <string name="update_error">Päivityksen tarkistaminen tai lataaminen epäonnistui.</string>
     <string name="update_permission">Salli päivitysten asennus ja paina ”Asenna” uudelleen.</string>
+    <string name="update_direct_download_notice">APK ladataan suoraan GitHubista ohittaen sovelluskaupan tarkistukset.</string>
 </resources>

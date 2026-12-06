@@ -1,0 +1,21 @@
+<?xml version='1.0' encoding='utf-8'?>
+<resources>
+    <string name="ui_copy_date_unknown">Дата неизвестна</string>
+    <string name="ui_copy_size_unknown">Размер неизвестен</string>
+    <string name="ui_copy_size_kb">%1$d КБ</string>
+    <string name="ui_copy_unavailable">Недоступен</string>
+    <string name="ui_copy_no_app">Нет приложения для открытия файла</string>
+    <string name="ui_copy_file_unavailable">Файл недоступен</string>
+    <plurals name="ui_minutes_count">
+        <item quantity="one">%1$d минут</item>
+        <item quantity="few">%1$d минут</item>
+        <item quantity="many">%1$d минут</item>
+        <item quantity="other">%1$d минут</item>
+    </plurals>
+    <plurals name="ui_seconds_count">
+        <item quantity="one">%1$d секунд</item>
+        <item quantity="few">%1$d секунд</item>
+        <item quantity="many">%1$d секунд</item>
+        <item quantity="other">%1$d секунд</item>
+    </plurals>
+</resources>

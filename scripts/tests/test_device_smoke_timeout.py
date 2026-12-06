@@ -71,6 +71,12 @@ class DeviceSmokeCommandTest(unittest.TestCase):
         self.assertNotEqual(result.returncode, 0)
         self.assertNotIn(b'DEVICE SMOKE: PASS', result.stdout)
 
+    def test_failed_gradle_prints_failing_test_names_from_reports(self):
+        result, _ = self.invoke(1, 'failure')
+        self.assertNotEqual(result.returncode, 0)
+        self.assertNotIn(b'DEVICE SMOKE: PASS', result.stdout)
+        self.assertIn(b'test#one: failure (AssumptionViolatedException)', result.stderr)
+
     def test_green_gradle_with_failed_or_missing_reports_never_prints_pass(self):
         for status in ('failure', 'missing'):
             with self.subTest(status=status):

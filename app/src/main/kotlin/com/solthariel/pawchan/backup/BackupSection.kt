@@ -1,14 +1,17 @@
 package com.solthariel.pawchan.backup
 
+import androidx.annotation.StringRes
+import com.solthariel.pawchan.R.string as L
+
 internal enum class BackupSection(
-    val label: String,
+    @param:StringRes val label: Int,
 ) {
-    SETTINGS("Настройки"),
-    FAVORITES("Избранное"),
-    FILTERS("Правила автоскрытия"),
-    HIDDEN("Скрытые треды"),
-    HISTORY("История посещений"),
-    OWN_POSTS("Свои посты и ответы"),
+    SETTINGS(L.ui_backup_settings),
+    FAVORITES(L.ui_backup_favorites),
+    FILTERS(L.ui_backup_filters),
+    HIDDEN(L.ui_backup_hidden_threads),
+    HISTORY(L.ui_backup_visit_history),
+    OWN_POSTS(L.ui_backup_own_posts),
 }
 
 internal val DEFAULT_BACKUP_SECTIONS =

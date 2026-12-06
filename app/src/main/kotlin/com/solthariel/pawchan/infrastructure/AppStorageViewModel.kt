@@ -58,7 +58,9 @@ internal class AppStorageViewModel private constructor(
     val filterStatistics: ContentFilterStatisticsRepository = filterStore
     val postPreferences: PostPreferencesRepository = settings
     val drafts = ComposerDraftCoordinator.create(viewModelScope, FileComposerDraftRepository(draftsDirectory))
-    val library: ThreadLibraryRepository = storage.library
+    val library: ThreadLibraryRepository =
+        com.solthariel.pawchan.library
+            .RolloverAwareLibrary(storage.library, settings)
     val watches: ThreadWatchRepository = storage.watches
 
     override fun onCleared() {

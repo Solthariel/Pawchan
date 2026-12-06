@@ -9,4 +9,5 @@
     <string name="update_not_configured">Адрес сервера обновлений ещё не настроен.</string>
     <string name="update_error">Не удалось проверить или загрузить обновление.</string>
     <string name="update_permission">Разрешите установку обновлений и нажмите «Установить» ещё раз.</string>
+    <string name="update_direct_download_notice">APK загружается напрямую с GitHub в обход проверок каталога приложений.</string>
 </resources>

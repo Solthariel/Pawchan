@@ -65,7 +65,7 @@ private fun LockEnabledControls(
     SettingsItemRow(
         SettingsItem.Choice(
             res.getString(L.ui_lock_after_exit),
-            delays.map { it.label },
+            delays.map { it.label(res) },
             delays.indexOf(state.delay),
         ) { onDelay(delays[it]) },
     )

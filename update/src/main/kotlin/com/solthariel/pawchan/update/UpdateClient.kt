@@ -38,23 +38,25 @@ internal class UpdateClient(
         }
     }
 
-    private fun requireHttpsUrl(value: String): HttpUrl {
-        val url = value.toHttpUrlOrNull()
-        check(url != null && url.isHttps) { "Update URL must use HTTPS" }
-        return url
-    }
-
-    private fun resolveHttpsUrl(
-        base: HttpUrl,
-        value: String,
-    ): HttpUrl {
-        val normalized = if (value.startsWith("//")) "https:$value" else value
-        val resolved = normalized.toHttpUrlOrNull() ?: base.resolve(normalized)
-        check(resolved != null && resolved.isHttps) { "Update resource URL must use HTTPS" }
-        return resolved
-    }
-
     override fun close() {
         transport.close()
     }
+}
+
+/** The manifest address is configured at build time; anything but absolute HTTPS is refused. */
+internal fun requireHttpsUrl(value: String): HttpUrl {
+    val url = value.toHttpUrlOrNull()
+    check(url != null && url.isHttps) { "Update URL must use HTTPS" }
+    return url
+}
+
+/** APK and changelog addresses come from the manifest: relative to it, protocol-relative or absolute HTTPS. */
+internal fun resolveHttpsUrl(
+    base: HttpUrl,
+    value: String,
+): HttpUrl {
+    val normalized = if (value.startsWith("//")) "https:$value" else value
+    val resolved = normalized.toHttpUrlOrNull() ?: base.resolve(normalized)
+    check(resolved != null && resolved.isHttps) { "Update resource URL must use HTTPS" }
+    return resolved
 }

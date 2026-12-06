@@ -93,4 +93,13 @@
     <string name="shot_capture_missing">The post hasn’t been drawn yet. Select it again.</string>
     <string name="shot_width_changed">Screen width changed. Select the posts again.</string>
     <string name="shot_too_large">Screenshot too large. Select fewer posts.</string>
+    <string name="ui_enable_rollover">Enable automatic rollover</string>
+    <string name="ui_disable_rollover">Disable automatic rollover</string>
+    <string name="ui_search_flag_my">My posts</string>
+    <string name="ui_search_flag_replies">Replies to me</string>
+    <string name="ui_search_flag_attachments">With attachments</string>
+    <string name="ui_search_flag_deleted">Deleted</string>
+    <string name="ui_search_flag_edited">Edited</string>
+    <string name="ui_search_flag_new">New</string>
+    <string name="ui_search_flag_author">Thread author’s posts</string>
 </resources>

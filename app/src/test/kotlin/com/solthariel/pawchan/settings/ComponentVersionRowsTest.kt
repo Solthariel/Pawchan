@@ -10,7 +10,7 @@ class ComponentVersionRowsTest {
     }
 
     @Test fun blankLinesAreSkippedAndALineWithoutVersionKeepsItsName() {
-        val rows = componentVersionRows("\n  Kotlin 2.2.10  \n\nCronet\n")
-        assertEquals(listOf("Kotlin" to "2.2.10", "Cronet" to ""), rows)
+        val rows = componentVersionRows("\n  Kotlin 2.2.10  \n\nOkHttp\n")
+        assertEquals(listOf("Kotlin" to "2.2.10", "OkHttp" to ""), rows)
     }
 }

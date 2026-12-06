@@ -1,5 +1,6 @@
 package com.solthariel.pawchan.data.preferences
 
+import androidx.datastore.preferences.core.booleanPreferencesKey
 import androidx.datastore.preferences.core.emptyPreferences
 import androidx.datastore.preferences.core.intPreferencesKey
 import androidx.datastore.preferences.core.mutablePreferencesOf
@@ -10,20 +11,27 @@ import com.solthariel.pawchan.domain.settings.ClientPreferences
 import com.solthariel.pawchan.domain.settings.ComposerField
 import com.solthariel.pawchan.domain.settings.ComposerPreferences
 import com.solthariel.pawchan.domain.settings.ImageEncodingDefaults
+import com.solthariel.pawchan.domain.settings.ImagePreferences
 import com.solthariel.pawchan.domain.settings.MediaPreferences
 import com.solthariel.pawchan.domain.settings.NavigationPreferences
 import com.solthariel.pawchan.domain.settings.ReadingPreferences
+import com.solthariel.pawchan.domain.settings.ReadingResumePreferences
 import com.solthariel.pawchan.domain.settings.ReencodeFormat
 import com.solthariel.pawchan.domain.settings.UploadNameMode
 import com.solthariel.pawchan.domain.settings.UploadNaming
+import com.solthariel.pawchan.domain.settings.VideoAutoplayPreferences
 import com.solthariel.pawchan.domain.settings.VideoCompletion
+import com.solthariel.pawchan.domain.settings.VideoPlaybackSpeed
 import org.junit.Assert.assertEquals
+import org.junit.Assert.assertFalse
 import org.junit.Test
 
 class ClientPreferencesStoreTest {
     @Test
     fun oldInstallKeepsCompatibleDefaults() {
-        assertEquals(ClientPreferences(), emptyPreferences().readClientPreferences())
+        val restored = emptyPreferences().readClientPreferences()
+        assertEquals(ClientPreferences(), restored)
+        assertFalse(restored.connection.automaticFallback)
     }
 
     @Test
@@ -53,21 +61,51 @@ class ClientPreferencesStoreTest {
                                 reencoding = ImageEncodingDefaults(ReencodeFormat.PNG, 72, 4),
                             ),
                     ),
-                media = MediaPreferences(false, true, VideoCompletion.REPEAT, true, true, playOnOpen = false),
+                media =
+                    MediaPreferences(
+                        autoplay = VideoAutoplayPreferences(onOpen = false, afterScroll = false),
+                        syncThreadPosition = true,
+                        completion = VideoCompletion.REPEAT,
+                        clearCacheOnExit = true,
+                        preloadVideo = true,
+                        images = ImagePreferences(animateOpening = false),
+                        startSpeed = VideoPlaybackSpeed.ONE_THREE_QUARTERS,
+                    ),
                 reading =
                     ReadingPreferences(
-                        false,
-                        false,
-                        NavigationPreferences(35, 60, forumSwipe = false),
-                        followRollovers = false,
+                        resume = ReadingResumePreferences(false, false),
+                        navigation = NavigationPreferences(35, 60, forumSwipe = false),
+                        followRollovers = true,
+                        rolloverThreads = setOf("dvach/sp/3363278", "4chan/g/123"),
+                        disabledRolloverThreads = setOf("4chan/g/123"),
+                        keepOldRolloverFavorite = true,
                     ),
                 connection =
                     com.solthariel.pawchan.domain.settings
-                        .ForumConnectionPreferences("2ch.org"),
+                        .ForumConnectionPreferences("2ch.org", automaticFallback = true),
             )
         val stored = mutablePreferencesOf()
         stored.writeClientPreferences(expected)
         assertEquals(expected, stored.readClientPreferences())
+    }
+
+    @Test
+    fun storedAutomaticFallbackFalseStaysDisabled() {
+        val stored = mutablePreferencesOf(booleanPreferencesKey("forum_auto_mirror") to false)
+        assertEquals(false, stored.readClientPreferences().connection.automaticFallback)
+    }
+
+    @Test
+    fun unknownVideoSpeedFallsBackToNormal() {
+        val saved = mutablePreferencesOf(stringPreferencesKey("media_video_start_speed") to "FUTURE")
+        assertEquals(VideoPlaybackSpeed.NORMAL, saved.readClientPreferences().media.startSpeed)
+    }
+
+    @Test
+    fun oldGlobalSettingDoesNotEnableNewRollover() {
+        val old = mutablePreferencesOf(booleanPreferencesKey("reading_follow_rollovers") to true)
+        assertEquals(false, old.readClientPreferences().reading.followRollovers)
+        assertEquals(emptySet<String>(), old.readClientPreferences().reading.rolloverThreads)
     }
 
     @Test

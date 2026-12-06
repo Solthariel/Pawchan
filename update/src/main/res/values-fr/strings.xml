@@ -9,4 +9,5 @@
     <string name="update_not_configured">L\'adresse du serveur de mise à jour n\'est pas encore configurée.</string>
     <string name="update_error">Impossible de rechercher ou de télécharger la mise à jour.</string>
     <string name="update_permission">Autorisez l’installation des mises à jour et appuyez à nouveau sur « Installer ».</string>
+    <string name="update_direct_download_notice">L’APK est téléchargé directement depuis GitHub, sans passer par les vérifications du magasin d’applications.</string>
 </resources>

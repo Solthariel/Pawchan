@@ -15,12 +15,10 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.test.junit4.v2.createComposeRule
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
-import com.solthariel.pawchan.core.ui.APP_TOP_BAR_HEIGHT
 import com.solthariel.pawchan.core.ui.FloatingTopChrome
 import com.solthariel.pawchan.core.ui.LocalFloatingTopEnabled
 import com.solthariel.pawchan.core.ui.LocalFloatingTopStatusInset
 import com.solthariel.pawchan.core.ui.LocalTopOverlayInset
-import com.solthariel.pawchan.core.ui.rememberFloatingTopChromeState
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertTrue
 import org.junit.Rule
@@ -34,13 +32,12 @@ class FloatingTopChromeSwitchRuntimeTest {
         val observed = mutableListOf<Pair<Int, Dp>>()
         compose.setContent {
             MaterialTheme {
-                val chrome = rememberFloatingTopChromeState(APP_TOP_BAR_HEIGHT + 56.dp)
                 CompositionLocalProvider(
                     LocalFloatingTopEnabled provides true,
                     LocalFloatingTopStatusInset provides 20.dp,
                 ) {
                     key(site) {
-                        FloatingTopChrome(toolbar = { Box(Modifier.fillMaxWidth().height(120.dp)) }, state = chrome) {
+                        FloatingTopChrome(toolbar = { Box(Modifier.fillMaxWidth().height(120.dp)) }) {
                             val inset = LocalTopOverlayInset.current
                             SideEffect { observed.add(site to inset) }
                         }
@@ -59,17 +56,38 @@ class FloatingTopChromeSwitchRuntimeTest {
         }
     }
 
+    @Test fun firstCompositionUsesMeasuredToolbarInsteadOfSingleRowEstimate() {
+        val observed = mutableListOf<Dp>()
+        compose.setContent {
+            MaterialTheme {
+                CompositionLocalProvider(
+                    LocalFloatingTopEnabled provides true,
+                    LocalFloatingTopStatusInset provides 24.dp,
+                ) {
+                    FloatingTopChrome(toolbar = { Box(Modifier.fillMaxWidth().height(132.dp)) }) {
+                        val inset = LocalTopOverlayInset.current
+                        SideEffect { observed.add(inset) }
+                    }
+                }
+            }
+        }
+        compose.waitForIdle()
+        compose.runOnIdle {
+            assertTrue(observed.isNotEmpty())
+            observed.forEach { inset -> assertEquals(156f, inset.value, 0.8f) }
+        }
+    }
+
     @Test fun toolbarStillRespondsToHeightChanges() {
         var height by mutableStateOf(120.dp)
         var observed = 0.dp
         compose.setContent {
             MaterialTheme {
-                val chrome = rememberFloatingTopChromeState(APP_TOP_BAR_HEIGHT + 56.dp)
                 CompositionLocalProvider(
                     LocalFloatingTopEnabled provides true,
                     LocalFloatingTopStatusInset provides 20.dp,
                 ) {
-                    FloatingTopChrome(toolbar = { Box(Modifier.fillMaxWidth().height(height)) }, state = chrome) {
+                    FloatingTopChrome(toolbar = { Box(Modifier.fillMaxWidth().height(height)) }) {
                         val inset = LocalTopOverlayInset.current
                         SideEffect { observed = inset }
                     }

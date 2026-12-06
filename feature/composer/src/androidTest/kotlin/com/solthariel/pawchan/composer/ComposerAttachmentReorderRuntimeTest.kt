@@ -11,6 +11,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.test.junit4.v2.createComposeRule
+import androidx.compose.ui.test.onAllNodesWithContentDescription
 import androidx.compose.ui.test.onNodeWithContentDescription
 import androidx.compose.ui.test.onNodeWithTag
 import androidx.compose.ui.test.performTouchInput
@@ -72,6 +73,9 @@ class ComposerAttachmentReorderRuntimeTest {
             down(Offset(width / 8f, height / 2f))
             advanceEventTime(50)
             up()
+        }
+        compose.waitUntil(10_000) {
+            compose.onAllNodesWithContentDescription("Удалить вложение").fetchSemanticsNodes().isNotEmpty()
         }
         compose.onNodeWithContentDescription("Удалить вложение").assertExists()
     }

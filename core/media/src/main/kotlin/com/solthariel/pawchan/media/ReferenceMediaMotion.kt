@@ -34,14 +34,6 @@ internal object ReferenceMediaMotion {
         height: Float,
     ): Float = 1f - (abs(shift) * BACKDROP_FADE_MULTIPLIER / height).coerceIn(0f, 1f)
 
-    fun closeDuration(
-        distance: Float,
-        velocity: Float,
-    ): Int =
-        (abs(distance / (abs(velocity) * IMAGE_CLOSE_RESISTANCE)) * MILLIS_PER_SECOND)
-            .toInt()
-            .coerceIn(RESTORE_MS, CLOSE_MAX_MS)
-
     fun pageDuration(
         distance: Float,
         width: Float,
@@ -67,7 +59,6 @@ internal object ReferenceMediaMotion {
     const val ZOOM_MS = 200
     const val RESTORE_MS = 150
     const val PAGE_GAP_DP = 16f
-    private const val CLOSE_MAX_MS = 500
     private const val PAGE_MAX_MS = 600
     private const val CLOSE_SCALE_REDUCTION = 0.4f
 }

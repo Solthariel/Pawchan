@@ -35,7 +35,7 @@ internal fun WorkspaceController.readingPosition(address: ThreadAddress?): Pair<
                 .firstOrNull { it.snapshot.address == address }
                 ?.position
     val saved =
-        if (readingPreferences.rememberPosition) {
+        if (readingPreferences.resume.rememberPosition) {
             reading.position(address) ?: tab?.postId?.let { it to tab.offset.coerceAtLeast(0) }
         } else {
             null

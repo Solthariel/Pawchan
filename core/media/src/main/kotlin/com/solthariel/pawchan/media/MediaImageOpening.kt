@@ -11,11 +11,13 @@ import androidx.compose.foundation.layout.offset
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
+import androidx.compose.runtime.staticCompositionLocalOf
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.geometry.Rect
@@ -30,6 +32,8 @@ import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.platform.LocalView
 import androidx.compose.ui.semantics.clearAndSetSemantics
 import androidx.compose.ui.unit.IntOffset
+import com.solthariel.pawchan.core.ui.ModalScrimStrength
+import com.solthariel.pawchan.core.ui.modalBackdropAlpha
 import kotlin.math.roundToInt
 
 /** Overlay is scoped to a viewer opening; paging and closing keep their existing gesture handling. */
@@ -40,11 +44,10 @@ internal fun MediaImageOpening(
 ) {
     val store = LocalMediaThumbnailOrigin.current
     val origin = remember { store?.take(item) }
-    if (origin == null) {
-        content()
-        return
+    val animate = LocalMediaPreferences.current.images.animateOpening
+    CompositionLocalProvider(LocalOpeningOrigin provides origin) {
+        if (origin == null || !animate) content() else OpeningContent(item, origin, content)
     }
-    OpeningContent(item, origin, content)
 }
 
 @Composable
@@ -84,10 +87,15 @@ private fun OpeningContent(
             bounds = Rect(x, y, x + coordinates.size.width, y + coordinates.size.height)
         },
     ) {
-        if (!finished) Box(Modifier.fillMaxSize().background(Color.Black.copy(alpha = progress.value)))
+        if (!finished) {
+            val alpha = progress.value * modalBackdropAlpha(ModalScrimStrength.MEDIA.alpha())
+            Box(Modifier.fillMaxSize().background(Color.Black.copy(alpha = alpha)))
+        }
+        if (!finished && frame != null) OpeningThumbnail(origin, frame, progress.value)
         val hidden = if (finished) Modifier else Modifier.clearAndSetSemantics { }
-        Box(Modifier.fillMaxSize().graphicsLayer { alpha = viewerAlpha }.then(hidden)) { content() }
-        if (!finished && frame != null) OpeningThumbnail(origin, frame, progress.value, viewerAlpha)
+        Box(Modifier.fillMaxSize().graphicsLayer { alpha = viewerAlpha }.then(hidden)) {
+            CompositionLocalProvider(LocalOpeningBackdropActive provides !finished) { content() }
+        }
         if (!finished) OpeningInputBlocker()
     }
 }
@@ -116,7 +124,6 @@ private fun OpeningThumbnail(
     origin: MediaThumbnailSnapshot,
     frame: Rect,
     progress: Float,
-    viewerAlpha: Float,
 ) {
     val density = LocalDensity.current
     val corner = with(density) { (origin.cornerPx * (1f - progress)).toDp() }
@@ -129,7 +136,6 @@ private fun OpeningThumbnail(
             Modifier
                 .offset { IntOffset(frame.left.roundToInt(), frame.top.roundToInt()) }
                 .size(frameWidth, frameHeight)
-                .graphicsLayer { alpha = 1f - viewerAlpha }
                 .clip(RoundedCornerShape(corner)),
         contentScale = ContentScale.Crop,
     )
@@ -150,3 +156,6 @@ private const val OPENING_DURATION_MS = 250
 private const val VIEWER_FADE_START = 0.75f
 private const val STANDARD_EASING_X = 0.2f
 private val OPENING_EASING = CubicBezierEasing(STANDARD_EASING_X, 0f, 0f, 1f)
+
+internal val LocalOpeningOrigin = staticCompositionLocalOf<MediaThumbnailSnapshot?> { null }
+internal val LocalOpeningBackdropActive = staticCompositionLocalOf { false }

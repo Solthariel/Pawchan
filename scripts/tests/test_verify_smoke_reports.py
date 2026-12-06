@@ -81,5 +81,11 @@ class SmokeReportTest(unittest.TestCase):
         self.assertTrue(self.issues())
 
 
+    def test_failure_report_names_the_failing_test_and_first_line(self):
+        self.write_report('app', 'failure')
+        issues = self.issues()
+        self.assertTrue(any('example.Test#test0: failure (AssumptionViolatedException)' in i for i in issues), issues)
+
+
 if __name__ == '__main__':
     unittest.main()

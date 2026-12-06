@@ -2,6 +2,7 @@ package com.solthariel.pawchan.data.network
 
 import com.solthariel.pawchan.domain.network.MirrorAvailability
 import com.solthariel.pawchan.domain.network.MirrorObservation
+import com.solthariel.pawchan.domain.settings.ForumConnectionPreferences
 import okhttp3.OkHttpClient
 import okhttp3.Protocol
 import okhttp3.Request
@@ -24,6 +25,7 @@ class MirrorReadRetryTest {
                 report(MirrorObservation(host, MirrorAvailability.AVAILABLE, 1))
                 bare.newCall(Request.Builder().url("https://$host/index.json").build())
             }, {})
+        recovery.configure(ForumConnectionPreferences("2ch.su", automaticFallback = true))
         val seen = mutableListOf<Request>()
         val client =
             bare
@@ -58,6 +60,7 @@ class MirrorReadRetryTest {
                 probes++
                 bare.newCall(Request.Builder().url("https://$host/index.json").build())
             }, {})
+        recovery.configure(ForumConnectionPreferences("2ch.su", automaticFallback = true))
         for (status in listOf(404, 429, 403, 401, 200)) {
             var calls = 0
             val client =
@@ -121,6 +124,7 @@ class MirrorReadRetryTest {
                 report(MirrorObservation(host, MirrorAvailability.AVAILABLE, 1))
                 bare.newCall(Request.Builder().url("https://$host/index.json").build())
             }, {})
+        recovery.configure(ForumConnectionPreferences("2ch.su", automaticFallback = true))
         var calls = 0
         val client =
             bare

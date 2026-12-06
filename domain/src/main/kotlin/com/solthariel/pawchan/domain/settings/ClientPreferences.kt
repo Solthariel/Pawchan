@@ -18,7 +18,7 @@ const val DEFAULT_FORUM_HOST = "2ch.org"
 
 data class ForumConnectionPreferences(
     val preferredHost: String = DEFAULT_FORUM_HOST,
-    val automaticFallback: Boolean = true,
+    val automaticFallback: Boolean = false,
 )
 
 enum class ComposerField { NAME, EMAIL, SUBJECT, TAG }
@@ -56,22 +56,59 @@ data class ImageEncodingDefaults(
 
 enum class VideoCompletion { STOP, REPEAT }
 
+/** Playback speeds are stored by stable enum name and sent to the player in thousandths. */
+enum class VideoPlaybackSpeed(
+    val label: String,
+) {
+    NORMAL("1x"),
+    ONE_QUARTER("1.25x"),
+    FAST("1.5x"),
+    ONE_THREE_QUARTERS("1.75x"),
+    DOUBLE("2x"),
+    QUARTER("0.25x"),
+    SLOW("0.5x"),
+    THREE_QUARTERS("0.75x"),
+    ;
+
+    val milli: Int get() = (label.removeSuffix("x").toFloat() * MILLI_PER_SPEED).toInt()
+
+    fun next(): VideoPlaybackSpeed = entries[(ordinal + 1) % entries.size]
+}
+
+private const val MILLI_PER_SPEED = 1000f
+
+data class ImagePreferences(
+    val preload: ImagePreload = ImagePreload.ALWAYS,
+    val animateOpening: Boolean = true,
+)
+
+data class ReadingResumePreferences(
+    val restoreLastScreen: Boolean = true,
+    val rememberPosition: Boolean = true,
+)
+
+data class VideoAutoplayPreferences(
+    val onOpen: Boolean = true,
+    val afterScroll: Boolean = true,
+)
+
 data class MediaPreferences(
-    val playAfterScroll: Boolean = true,
+    val autoplay: VideoAutoplayPreferences = VideoAutoplayPreferences(),
     val syncThreadPosition: Boolean = false,
     val completion: VideoCompletion = VideoCompletion.STOP,
     val clearCacheOnExit: Boolean = false,
     val preloadVideo: Boolean = false,
-    val preloadImages: ImagePreload = ImagePreload.ALWAYS,
-    /** Видео, открытое нажатием, запускается сразу; выключено — ждёт кнопки воспроизведения. */
-    val playOnOpen: Boolean = true,
+    val images: ImagePreferences = ImagePreferences(),
+    val startSpeed: VideoPlaybackSpeed = VideoPlaybackSpeed.NORMAL,
 )
 
 data class ReadingPreferences(
-    val restoreLastScreen: Boolean = true,
-    val rememberPosition: Boolean = true,
+    val resume: ReadingResumePreferences = ReadingResumePreferences(),
     val navigation: NavigationPreferences = NavigationPreferences(),
     val typography: TypographyPreferences = TypographyPreferences(),
     /** Избранный тред сам сменяется новым, когда в нём объявляют перекат. */
-    val followRollovers: Boolean = true,
+    val followRollovers: Boolean = false,
+    val rolloverThreads: Set<String> = emptySet(),
+    val disabledRolloverThreads: Set<String> = emptySet(),
+    val keepOldRolloverFavorite: Boolean = false,
 )

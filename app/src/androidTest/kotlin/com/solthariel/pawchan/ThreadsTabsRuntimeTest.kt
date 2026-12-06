@@ -37,6 +37,7 @@ import com.solthariel.pawchan.threads.ThreadsScreenActions
 import com.solthariel.pawchan.threads.ThreadsScreenInput
 import com.solthariel.pawchan.threads.threadsTabs
 import org.junit.Assert.assertEquals
+import org.junit.Assert.assertTrue
 import org.junit.Rule
 import org.junit.Test
 
@@ -118,6 +119,24 @@ class ThreadsTabsRuntimeTest {
         val empty = emptyLine.fetchSemanticsNode().boundsInRoot
         assertEquals(pages.top, empty.top, 1f)
         assertEquals(pages.left, empty.left, 1f)
+    }
+
+    @Test fun firstThreadStartsBelowTabs() {
+        val pages = listOf(row(1, "Первый тред"), row(2, "Второй тред"))
+        val input = ThreadsScreenInput(pages, emptyList(), emptyList(), null, emptySet())
+        compose.setContent {
+            MaterialTheme {
+                ThreadsScreen(input, actions(), AppBottomActions({}, {}, {}, {}), onBack = {})
+            }
+        }
+        val tabs = compose.onNodeWithTag("threads-tabs").fetchSemanticsNode().boundsInRoot
+        val first =
+            compose
+                .onNodeWithText("Первый тред")
+                .assertIsDisplayed()
+                .fetchSemanticsNode()
+                .boundsInRoot
+        assertTrue(first.top >= tabs.bottom)
     }
 
     @Test fun rowsAreSeparatedByLinesAndTheOpenPageHasNoFill() {

@@ -9,4 +9,5 @@
     <string name="update_not_configured">Update server address is not configured yet.</string>
     <string name="update_error">Failed to check for or download the update.</string>
     <string name="update_permission">Allow installation of updates and press “Install” again.</string>
+    <string name="update_direct_download_notice">The APK is downloaded directly from GitHub, bypassing app store checks.</string>
 </resources>

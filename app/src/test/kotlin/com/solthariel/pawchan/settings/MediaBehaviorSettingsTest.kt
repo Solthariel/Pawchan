@@ -2,6 +2,7 @@ package com.solthariel.pawchan.settings
 
 import com.solthariel.pawchan.domain.settings.AppSettings
 import com.solthariel.pawchan.domain.settings.VideoCompletion
+import com.solthariel.pawchan.domain.settings.VideoPlaybackSpeed
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
 import org.junit.Assert.assertTrue
@@ -33,10 +34,36 @@ class MediaBehaviorSettingsTest {
         val opened = row(settings, update, "Автозапуск при открытии")
         assertTrue(opened.checked)
         opened.onChange(false)
-        assertFalse(settings.behavior.client.media.playOnOpen)
-        assertTrue(settings.behavior.client.media.playAfterScroll)
+        assertFalse(settings.behavior.client.media.autoplay.onOpen)
+        assertTrue(settings.behavior.client.media.autoplay.afterScroll)
         assertFalse(row(settings, update, "Автозапуск при открытии").checked)
         assertTrue(row(settings, update, "Автозапуск при перелистывании").checked)
+    }
+
+    @Test fun openingAnimationCanBeTurnedOffAndOn() {
+        var settings = AppSettings()
+        val update: ((AppSettings) -> AppSettings) -> Unit = { transform -> settings = transform(settings) }
+        val title = "Анимация открытия изображений"
+        assertTrue(row(settings, update, title).checked)
+        row(settings, update, title).onChange(false)
+        assertFalse(settings.behavior.client.media.images.animateOpening)
+        assertFalse(row(settings, update, title).checked)
+        row(settings, update, title).onChange(true)
+        assertTrue(settings.behavior.client.media.images.animateOpening)
+    }
+
+    @Test fun startSpeedCanBeSelectedIndependentlyOfAutoplay() {
+        var settings = AppSettings()
+        val update: ((AppSettings) -> AppSettings) -> Unit = { transform -> settings = transform(settings) }
+        val choice =
+            mediaBehaviorGroups(settings, update)
+                .flatMap { it.items }
+                .first { it.title == "Начальная скорость видео" } as SettingsItem.Choice
+        assertEquals(VideoPlaybackSpeed.NORMAL.ordinal, choice.selected)
+        assertEquals(VideoPlaybackSpeed.entries.map { it.label }, choice.options)
+        choice.onSelect(VideoPlaybackSpeed.ONE_THREE_QUARTERS.ordinal)
+        assertEquals(VideoPlaybackSpeed.ONE_THREE_QUARTERS, settings.behavior.client.media.startSpeed)
+        assertTrue(settings.behavior.client.media.autoplay.onOpen)
     }
 
     private fun completionRow(

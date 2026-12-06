@@ -42,6 +42,7 @@ internal class FourChanPayloadDecoder(
                         category = if (board.worksafe == 1) "Безопасные" else "Взрослым",
                         postsPerHour = 0,
                         postingEnabled = false,
+                        bumpLimit = board.bumpLimit?.takeIf { it > 0 },
                     )
                 }
             }.takeIf { it.isNotEmpty() }

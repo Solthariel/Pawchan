@@ -14,6 +14,7 @@ import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.SideEffect
 import androidx.compose.runtime.mutableStateOf
+import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.toPixelMap
@@ -47,6 +48,21 @@ class ModalLayerRuntimeTest {
         compose.setContent {
             MaterialTheme {
                 FullScreenModalWindow({}) {
+                    val window = (LocalView.current.parent as? DialogWindowProvider)?.window
+                    SideEffect { animations = window?.attributes?.windowAnimations }
+                }
+            }
+        }
+        compose.waitForIdle()
+        assertEquals(0, animations)
+    }
+
+    @Test fun anOrdinaryModalWindowCanOptOutOfThePlatformWindowAnimation() {
+        var animations: Int? = null
+        compose.setContent {
+            MaterialTheme {
+                ModalWindow({}) {
+                    DisableWindowAnimation()
                     val window = (LocalView.current.parent as? DialogWindowProvider)?.window
                     SideEffect { animations = window?.attributes?.windowAnimations }
                 }
@@ -96,7 +112,7 @@ class ModalLayerRuntimeTest {
         assertEquals(1f, pagePixel().red, 0.01f)
     }
 
-    @Test fun videoBackdropReplacesPickerScrimAndClosingRestoresPicker() {
+    @Test fun viewerOverPickerNeverShowsTheUndimmedPageWhileOpeningOrClosing() {
         val picker = mutableStateOf(false)
         val video = mutableStateOf(false)
         compose.setContent {
@@ -106,17 +122,25 @@ class ModalLayerRuntimeTest {
                         TextButton({ picker.value = true }) { Text("Open picker") }
                     }
                     if (picker.value) {
-                        ModalWindow({ picker.value = false }, strength = ModalScrimStrength.MEDIA) {
-                            TextButton({ video.value = true }) { Text("Open video") }
+                        ModalWindow(
+                            { picker.value = false },
+                            properties = DialogProperties(usePlatformDefaultWidth = false, decorFitsSystemWindows = false),
+                            strength = ModalScrimStrength.MEDIA,
+                        ) {
+                            // The button sits in a corner so the screen-centre probe sees only the scrims.
+                            Box(Modifier.fillMaxSize()) {
+                                TextButton({ video.value = true }, Modifier.align(Alignment.TopStart)) { Text("Open video") }
+                            }
                         }
                     }
                     if (video.value) {
                         FullScreenModalWindow(
                             { video.value = false },
                             properties = DialogProperties(usePlatformDefaultWidth = false, decorFitsSystemWindows = false),
-                            replacesPageScrim = true,
+                            scrim = ModalScrimStrength.MEDIA,
                         ) {
-                            Box(Modifier.fillMaxSize().background(Color.Black.copy(alpha = 0.9f))) {
+                            val missing = modalBackdropAlpha(ModalScrimStrength.MEDIA.alpha())
+                            Box(Modifier.fillMaxSize().background(Color.Black.copy(alpha = missing))) {
                                 TextButton({ video.value = false }) { Text("Close video") }
                             }
                         }
@@ -128,9 +152,8 @@ class ModalLayerRuntimeTest {
         assertEquals(0.1f, pagePixel().red, 0.02f)
         compose.onNodeWithText("Open video").performClick()
         compose.waitForIdle()
-        assertEquals(1f, pagePixel().red, 0.02f)
-        // Compose may be idle while Android is still animating the separate dialog window.
-        // Keep the 90% dim assertion and require all three channels in a real screen capture.
+        // The page keeps its scrim: nothing lightens between the picker and the viewer.
+        assertEquals(0.1f, pagePixel().red, 0.02f)
         compose.waitUntil(5_000) { hasNinetyPercentDimAtScreenCenter() }
         compose.onNodeWithText("Close video").performClick()
         assertEquals(0.1f, pagePixel().red, 0.02f)

@@ -3,11 +3,24 @@ package com.solthariel.pawchan.settings
 import android.content.res.Resources
 import com.solthariel.pawchan.R
 
-internal fun Resources.settingsLabel(label: String): String = settingLabels[label]?.let(::getString) ?: label
+internal fun Resources.settingsLabel(label: String): String {
+    val id = settingLabels[label]
+    return if (id != null) getString(id) else countedSettingLabel(label) ?: label
+}
+
+/** «15 минут», «30 секунд»: единицы склоняются правилами языка. */
+private fun Resources.countedSettingLabel(label: String): String? =
+    COUNTED_LABEL.matchEntire(label)?.destructured?.let { (number, unit) ->
+        val plural = if (unit == "минут") R.plurals.ui_minutes_count else R.plurals.ui_seconds_count
+        number.toIntOrNull()?.let { count -> getQuantityString(plural, count, count) }
+    }
+
+private val COUNTED_LABEL = Regex("""(\d+) (минут|секунд)""")
 
 private val settingLabels =
     mapOf(
         "Sage по умолчанию" to R.string.ui_sage_by_default,
+        "Анимация открытия изображений" to R.string.ui_animate_image_opening,
         "Автозапуск при открытии" to R.string.ui_autostart_when_opened,
         "Автозапуск при перелистывании" to R.string.ui_autostart_when_swiping,
         "Автоскрытие" to R.string.ui_auto_hide,
@@ -22,11 +35,12 @@ private val settingLabels =
         "Кэш и резервные копии" to R.string.ui_section_storage_summary,
         "Первая буква предложения" to R.string.ui_capitalize_hint,
         "В каталоге и на экране досок" to R.string.ui_forum_swipe_summary,
-        "В фоне — раз в ~15 минут" to R.string.ui_in_background_about_every_15,
+        "В фоне — раз в 15 минут" to R.string.ui_in_background_about_every_15,
         "Версии компонентов" to R.string.ui_component_versions,
         "Версия" to R.string.ui_version_be04,
         "Вопрос автора остаётся" to R.string.ui_only_on_the_author_s,
         "Видео без звука" to R.string.ui_video_without_sound,
+        "Начальная скорость видео" to R.string.ui_video_start_speed,
         "Включая отслеживаемые треды" to R.string.ui_including_watched_threads,
         "Выводить скрытые посты" to R.string.ui_show_hidden_posts,
         "Выводить скрытые треды" to R.string.ui_show_hidden_threads,
@@ -100,7 +114,13 @@ private val settingLabels =
         "Системный" to R.string.ui_system,
         "Скрывать ответы @monkey" to R.string.ui_hide_monkey_replies,
         "Скрывать стикеры" to R.string.ui_hide_stickers,
+        "Скрывать посты с sage" to R.string.ui_hide_sage_posts,
+        "Ответы с пометкой sage, кроме OP" to R.string.ui_hide_sage_posts_summary,
         "Следовать за перекатами" to R.string.ui_follow_rollovers,
+        "Автоперекат" to R.string.ui_rollover_settings,
+        "Оставлять старый тред в избранном" to R.string.ui_rollover_keep_old,
+        "Только выбранные треды из избранного" to R.string.ui_rollover_selected_only,
+        "Треды с автоперекатом" to R.string.ui_rollover_threads,
         "Смена форума свайпом" to R.string.ui_forum_swipe,
         "Список изменений" to R.string.ui_change_log,
         "Статистика" to R.string.ui_statistics,

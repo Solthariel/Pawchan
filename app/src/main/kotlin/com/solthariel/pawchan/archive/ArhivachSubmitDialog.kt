@@ -1,7 +1,6 @@
 package com.solthariel.pawchan.archive
 
 import android.graphics.BitmapFactory
-import android.widget.Toast
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
@@ -36,7 +35,6 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.ImageBitmap
 import androidx.compose.ui.graphics.asImageBitmap
 import androidx.compose.ui.layout.ContentScale
-import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalResources
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
@@ -47,6 +45,7 @@ import com.solthariel.pawchan.core.ui.PageLoadingIndicator
 import com.solthariel.pawchan.core.ui.TransientNotice
 import com.solthariel.pawchan.core.ui.UiIcon
 import com.solthariel.pawchan.core.ui.UiIconKind
+import com.solthariel.pawchan.core.ui.rememberCompactNotifier
 import com.solthariel.pawchan.domain.archive.ArchiveSubmission
 import com.solthariel.pawchan.domain.model.DomainOutcome
 import com.solthariel.pawchan.domain.model.ThreadAddress
@@ -65,9 +64,9 @@ internal fun ArhivachSubmitDialog(
     address: ThreadAddress,
     onClose: () -> Unit,
 ) {
+    val notify = rememberCompactNotifier()
     val res = LocalResources.current
 
-    val context = LocalContext.current
     val scope = rememberCoroutineScope()
     val form = remember { ArhivachSubmitForm() }
     LaunchedEffect(form.reload) {
@@ -81,7 +80,7 @@ internal fun ArhivachSubmitDialog(
             try {
                 when (val result = controller.submit(address, form.code)) {
                     is ArchiveSubmission.Accepted -> {
-                        Toast.makeText(context, submittedText(result), Toast.LENGTH_SHORT).show()
+                        notify(submittedText(result))
                         onClose()
                     }
 

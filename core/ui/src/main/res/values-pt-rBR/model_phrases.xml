@@ -1,0 +1,49 @@
+<?xml version='1.0' encoding='utf-8'?>
+<resources>
+    <string name="model_age_minutes">há %1$s min</string>
+    <string name="model_age_hours">há %1$s h</string>
+    <string name="model_age_days">há %1$s d</string>
+    <string name="model_age_weeks">há %1$s sem.</string>
+    <string name="model_age_months">há %1$s mes.</string>
+    <string name="model_duration_minutes">%1$s min</string>
+    <string name="model_duration_hours_minutes">%1$s h %2$s min</string>
+    <string name="model_usage_threads_opened">Threads abertos</string>
+    <string name="model_usage_posts_sent">Publicações enviadas</string>
+    <string name="model_usage_threads_created">Threads criados</string>
+    <string name="model_usage_replies_received">Respostas recebidas</string>
+    <string name="model_usage_images_opened">Imagens abertas</string>
+    <string name="model_usage_videos_opened">Vídeos abertos</string>
+    <string name="model_usage_files_downloaded">Arquivos baixados</string>
+    <string name="model_usage_time_in_app">Tempo no app</string>
+    <string name="model_gallery_all">Todos</string>
+    <string name="model_gallery_images">Imagens</string>
+    <string name="model_crop_free">Livre</string>
+    <string name="model_crop_original">Original</string>
+    <string name="model_upload_calculating">Calculando o tamanho…</string>
+    <string name="model_upload_too_large">Tamanho total dos anexos excedido</string>
+    <plurals name="model_age_years">
+        <item quantity="one">há %1$d ano</item>
+        <item quantity="many">há %1$d de anos</item>
+        <item quantity="other">há %1$d anos</item>
+    </plurals>
+    <plurals name="model_replies">
+        <item quantity="one">%1$d resposta</item>
+        <item quantity="many">%1$d de respostas</item>
+        <item quantity="other">%1$d respostas</item>
+    </plurals>
+    <plurals name="model_new_posts">
+        <item quantity="one">%1$d nova</item>
+        <item quantity="many">%1$d de novas</item>
+        <item quantity="other">%1$d novas</item>
+    </plurals>
+    <plurals name="model_new_messages">
+        <item quantity="one">%1$d nova mensagem</item>
+        <item quantity="many">%1$d de novas mensagens</item>
+        <item quantity="other">%1$d novas mensagens</item>
+    </plurals>
+    <plurals name="model_deleted_posts">
+        <item quantity="one">%1$d excluída</item>
+        <item quantity="many">%1$d de excluídas</item>
+        <item quantity="other">%1$d excluídas</item>
+    </plurals>
+</resources>

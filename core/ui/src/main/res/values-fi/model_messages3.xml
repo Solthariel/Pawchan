@@ -1,0 +1,14 @@
+<?xml version='1.0' encoding='utf-8'?>
+<resources>
+    <string name="core_ui_search">Haku</string>
+    <string name="core_ui_clear_search">Tyhjennä haku</string>
+    <string name="model_mirror_replies">Vastauksia: %1$s / %2$s</string>
+    <string name="model_mirror_available">Saatavilla: %1$s / %2$s — tarkistettu klo %3$s</string>
+    <string name="model_copy_files">tiedostot %1$s/%2$s</string>
+    <string name="model_replies_label">Vastauksia: %1$s</string>
+    <string name="model_unit_khz">%1$s kHz</string>
+    <string name="model_unit_mbps">%1$s Mbit/s</string>
+    <string name="model_unit_kbps">%1$s kbit/s</string>
+    <string name="model_unit_bits">%1$s bittiä</string>
+    <string name="model_unit_ms">%1$s ms</string>
+</resources>

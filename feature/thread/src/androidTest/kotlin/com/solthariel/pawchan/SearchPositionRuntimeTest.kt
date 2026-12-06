@@ -14,6 +14,7 @@ import androidx.compose.ui.test.onNodeWithContentDescription
 import androidx.compose.ui.test.onNodeWithTag
 import androidx.compose.ui.test.performClick
 import androidx.compose.ui.test.performScrollToIndex
+import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import com.solthariel.pawchan.domain.model.BoardPost
 import com.solthariel.pawchan.domain.model.DomainOutcome
@@ -86,7 +87,64 @@ class SearchPositionRuntimeTest {
         compose.runOnIdle { assertEquals(19, memory.list.firstVisibleItemIndex) }
     }
 
-    private fun show() {
+    @Test fun everyStepAcrossUnevenPostsLandsOnTheMatchAtTheTop() {
+        show { (40 + (it % 7) * 24).dp }
+        compose.runOnIdle { memory.tools.searchOpen = true }
+        compose.mainClock.advanceTimeBy(300)
+        compose.waitForIdle()
+        compose.runOnIdle { memory.tools.search(content, "hit") }
+        compose.mainClock.advanceTimeBy(300)
+        compose.waitForIdle()
+        compose.waitUntil(5_000) { memory.tools.results.size == 8 }
+        for (expected in listOf(9, 19, 29, 39)) {
+            compose.onNodeWithContentDescription("Следующее совпадение").performClick()
+            compose.runOnIdle {
+                assertEquals(expected, memory.list.firstVisibleItemIndex)
+                assertEquals(0, memory.list.firstVisibleItemScrollOffset)
+            }
+        }
+    }
+
+    @Test fun stepsGoOneByOneThroughTheEndOfTheListWhereItCannotScrollFurther() {
+        show()
+        val start = openWithEveryPostAsMatch(startAt = 60)
+        val forward = pressRepeatedly("Следующее совпадение", (79 - start) + 3)
+        assertEquals(((start + 1)..79).toList() + listOf(0, 1, 2), forward)
+    }
+
+    @Test fun stepsBackFromTheEndOfTheListDoNotSkipPosts() {
+        show()
+        val start = openWithEveryPostAsMatch(startAt = 60)
+        assertEquals(((start + 1)..79).toList(), pressRepeatedly("Следующее совпадение", 79 - start))
+        assertEquals(listOf(78, 77, 76, 75, 74), pressRepeatedly("Предыдущее совпадение", 5))
+    }
+
+    private fun openWithEveryPostAsMatch(startAt: Int): Int {
+        compose.onNodeWithTag("search-list").performScrollToIndex(startAt)
+        compose.runOnIdle { memory.tools.searchOpen = true }
+        compose.mainClock.advanceTimeBy(300)
+        compose.waitForIdle()
+        compose.runOnIdle { memory.tools.search(content, "") }
+        compose.waitUntil(5_000) { memory.tools.results.size == 80 }
+        var start = 0
+        compose.runOnIdle { start = memory.list.firstVisibleItemIndex }
+        return start
+    }
+
+    private fun pressRepeatedly(
+        description: String,
+        times: Int,
+    ): List<Int> {
+        val seen = mutableListOf<Int>()
+        repeat(times) {
+            compose.onNodeWithContentDescription(description).performClick()
+            compose.waitForIdle()
+            compose.runOnIdle { seen += memory.tools.resultIndex }
+        }
+        return seen
+    }
+
+    private fun show(itemHeight: (Int) -> Dp = { 48.dp }) {
         compose.setContent {
             MaterialTheme {
                 memory = rememberThreadScreenMemory(content, content.address, null)
@@ -98,7 +156,7 @@ class SearchPositionRuntimeTest {
                         Text("Toolbar", Modifier.height(36.dp))
                     }
                     LazyColumn(Modifier.weight(1f).testTag("search-list"), state = memory.list) {
-                        items(80) { Text("Post $it", Modifier.fillMaxWidth().height(48.dp)) }
+                        items(80) { Text("Post $it", Modifier.fillMaxWidth().height(itemHeight(it))) }
                     }
                 }
             }

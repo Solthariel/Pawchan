@@ -54,3 +54,37 @@ class InterfaceLocalesTest(unittest.TestCase):
                         ref = source.find("item[@quantity='%s']" % item.get('quantity')) if el.tag == 'plurals' else source
                         self.assertEqual(sorted(FORMAT.findall(ref.text or '')), sorted(FORMAT.findall(item.text or '')), key)
                         self.assertTrue((item.text or '').strip(), key)
+
+    def test_enum_labels_are_string_resources_in_every_language(self):
+        files = {
+            'app': ('security/AppLockDelayLabels.kt', 'backup/BackupSection.kt'),
+            'feature/thread': ('thread/ThreadSearchQuery.kt',),
+        }
+        for module, names in files.items():
+            res = ROOT / module / 'src/main/res'
+            keys = {e.get('name') for f in (res / 'values').glob('*.xml') for e in ET.parse(f).getroot()}
+            for name in names:
+                source = (ROOT / module / 'src/main/kotlin/com/solthariel/pawchan' / name).read_text(encoding='utf-8')
+                self.assertIsNone(re.search('[А-Яа-яЁё]', source), name)
+                references = re.findall(r'\bL\.(\w+)', source)
+                self.assertTrue(references, name)
+                for key in references:
+                    self.assertIn(key, keys, name)
+                    for tag in TAGS[1:]:
+                        target = res / ('values-' + tag.replace('pt-BR', 'pt-rBR'))
+                        translated = {e.get('name') for f in target.glob('*.xml') for e in ET.parse(f).getroot()}
+                        self.assertIn(key, translated, tag + ' ' + key)
+
+    def test_exact_model_labels_keep_the_russian_text_byte_for_byte(self):
+        ui = ROOT / 'core/ui/src/main'
+        russian = {e.get('name'): e.text for f in (ui / 'res/values').glob('*.xml') for e in ET.parse(f).getroot()
+                   if e.tag == 'string'}
+        entry = re.compile(r'((?:"[^"\n]*"\s*\+\s*)*"[^"\n]*")\s*to\s*R\.string\.(\w+)')
+        checked = 0
+        for name in ('ModelLabels8.kt', 'ModelLabels9.kt'):
+            source = (ui / 'kotlin/com/solthariel/pawchan/core/ui' / name).read_text(encoding='utf-8')
+            for literal, key in entry.findall(source):
+                text = ''.join(re.findall(r'"([^"]*)"', literal))
+                self.assertEqual(text, russian[key], key)
+                checked += 1
+        self.assertGreaterEqual(checked, 50)

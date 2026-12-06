@@ -11,6 +11,7 @@ internal fun ThreadUiState.Content.filteredThreadPosts(
     engine: ContentFilterEngine,
     revealed: Set<Long>,
     showHiddenPosts: Boolean,
+    hideSagePosts: Boolean,
 ): FilteredThreadPosts {
     val thread = requireNotNull(address)
     val hits = mutableListOf<ContentFilterHit>()
@@ -24,22 +25,25 @@ internal fun ThreadUiState.Content.filteredThreadPosts(
                     engine.comment(thread.board, post.document.plainText, thread.thread.value)
                 }
             val hiddenByRule = rule != null && post.id !in revealed
+            val hiddenBySage = hideSagePosts && post.id != id && post.sage && post.id !in revealed
+            val autoHidden = hiddenByRule || hiddenBySage
             if (hiddenByRule && !post.metadata.hidden) {
                 hits.add(ContentFilterHit(requireNotNull(rule).id, thread, post.id, false))
             }
+            val label = rule?.label?.takeIf { hiddenByRule } ?: "sage".takeIf { hiddenBySage }
             val marked =
                 post.copy(
                     metadata =
                         post.metadata.copy(
                             visibility =
                                 ThreadPostVisibility(
-                                    hidden = post.metadata.hidden || hiddenByRule,
-                                    contentFilterLabel = rule?.label?.takeIf { hiddenByRule },
+                                    hidden = post.metadata.hidden || autoHidden,
+                                    contentFilterLabel = label,
                                     contentFilterId = rule?.id?.takeIf { hiddenByRule },
                                 ),
                         ),
                 )
-            if (!showHiddenPosts && hiddenByRule && !post.metadata.hidden) {
+            if (!showHiddenPosts && autoHidden && !post.metadata.hidden) {
                 omitted[post.id] = marked
                 null
             } else {

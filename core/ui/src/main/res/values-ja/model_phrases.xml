@@ -1,0 +1,39 @@
+<?xml version='1.0' encoding='utf-8'?>
+<resources>
+    <string name="model_age_minutes">%1$s分前</string>
+    <string name="model_age_hours">%1$s時間前</string>
+    <string name="model_age_days">%1$s日前</string>
+    <string name="model_age_weeks">%1$s週間前</string>
+    <string name="model_age_months">%1$sか月前</string>
+    <string name="model_duration_minutes">%1$s分</string>
+    <string name="model_duration_hours_minutes">%1$s時間%2$s分</string>
+    <string name="model_usage_threads_opened">開いたスレッド</string>
+    <string name="model_usage_posts_sent">送信した投稿</string>
+    <string name="model_usage_threads_created">作成したスレッド</string>
+    <string name="model_usage_replies_received">受け取った返信</string>
+    <string name="model_usage_images_opened">開いた画像</string>
+    <string name="model_usage_videos_opened">開いた動画</string>
+    <string name="model_usage_files_downloaded">ダウンロードしたファイル</string>
+    <string name="model_usage_time_in_app">アプリ使用時間</string>
+    <string name="model_gallery_all">すべて</string>
+    <string name="model_gallery_images">画像</string>
+    <string name="model_crop_free">自由</string>
+    <string name="model_crop_original">元のまま</string>
+    <string name="model_upload_calculating">サイズを計算中…</string>
+    <string name="model_upload_too_large">添付ファイルの合計サイズが上限を超えています</string>
+    <plurals name="model_age_years">
+        <item quantity="other">%1$d年前</item>
+    </plurals>
+    <plurals name="model_replies">
+        <item quantity="other">返信%1$d件</item>
+    </plurals>
+    <plurals name="model_new_posts">
+        <item quantity="other">新着%1$d件</item>
+    </plurals>
+    <plurals name="model_new_messages">
+        <item quantity="other">新着メッセージ%1$d件</item>
+    </plurals>
+    <plurals name="model_deleted_posts">
+        <item quantity="other">削除%1$d件</item>
+    </plurals>
+</resources>

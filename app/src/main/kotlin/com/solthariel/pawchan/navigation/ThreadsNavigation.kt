@@ -1,7 +1,5 @@
 package com.solthariel.pawchan.navigation
 
-import android.content.Context
-import android.widget.Toast
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
@@ -13,6 +11,7 @@ import androidx.lifecycle.ViewModelStoreOwner
 import androidx.lifecycle.compose.LifecycleStartEffect
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.viewmodel.compose.viewModel
+import com.solthariel.pawchan.core.ui.rememberCompactNotifier
 import com.solthariel.pawchan.domain.library.HistoryCleanup
 import com.solthariel.pawchan.domain.model.DomainOutcome
 import com.solthariel.pawchan.domain.model.SiteId
@@ -93,29 +92,39 @@ internal fun ThreadsRoute(
     val watched = remember(addresses, workspace) { watchedThreads(addresses, workspace) }
     val controller = binding?.controller
     val watch = rememberFavoriteThreadsWatch(controller?.history, dependencies.threadRepository, controller, owner)
-    val rollover = rememberFavoriteRollover(dependencies, library, app.behavior.client.reading.followRollovers)
+    val rollover =
+        rememberFavoriteRollover(
+            dependencies,
+            library,
+            app.behavior.client.reading.followRollovers,
+            binding?.appSettings,
+        )
     BindFavoriteThreadsWatch(watch, watched, workspace.marks.seen, rollover)
     val rows = favoriteThreadRows(favorites, watch.counters, sources)
-    ThreadsScreen(
-        input =
-            ThreadsScreenInput(
-                pages = pageRows(workspace, watch.counters).withSources(sources),
-                favorites = rows,
-                replies =
-                    remember(workspace.posts, workspace.replies, workspace.marks, sources) {
-                        replyRows(workspace).withSources(sources)
-                    },
-                current = navigation.currentThread(),
-                favoriteAddresses = addresses.toSet(),
-                history = ThreadsHistoryInput(libraryState, sources),
-                refreshing = watch.refreshing,
-            ),
-        actions = rememberThreadsActions(library, navigation, watched) { watch.refresh(watched, rollover) },
-        bottomActions = bottomActions,
-        onBack = navigation.onBack,
-        layout = LocalThreadsLayout.current,
-        onLayoutChange = rememberThreadsTabsUpdate(binding?.appSettings),
-    )
+    ThreadPreviewHost(app.behavior.client.reading.navigation.threadPreviews, dependencies, { address ->
+        binding?.openThread(address, null)
+    }) {
+        ThreadsScreen(
+            input =
+                ThreadsScreenInput(
+                    pages = pageRows(workspace, watch.counters).withSources(sources),
+                    favorites = rows,
+                    replies =
+                        remember(workspace.posts, workspace.replies, workspace.marks, sources) {
+                            replyRows(workspace).withSources(sources)
+                        },
+                    current = navigation.currentThread(),
+                    favoriteAddresses = addresses.toSet(),
+                    history = ThreadsHistoryInput(libraryState, sources),
+                    refreshing = watch.refreshing,
+                ),
+            actions = rememberThreadsActions(library, navigation, watched) { watch.refresh(watched, rollover) },
+            bottomActions = bottomActions,
+            onBack = navigation.onBack,
+            layout = LocalThreadsLayout.current,
+            onLayoutChange = rememberThreadsTabsUpdate(binding?.appSettings),
+        )
+    }
 }
 
 private fun favoriteThreadRows(
@@ -142,6 +151,7 @@ private fun rememberThreadsActions(
     watched: List<ThreadAddress>,
     refreshWatched: () -> Unit,
 ): ThreadsScreenActions {
+    val notify = rememberCompactNotifier()
     val res = LocalResources.current
 
     val mirror = com.solthariel.pawchan.infrastructure.sites.LocalForumMirror.current
@@ -163,7 +173,7 @@ private fun rememberThreadsActions(
         setFavorite = { row, favorite ->
             scope.launch {
                 if (library.setFavoriteAddress(row.address, row.title, favorite) is DomainOutcome.Failure) {
-                    context.shortToast(res.getString(L.ui_failed_to_change_favorites))
+                    notify(res.getString(L.ui_failed_to_change_favorites))
                 }
             }
         },
@@ -192,25 +202,22 @@ private fun rememberFavoriteRollover(
     dependencies: AppDependencies,
     library: LibraryViewModel,
     enabled: Boolean,
+    settings: com.solthariel.pawchan.domain.settings.AppSettingsRepository?,
 ): FavoriteRollover? {
+    val notify = rememberCompactNotifier()
     val res = LocalResources.current
 
-    val context = LocalContext.current
     val details = dependencies.repositories.boards.details
-    return remember(dependencies, library, enabled, res) {
+    return remember(dependencies, library, enabled, res, settings) {
         if (enabled) {
             FavoriteRollover(
                 dependencies.library,
                 dependencies.threadRepository,
                 bumpLimit = { board -> details.bumpLimit(board) },
+                settings = settings,
             ) { next ->
                 library.refresh()
-                android.widget.Toast
-                    .makeText(
-                        context,
-                        res.getString(L.ui_rollover_followed, threadTitle(next.address, next.subject)),
-                        android.widget.Toast.LENGTH_SHORT,
-                    ).show()
+                notify(res.getString(L.ui_rollover_followed, threadTitle(next.address, next.subject)))
             }
         } else {
             null
@@ -245,26 +252,26 @@ internal fun HistoryRoute(
     val registered = dependencies.repositories.boards.sources
     val sources = remember(registered) { registered.associate { it.site to ThreadSourceUi(it.title, it.icon) } }
     val history = HistoryActions(library::refresh, rememberHistoryRemoval(library))
-    HistoryScreen(state, onBack, onThreadClick, bottomActions, history, sources)
+    val binding = LocalWorkspace.current
+    val app by (binding?.appSettings?.appSettings ?: flowOf(AppSettings())).collectAsStateWithLifecycle(AppSettings())
+    ThreadPreviewHost(app.behavior.client.reading.navigation.threadPreviews, dependencies, onThreadClick) {
+        HistoryScreen(state, onBack, onThreadClick, bottomActions, history, sources)
+    }
 }
 
 /** Убирает выбранные треды из истории и перечитывает списки; при ошибке — короткое сообщение. */
 @Composable
 private fun rememberHistoryRemoval(library: LibraryViewModel): (Set<ThreadAddress>) -> Unit {
+    val notify = rememberCompactNotifier()
     val res = LocalResources.current
 
-    val context = LocalContext.current
     val scope = rememberCoroutineScope()
     val cleanup = LocalWorkspace.current?.library as? HistoryCleanup
     return { threads ->
         scope.launch {
             val removed = cleanup?.removeVisits(threads.toList()) is DomainOutcome.Success
             library.refresh()
-            if (!removed) context.shortToast(res.getString(L.ui_failed_to_clear_history))
+            if (!removed) notify(res.getString(L.ui_failed_to_clear_history))
         }
     }
-}
-
-private fun Context.shortToast(text: String) {
-    Toast.makeText(this, text, Toast.LENGTH_SHORT).show()
 }

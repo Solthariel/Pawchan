@@ -23,6 +23,8 @@ class VideoSmoothPositionTest {
         assertEquals(1_100L, smoothVideoPosition(1_000, 100, 1f, 10_000))
         assertEquals(1_400L, smoothVideoPosition(1_000, 200, 2f, 10_000))
         assertEquals(1_050L, smoothVideoPosition(1_000, 100, 0.5f, 10_000))
+        assertEquals(1_025L, smoothVideoPosition(1_000, 100, 0.25f, 10_000))
+        assertEquals(1_175L, smoothVideoPosition(1_000, 100, 1.75f, 10_000))
     }
 
     @Test

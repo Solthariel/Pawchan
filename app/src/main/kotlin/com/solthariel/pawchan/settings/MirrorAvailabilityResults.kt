@@ -21,6 +21,7 @@ import androidx.compose.ui.unit.dp
 import com.solthariel.pawchan.core.ui.AppAlertDialog
 import com.solthariel.pawchan.core.ui.UiIcon
 import com.solthariel.pawchan.core.ui.UiIconKind
+import com.solthariel.pawchan.core.ui.modelLabel
 import com.solthariel.pawchan.R.string as L
 
 /** One settings action; results live only in the shared, dismissible menu-style window. */
@@ -89,7 +90,9 @@ private fun MirrorCheckRow(row: MirrorStatusRow) {
     ) {
         Text(row.host, Modifier.padding(end = 12.dp))
         Text(
-            listOfNotNull(row.caption, row.responseCaption?.removePrefix("HTTP-проверка: ")).joinToString(" — "),
+            modelLabel(
+                listOfNotNull(row.caption, row.responseCaption?.removePrefix("HTTP-проверка: ")).joinToString(" — "),
+            ),
             color = MaterialTheme.colorScheme.onSurfaceVariant,
         )
     }

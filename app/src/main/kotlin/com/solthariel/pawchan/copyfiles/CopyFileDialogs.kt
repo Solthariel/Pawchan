@@ -4,6 +4,7 @@ import android.content.ActivityNotFoundException
 import android.content.ClipData
 import android.content.Context
 import android.content.Intent
+import android.content.res.Resources
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
@@ -182,7 +183,7 @@ internal fun CopyDocumentRow(
     val res = LocalResources.current
 
     Row(verticalAlignment = Alignment.CenterVertically) {
-        Box(Modifier.weight(1f)) { ActionMenuItem(copyDocumentLabel(document), onOpen) }
+        Box(Modifier.weight(1f)) { ActionMenuItem(copyDocumentLabel(document, res), onOpen) }
         if (onMore != null) CatalogIconButton(UiIconKind.MORE, res.getString(L.ui_file_actions), onClick = onMore)
     }
 }
@@ -211,14 +212,22 @@ internal fun SavedCopyFileDialog(
             Column {
                 Text(document.name)
                 if (document.mime == "application/zip") {
-                    ActionMenuItem(res.getString(L.ui_open), { openCopyFile(context, document, false) })
+                    ActionMenuItem(
+                        res.getString(L.ui_open),
+                        { openCopyFile(context, document, false) },
+                        contentPadding = PaddingValues(0.dp),
+                    )
                 }
-                ActionMenuItem(res.getString(L.ui_share), { openCopyFile(context, document, true) })
+                ActionMenuItem(
+                    res.getString(L.ui_share),
+                    { openCopyFile(context, document, true) },
+                    contentPadding = PaddingValues(0.dp),
+                )
                 if (browse != null) {
                     ActionMenuItem(res.getString(L.ui_show_copies), {
                         close()
                         browse()
-                    })
+                    }, contentPadding = PaddingValues(0.dp))
                 }
             }
         },
@@ -244,24 +253,37 @@ internal fun openCopyFile(
         context.startActivity(Intent.createChooser(intent, document.name))
     } catch (_: ActivityNotFoundException) {
         android.widget.Toast
-            .makeText(context, "Нет приложения для открытия файла", android.widget.Toast.LENGTH_SHORT)
+            .makeText(context, context.getString(L.ui_copy_no_app), android.widget.Toast.LENGTH_SHORT)
             .show()
     } catch (_: SecurityException) {
         android.widget.Toast
-            .makeText(context, "Файл недоступен", android.widget.Toast.LENGTH_SHORT)
+            .makeText(context, context.getString(L.ui_copy_file_unavailable), android.widget.Toast.LENGTH_SHORT)
             .show()
     }
 }
 
-private fun copyDocumentLabel(document: CopyDocument): String {
+private fun copyDocumentLabel(
+    document: CopyDocument,
+    resources: Resources,
+): String {
     val date =
         if (document.modified > 0) {
             DateFormat.getDateTimeInstance().format(Date(document.modified))
         } else {
-            "Дата неизвестна"
+            resources.getString(L.ui_copy_date_unknown)
         }
-    val size = if (document.bytes >= 0) "${document.bytes / BYTES_PER_KIB} КБ" else "Размер неизвестен"
+    val size = copySizeLabel(document, resources)
     return "${document.name}\n$date, $size"
 }
 
 private const val BYTES_PER_KIB = 1024
+
+internal fun copySizeLabel(
+    document: CopyDocument,
+    resources: Resources,
+): String =
+    if (document.bytes >= 0) {
+        resources.getString(L.ui_copy_size_kb, document.bytes / BYTES_PER_KIB)
+    } else {
+        resources.getString(L.ui_copy_size_unknown)
+    }

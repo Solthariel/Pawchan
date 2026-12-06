@@ -92,6 +92,48 @@ class ThreadFilterDispatcherTest {
             }
         }
 
+    @Test
+    fun sageSettingUpdatesOpenThreadWithoutReload() =
+        runTest {
+            Dispatchers.setMain(StandardTestDispatcher(testScheduler))
+            val owner = ViewModelStore()
+            try {
+                val settings = DispatcherTestSettings()
+                val model = model(owner, settings, StandardTestDispatcher(testScheduler))
+                advanceUntilIdle()
+                assertFalse(
+                    (model.state.value as ThreadUiState.Content)
+                        .posts
+                        .last()
+                        .metadata.hidden,
+                )
+                settings.updateAppSettings { app ->
+                    app.copy(behavior = app.behavior.copy(autohide = app.behavior.autohide.copy(hideSagePosts = true)))
+                }
+                advanceUntilIdle()
+                assertTrue(
+                    (model.state.value as ThreadUiState.Content)
+                        .posts
+                        .last()
+                        .metadata.hidden,
+                )
+                settings.updateAppSettings { app ->
+                    app.copy(behavior = app.behavior.copy(autohide = app.behavior.autohide.copy(hideSagePosts = false)))
+                }
+                advanceUntilIdle()
+                assertFalse(
+                    (model.state.value as ThreadUiState.Content)
+                        .posts
+                        .last()
+                        .metadata.hidden,
+                )
+            } finally {
+                owner.clear()
+                runCurrent()
+                Dispatchers.resetMain()
+            }
+        }
+
     private fun model(
         owner: ViewModelStore,
         settings: AppSettingsRepository,
@@ -116,7 +158,7 @@ class ThreadFilterDispatcherTest {
     private fun post(id: Long): BoardPost =
         BoardPost(
             PostAddress(address, requireNotNull(PostId.parse(id))),
-            PostContent(PostDocument.plain("скрыть"), PostMetadata(null, null, false)),
+            PostContent(PostDocument.plain("скрыть"), PostMetadata(null, null, id == 43L)),
             emptyList(),
         )
 }

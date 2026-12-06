@@ -3,7 +3,10 @@ package com.solthariel.pawchan.thread
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
+import androidx.compose.foundation.layout.WindowInsets
+import androidx.compose.foundation.layout.asPaddingValues
 import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.ime
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.LazyListState
 import androidx.compose.foundation.lazy.itemsIndexed
@@ -11,6 +14,7 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import com.solthariel.pawchan.core.ui.LocalBottomOverlayInset
 import com.solthariel.pawchan.core.ui.LocalTopOverlayInset
@@ -115,6 +119,15 @@ private fun ThreadPostItem(
 
 @Composable
 private fun threadVerticalInsets(): PaddingValues {
-    val bottom = LocalBottomOverlayInset.current + 8.dp
+    val keyboard = WindowInsets.ime.asPaddingValues().calculateBottomPadding()
+    val bottom = threadBottomInset(LocalBottomOverlayInset.current, keyboard)
     return PaddingValues(top = LocalTopOverlayInset.current, bottom = bottom)
 }
+
+/** The last posts can be scrolled above whichever is taller: the bottom bar or the open keyboard (thread search). */
+internal fun threadBottomInset(
+    bottomBar: Dp,
+    keyboard: Dp,
+): Dp = maxOf(bottomBar, keyboard) + THREAD_LIST_BOTTOM_GAP
+
+private val THREAD_LIST_BOTTOM_GAP = 8.dp

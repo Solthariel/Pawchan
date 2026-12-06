@@ -9,4 +9,5 @@
     <string name="update_not_configured">更新サーバーのアドレスがまだ設定されていません。</string>
     <string name="update_error">更新を確認またはダウンロードできませんでした。</string>
     <string name="update_permission">更新のインストールを許可して、もう一度「インストール」を押してください。</string>
+    <string name="update_direct_download_notice">APKはアプリストアの審査を経ず、GitHubから直接ダウンロードされます。</string>
 </resources>

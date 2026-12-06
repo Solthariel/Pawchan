@@ -14,3 +14,6 @@ ij_kotlin_allow_trailing_comma_on_call_site = true
 # Compose-функции по соглашению начинаются с заглавной буквы; имена остальных
 # функций продолжают проверяться стандартным правилом.
 ktlint_function_naming_ignore_when_annotated_with = Composable
+
+[*.bat]
+end_of_line = crlf

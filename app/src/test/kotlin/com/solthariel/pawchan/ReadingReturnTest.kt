@@ -4,6 +4,7 @@ import com.solthariel.pawchan.domain.model.SiteId
 import com.solthariel.pawchan.domain.model.ThreadAddress
 import com.solthariel.pawchan.domain.model.ThreadId
 import com.solthariel.pawchan.domain.settings.ReadingPreferences
+import com.solthariel.pawchan.domain.settings.ReadingResumePreferences
 import com.solthariel.pawchan.domain.workspace.OpenThread
 import com.solthariel.pawchan.domain.workspace.WorkspaceRepository
 import com.solthariel.pawchan.domain.workspace.WorkspaceState
@@ -90,7 +91,8 @@ class ReadingReturnTest {
             workspace.reading.position(address, 150, 0)
             workspace.requestPost(address, null)
             workspace.requestPost(address, 150)
-            workspace.readingPreferences = ReadingPreferences(rememberPosition = false)
+            workspace.readingPreferences =
+                ReadingPreferences(resume = ReadingResumePreferences(rememberPosition = false))
             workspace.requestPost(address, 300)
             runCurrent()
             assertNull(AppThreadReadingSession(workspace).returnPoint(address).first())

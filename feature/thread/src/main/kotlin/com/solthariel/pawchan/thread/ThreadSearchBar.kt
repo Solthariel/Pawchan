@@ -3,10 +3,12 @@ package com.solthariel.pawchan.thread
 import androidx.activity.compose.BackHandler
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.RowScope
+import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.text.BasicTextField
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
@@ -20,14 +22,19 @@ import androidx.compose.ui.graphics.SolidColor
 import androidx.compose.ui.platform.LocalFocusManager
 import androidx.compose.ui.platform.LocalResources
 import androidx.compose.ui.platform.LocalSoftwareKeyboardController
+import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
-import androidx.compose.ui.unit.sp
+import com.solthariel.pawchan.core.ui.APP_COMPACT_TOOLBAR_BUTTON_WIDTH
+import com.solthariel.pawchan.core.ui.APP_TOOLBAR_BUTTON_SIZE
 import com.solthariel.pawchan.core.ui.APP_TOOLBAR_HORIZONTAL_INSET
 import com.solthariel.pawchan.core.ui.APP_TOP_BAR_HEIGHT
 import com.solthariel.pawchan.core.ui.FocusWhenOpened
+import com.solthariel.pawchan.core.ui.UiCompactToolbarButton
 import com.solthariel.pawchan.core.ui.UiIconKind
+import com.solthariel.pawchan.core.ui.UiSpacing
 import com.solthariel.pawchan.feature.thread.R.string as L
 
 @Composable
@@ -70,7 +77,7 @@ private fun RowScope.ThreadSearchField(
     val res = LocalResources.current
 
     com.solthariel.pawchan.core.ui.UiToolbarSearchLayout(
-        Modifier.weight(1f).padding(horizontal = 4.dp),
+        Modifier.weight(1f).padding(horizontal = UiSpacing.extraSmall),
         if (tools.query.isNotEmpty()) ({ tools.search(content, "") }) else null,
     ) {
         BasicTextField(
@@ -97,7 +104,7 @@ private fun ThreadSearchPlaceholder(
 
     if (tools.query.isEmpty()) {
         Text(
-            tools.flag?.title ?: res.getString(L.ui_search_in_thread),
+            res.getString(tools.flag?.title ?: L.ui_search_in_thread),
             color = MaterialTheme.colorScheme.onSurfaceVariant,
             style = MaterialTheme.typography.bodyLarge,
         )
@@ -114,20 +121,37 @@ private fun RowScope.ThreadSearchNavigation(
 
     Text(
         text = if (tools.results.isEmpty()) "0" else "${tools.resultIndex + 1}/${tools.results.size}",
+        modifier =
+            Modifier
+                .padding(start = SEARCH_COUNTER_GAP)
+                .widthIn(min = SEARCH_COUNTER_MIN_WIDTH)
+                .testTag(SEARCH_COUNTER_TAG),
         color = MaterialTheme.colorScheme.onSurfaceVariant,
-        fontSize = 11.sp,
+        style = MaterialTheme.typography.labelMedium,
+        textAlign = TextAlign.Center,
         maxLines = 1,
     )
-    ThreadToolbarButton(
-        kind = UiIconKind.UP,
+    UiCompactToolbarButton(
+        kind = UiIconKind.BACK,
         description = res.getString(L.ui_previous_match),
         enabled = tools.results.isNotEmpty(),
         onClick = { onResult(-1) },
     )
-    ThreadToolbarButton(
-        kind = UiIconKind.DOWN,
+    UiCompactToolbarButton(
+        kind = UiIconKind.BACK,
         description = res.getString(L.ui_next_match),
+        rotationDegrees = FORWARD_ARROW_DEGREES,
         enabled = tools.results.isNotEmpty(),
         onClick = { onResult(1) },
     )
+    Spacer(Modifier.width(SEARCH_END_ALIGNMENT))
 }
+
+/** The counter sits 12 dp from the field (extraSmall of the field plus this gap) and about 12 dp from the arrow. */
+private val SEARCH_COUNTER_GAP = UiSpacing.small
+private val SEARCH_COUNTER_MIN_WIDTH = 36.dp
+
+/** Puts the last arrow over the same column as the centre of every standard 48 dp toolbar button. */
+private val SEARCH_END_ALIGNMENT = (APP_TOOLBAR_BUTTON_SIZE - APP_COMPACT_TOOLBAR_BUTTON_WIDTH) / 2
+private const val FORWARD_ARROW_DEGREES = 180f
+internal const val SEARCH_COUNTER_TAG = "thread-search-counter"

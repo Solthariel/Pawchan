@@ -10,7 +10,7 @@ import com.solthariel.pawchan.R.string as L
 internal data class SettingsEnvironment(
     val cacheSize: String?,
     val onClearCache: () -> Unit,
-    val updates: @Composable () -> Unit = {},
+    val updates: (@Composable () -> Unit)? = {},
     val changelog: @Composable () -> Unit = { ChangelogSettings() },
     val openProxy: () -> Unit = {},
 )
@@ -145,7 +145,7 @@ private fun threadGroups(
             listOf(
                 SettingsItem.Toggle(
                     "Обновлять сохранённые копии",
-                    "В фоне — раз в ~15 минут",
+                    "В фоне — раз в 15 минут",
                     app.behavior.updateSavedCopies,
                 ) { on ->
                     update { it.copy(behavior = it.behavior.copy(updateSavedCopies = on)) }
@@ -161,11 +161,11 @@ internal fun aboutGroups(
     listOf(
         SettingsGroup(
             "Приложение",
-            listOf(
-                SettingsItem.Custom("Версия") { AboutVersionRow() },
-                SettingsItem.Custom("Список изменений", environment.changelog),
-                SettingsItem.Custom("Проверить обновления", environment.updates),
-            ),
+            buildList {
+                add(SettingsItem.Custom("Версия") { AboutVersionRow() })
+                add(SettingsItem.Custom("Список изменений", environment.changelog))
+                environment.updates?.let { add(SettingsItem.Custom("Проверить обновления", it)) }
+            },
         ),
         SettingsGroup("Статистика", listOf(SettingsItem.Action("Статистика", null, onClick = onStatistics))),
         SettingsGroup(

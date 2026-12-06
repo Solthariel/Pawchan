@@ -22,14 +22,15 @@ internal class UpdateVerifier(
         check(sha256(apk) == expectedHash) { "APK SHA-256 mismatch" }
 
         val archive = archivePackageInfo(apk)
-        val installed = installedPackageInfo()
         check(archive.packageName == context.packageName) { "APK package name mismatch" }
         check(PackageInfoCompat.getLongVersionCode(archive) == release.versionCode) {
             "APK version code mismatch"
         }
         check(archive.versionName == release.versionName) { "APK version name mismatch" }
-        check(signerDigests(archive) == signerDigests(installed)) { "APK signer mismatch" }
+        check(signerDigests(archive) == installedSigners()) { "APK signer mismatch" }
     }
+
+    fun installedSigners(): Set<String> = signerDigests(installedPackageInfo())
 
     private fun archivePackageInfo(apk: File): PackageInfo =
         checkNotNull(
@@ -105,4 +106,4 @@ private fun ByteArray.toHex(): String = joinToString(separator = "") { byte -> "
 private const val HASH_BUFFER_SIZE = 64 * 1024
 private const val SHA_256 = "SHA-256"
 private val SIGNING_FLAGS = PackageManager.GET_SIGNING_CERTIFICATES.toLong()
-private val SHA_256_PATTERN = Regex("[0-9a-f]{64}")
+internal val SHA_256_PATTERN = Regex("[0-9a-f]{64}")

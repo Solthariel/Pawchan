@@ -1,15 +1,10 @@
 package com.solthariel.pawchan.threads
 
-import androidx.compose.foundation.layout.padding
-import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
-import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalResources
-import androidx.compose.ui.text.style.TextOverflow
-import androidx.compose.ui.unit.dp
 import com.solthariel.pawchan.core.ui.ActionMenuItem
 import com.solthariel.pawchan.core.ui.AppMenuDialog
+import com.solthariel.pawchan.core.ui.AppMenuTitle
 import com.solthariel.pawchan.core.ui.UiIconKind
 import com.solthariel.pawchan.domain.model.ThreadAddress
 import com.solthariel.pawchan.R.string as L
@@ -33,13 +28,7 @@ internal fun ThreadsRowMenu(
     }
     val favorite = row.address in favorites
     AppMenuDialog(onClose) {
-        Text(
-            row.title,
-            Modifier.padding(horizontal = 12.dp, vertical = 8.dp),
-            style = MaterialTheme.typography.titleSmall,
-            maxLines = 2,
-            overflow = TextOverflow.Ellipsis,
-        )
+        AppMenuTitle(row.title)
         when (target.section) {
             ThreadsSection.PAGES -> {
                 ActionMenuItem(

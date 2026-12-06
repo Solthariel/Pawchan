@@ -46,23 +46,7 @@ internal data class VideoOutputDetails(
     val videoAspect: Double? = null,
 )
 
-/** Скорость воспроизведения: нажатие по кнопке перебирает 1x → 1.5x → 2x → 0.5x. */
-internal enum class VideoSpeed(
-    val label: String,
-) {
-    NORMAL("1x"),
-    FAST("1.5x"),
-    DOUBLE("2x"),
-    SLOW("0.5x"),
-    ;
-
-    /** Скорость для нативного плеера: тысячные доли (1000 — обычная). */
-    val milli: Int get() = (label.removeSuffix("x").toFloat() * MILLI_PER_SPEED).toInt()
-
-    fun next(): VideoSpeed = entries[(ordinal + 1) % entries.size]
-}
-
-private const val MILLI_PER_SPEED = 1000f
+internal typealias VideoSpeed = com.solthariel.pawchan.domain.settings.VideoPlaybackSpeed
 
 /** Звук и скорость: живут отдельно от статуса движка, чтобы снимки движка их не затирали. */
 internal data class VideoSoundState(
@@ -72,13 +56,8 @@ internal data class VideoSoundState(
 )
 
 /** Выключенный звук запоминается между видео до перезапуска процесса. */
-internal object VideoSoundMemory {
+internal class VideoSoundMemory {
     @Volatile var muted: Boolean = false
-}
-
-/** Настройка «Звук видео по умолчанию»: выставляет начальное состояние, дальше кнопка его запоминает. */
-fun setVideoStartMuted(muted: Boolean) {
-    VideoSoundMemory.muted = muted
 }
 
 internal interface VideoSoundControls {
@@ -94,8 +73,9 @@ internal interface VideoSoundControls {
 /** Звук и скорость сессии; применяются к движку сразу и при каждом открытии файла. */
 internal class VideoSound(
     private val engine: VideoEngineBackend,
+    private val memory: VideoSoundMemory = VideoSoundMemory(),
 ) : VideoSoundControls {
-    private val mutable = MutableStateFlow(VideoSoundState(muted = VideoSoundMemory.muted))
+    private val mutable = MutableStateFlow(VideoSoundState(muted = memory.muted))
     override val sound: StateFlow<VideoSoundState> = mutable
     var hasAudio: Boolean
         get() = sound.value.hasAudio
@@ -111,7 +91,7 @@ internal class VideoSound(
     override fun toggleMuted() {
         if (!hasAudio) return
         val muted = !sound.value.muted
-        VideoSoundMemory.muted = muted
+        memory.muted = muted
         mutable.value = sound.value.copy(muted = muted)
         engine.muted(muted)
     }

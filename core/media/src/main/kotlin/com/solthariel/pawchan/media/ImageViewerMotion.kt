@@ -146,6 +146,7 @@ internal class ImageViewerMotion(
         navigation: MediaViewerNavigation,
         onClose: () -> Unit,
     ) {
+        if (dismissing) return
         // К решению этого жеста добавляется переход, который доводила пойманная страница; за края списка он не идёт.
         val steps = (held + result.pageStep).coerceIn(-navigation.before, navigation.after)
         held = 0

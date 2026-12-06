@@ -9,6 +9,7 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.testTag
+import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 
 /**
@@ -20,11 +21,12 @@ import androidx.compose.ui.unit.dp
 fun PostSeparator(
     index: Int,
     lastIndex: Int,
+    inset: Dp = 8.dp,
 ) {
     if (index < lastIndex) {
         Box(
             Modifier
-                .padding(horizontal = 8.dp)
+                .padding(horizontal = inset)
                 .fillMaxWidth()
                 .height(1.dp)
                 .background(MaterialTheme.colorScheme.outlineVariant)

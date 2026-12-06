@@ -1,6 +1,7 @@
 package com.solthariel.pawchan.composer
 
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableLongStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.setValue
 import com.solthariel.pawchan.domain.posting.ReplyAttachment
@@ -16,7 +17,7 @@ internal class AttachmentSaveState(
     private val dispatcher: CoroutineDispatcher,
     private val prepare: (ComposerAttachment) -> ReplyAttachment = ::prepareAttachment,
 ) {
-    var noticeVersion by mutableStateOf(0L)
+    var noticeVersion by mutableLongStateOf(0L)
         private set
     var busy by mutableStateOf(false)
         private set

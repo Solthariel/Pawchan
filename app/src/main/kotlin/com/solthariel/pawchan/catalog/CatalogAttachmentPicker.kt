@@ -1,5 +1,6 @@
 package com.solthariel.pawchan.catalog
 
+import android.graphics.Bitmap
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.combinedClickable
@@ -17,7 +18,10 @@ import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
@@ -26,6 +30,7 @@ import androidx.compose.ui.layout.onGloballyPositioned
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.window.DialogProperties
+import coil3.BitmapImage
 import coil3.ImageLoader
 import coil3.compose.SubcomposeAsyncImage
 import com.solthariel.pawchan.core.ui.ModalScrimStrength
@@ -108,6 +113,7 @@ private fun CatalogAttachmentCell(
     onLongPress: (MediaAttachmentUi) -> Unit,
 ) {
     val origin = rememberMediaThumbnailOrigin(attachment, LocalThumbnailLoader.current, PICKER_CORNER_RADIUS)
+    var displayedBitmap by remember(attachment.thumbnailUrl) { mutableStateOf<Bitmap?>(null) }
     Box(
         modifier =
             Modifier
@@ -117,7 +123,7 @@ private fun CatalogAttachmentCell(
                 .background(MaterialTheme.colorScheme.surfaceVariant)
                 .combinedClickable(
                     onClick = {
-                        origin.capture()
+                        origin.capture(bitmap = displayedBitmap)
                         onSelected(attachment)
                     },
                     onLongClick = { onLongPress(attachment) },
@@ -130,6 +136,9 @@ private fun CatalogAttachmentCell(
             contentDescription = attachment.fileName,
             modifier = Modifier.fillMaxSize(),
             contentScale = ContentScale.Crop,
+            onLoading = { displayedBitmap = null },
+            onError = { displayedBitmap = null },
+            onSuccess = { displayedBitmap = (it.result.image as? BitmapImage)?.bitmap },
         )
         if (attachment.viewer == AttachmentViewer.VIDEO) {
             VideoThumbnailBadge()

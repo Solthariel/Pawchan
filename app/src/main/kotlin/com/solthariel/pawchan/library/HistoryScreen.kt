@@ -35,7 +35,8 @@ import com.solthariel.pawchan.navigation.chrome.AppBottomActions
 import com.solthariel.pawchan.navigation.chrome.AppBottomDestination
 import com.solthariel.pawchan.navigation.chrome.AppNavigationWorkspace
 import com.solthariel.pawchan.navigation.saveableKey
-import com.solthariel.pawchan.threads.ThreadSourceIcon
+import com.solthariel.pawchan.threads.THREADS_EDGE
+import com.solthariel.pawchan.threads.ThreadRowLeading
 import com.solthariel.pawchan.threads.ThreadSourceUi
 import com.solthariel.pawchan.threads.ThreadsEmptyRow
 import java.text.SimpleDateFormat
@@ -185,10 +186,12 @@ private fun HistoryList(
                         .padding(horizontal = 16.dp),
                     verticalAlignment = Alignment.CenterVertically,
                 ) {
-                    ThreadSourceIcon(
+                    ThreadRowLeading(
+                        address = entry.address,
                         source =
                             sources[entry.address.board.site] ?: ThreadSourceUi(entry.address.board.site.value),
                         current = false,
+                        pick = pick,
                     )
                     Text(
                         entry.subject?.takeIf(String::isNotBlank) ?: res.getString(L.ui_thread_no, entry.threadId),
@@ -205,7 +208,7 @@ private fun HistoryList(
                     )
                     SelectionMark(selected, Modifier.padding(start = 8.dp))
                 }
-                PostSeparator(index, entries.lastIndex)
+                PostSeparator(index, entries.lastIndex, THREADS_EDGE)
             }
         }
         PawchanFastScrollbar(state = list, modifier = Modifier.align(Alignment.CenterEnd))

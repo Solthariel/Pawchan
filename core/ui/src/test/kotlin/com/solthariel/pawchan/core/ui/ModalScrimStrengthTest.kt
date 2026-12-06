@@ -29,18 +29,49 @@ class ModalScrimStrengthTest {
         assertEquals(0f, state.pageAlpha(), 0f)
     }
 
-    @Test fun videoBackdropReplacesPickerPageScrimAndRestoresItOnClose() {
+    @Test fun aFullScreenWindowOverAPickerDimsOnlyThePickerAndClosingRestoresIt() {
         val state = ModalLayerState(true)
         val picker = ModalLayerEntry(Any(), ModalLayerKind.WINDOW, ModalScrimStrength.MEDIA)
-        val video = ModalLayerEntry(Any(), ModalLayerKind.FULL_SCREEN, replacesPageScrim = true)
+        val video = ModalLayerEntry(Any(), ModalLayerKind.FULL_SCREEN)
         state.enter(picker)
         assertEquals(0.9f, state.pageAlpha(), 0f)
         state.enter(video)
-        assertEquals(0f, state.pageAlpha(), 0f)
+        // The page scrim never goes away under a full-screen window: that was the undimmed flash.
+        assertEquals(0.9f, state.pageAlpha(), 0f)
         assertEquals(0.6f, state.coveredAlpha(picker.token), 0f)
         state.leave(video.token)
         assertEquals(0.9f, state.pageAlpha(), 0f)
         assertEquals(0f, state.coveredAlpha(picker.token), 0f)
+    }
+
+    @Test fun aBackdropOverAnUndimmedPageDrawsTheWholeScrim() {
+        assertEquals(0.9f, scrimOverDim(target = 0.9f, behind = 0f), 0.00001f)
+    }
+
+    @Test fun aBackdropOverAnAlreadyDimmedPageDrawsOnlyWhatIsMissing() {
+        assertEquals(0f, scrimOverDim(target = 0.9f, behind = 0.9f), 0f)
+        assertEquals(0.75f, scrimOverDim(target = 0.9f, behind = 0.6f), 0.00001f)
+        assertEquals(0f, scrimOverDim(target = 0.6f, behind = 0.9f), 0f)
+    }
+
+    @Test fun pageAndBackdropTogetherAlwaysReachTheTargetDim() {
+        for (behind in listOf(0f, 0.3f, 0.6f, 0.9f)) {
+            val drawn = scrimOverDim(target = 0.9f, behind = behind)
+            val total = 1f - (1f - behind) * (1f - drawn)
+            assertEquals(0.9f, total, 0.00001f)
+        }
+    }
+
+    @Test fun aViewerOverAPickerKeepsThePageScrimInPlace() {
+        val state = ModalLayerState(true)
+        val picker = ModalLayerEntry(Any(), ModalLayerKind.WINDOW, ModalScrimStrength.MEDIA)
+        val viewer = ModalLayerEntry(Any(), ModalLayerKind.FULL_SCREEN, ModalScrimStrength.MEDIA)
+        state.enter(picker)
+        state.enter(viewer)
+        assertEquals(0.9f, state.pageAlpha(), 0f)
+        assertEquals(0.9f, state.coveredAlpha(picker.token), 0f)
+        state.leave(viewer.token)
+        assertEquals(0.9f, state.pageAlpha(), 0f)
     }
 
     @Test fun ordinaryFullscreenDoesNotReplaceAnExistingPageScrim() {

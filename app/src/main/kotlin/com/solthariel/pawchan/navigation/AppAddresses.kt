@@ -6,12 +6,6 @@ import com.solthariel.pawchan.domain.model.SiteId
 import com.solthariel.pawchan.domain.model.ThreadAddress
 import com.solthariel.pawchan.domain.model.ThreadId
 
-internal fun defaultThreadAddress(threadId: Long): ThreadAddress =
-    ThreadAddress(
-        board = defaultBoardAddress(),
-        thread = requireNotNull(ThreadId.parse(threadId)),
-    )
-
 internal fun defaultBoardAddress(): BoardAddress = boardAddress(requireNotNull(BoardId.parse(DEFAULT_BOARD)))
 
 internal fun boardAddress(board: BoardId): BoardAddress =

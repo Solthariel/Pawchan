@@ -75,13 +75,36 @@ class NavigationLayoutStoreTest {
     }
 
     @Test
-    fun forumSwipeIsOnForOldInstallsAndTheChoiceSurvivesSavingAndBackup() {
-        assertEquals(true, mutablePreferencesOf().readNavigation().forumSwipe)
-        val target = mutablePreferencesOf()
-        target.writeNavigation(NavigationPreferences(forumSwipe = false))
-        assertEquals(false, target.readNavigation().forumSwipe)
-        val restored = mutablePreferencesOf()
-        copyPortableTo(restored, validatePortablePreferences(exportPortablePreferences(target)))
-        assertEquals(false, restored.readNavigation().forumSwipe)
+    fun forumSwipeDefaultsOffAndExplicitChoicesSurviveSavingAndBackup() {
+        assertEquals(false, mutablePreferencesOf().readNavigation().forumSwipe)
+        val key = booleanPreferencesKey("navigation_forum_swipe")
+        for (choice in listOf(false, true)) {
+            assertEquals(choice, mutablePreferencesOf(key to choice).readNavigation().forumSwipe)
+            val target = mutablePreferencesOf()
+            target.writeNavigation(NavigationPreferences(forumSwipe = choice))
+            assertEquals(choice, target.readNavigation().forumSwipe)
+            val restored = mutablePreferencesOf()
+            copyPortableTo(restored, validatePortablePreferences(exportPortablePreferences(target)))
+            assertEquals(choice, restored.readNavigation().forumSwipe)
+        }
+    }
+
+    @Test
+    fun threadPreviewsDefaultOnAndExplicitChoicesSurviveSavingAndBackup() {
+        val defaults = mutablePreferencesOf().readNavigation()
+        assertEquals(true, defaults.threadPreviews)
+        assertEquals(false, defaults.threadsPanel)
+        val key = booleanPreferencesKey("navigation_thread_previews")
+        for (choice in listOf(false, true)) {
+            assertEquals(choice, mutablePreferencesOf(key to choice).readNavigation().threadPreviews)
+            val target = mutablePreferencesOf()
+            target.writeNavigation(defaults.copy(threadPreviews = choice, threadsPanel = true))
+            assertEquals(choice, target.readNavigation().threadPreviews)
+            assertEquals(true, target.readNavigation().threadsPanel)
+            val restored = mutablePreferencesOf()
+            copyPortableTo(restored, validatePortablePreferences(exportPortablePreferences(target)))
+            assertEquals(choice, restored.readNavigation().threadPreviews)
+            assertEquals(true, restored.readNavigation().threadsPanel)
+        }
     }
 }

@@ -81,6 +81,12 @@ private fun ThreadsOverflowMenu(
                 menuOpen = false
                 toolbarActions.onSelect?.invoke()
             }, enabled = toolbarActions.onSelect != null, icon = UiIconKind.SELECT_ALL)
+            toolbarActions.onFullScreen?.let { open ->
+                ActionMenuItem(res.getString(L.ui_threads_full_screen), {
+                    menuOpen = false
+                    open()
+                }, icon = UiIconKind.FORUM)
+            }
             ActionMenuItem(res.getString(L.ui_list_display), {
                 menuOpen = false
                 toolbarActions.onDisplaySettings()
@@ -117,4 +123,5 @@ internal data class ThreadsToolbarActions(
     val onDisplaySettings: () -> Unit = {},
     /** «Выделить»: null — в текущем списке выделять нечего. */
     val onSelect: (() -> Unit)? = null,
+    val onFullScreen: (() -> Unit)? = null,
 )

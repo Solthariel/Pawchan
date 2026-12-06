@@ -12,6 +12,7 @@ import com.solthariel.pawchan.domain.model.ThreadId
 import com.solthariel.pawchan.navigation.defaultBoardAddress
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
+import org.junit.Assert.assertTrue
 import org.junit.Test
 
 class MediaSizeLabelsTest {
@@ -28,6 +29,14 @@ class MediaSizeLabelsTest {
             val saved = thread.toThreadListCardUi(sizeText = thread.statistics.sizeText)
             assertEquals(formatByteSizeForUi(bytes), saved.counts.sizeText)
         }
+    }
+
+    @Test
+    fun catalogReservesPreviewForTextOnlyThreads() {
+        val address = ThreadAddress(defaultBoardAddress(), requireNotNull(ThreadId.parse(42)))
+        val card = placeholderCatalogThread(address, "Опенинг").toThreadListCardUi()
+        assertTrue(card.showEmptyPreview)
+        assertTrue(card.content.media.isEmpty())
     }
 
     @Test

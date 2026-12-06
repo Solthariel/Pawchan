@@ -62,7 +62,7 @@ internal fun BackupSelectionDialog(
                         verticalAlignment = Alignment.CenterVertically,
                     ) {
                         Text(
-                            section.label + (info?.counts?.get(section)?.let { " ($it)" } ?: ""),
+                            res.getString(section.label) + (info?.counts?.get(section)?.let { " ($it)" } ?: ""),
                             Modifier.weight(1f),
                             style = MaterialTheme.typography.bodyLarge,
                         )

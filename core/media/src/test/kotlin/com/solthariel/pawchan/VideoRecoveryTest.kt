@@ -8,6 +8,7 @@ import com.solthariel.pawchan.media.video.VideoEngineBackend
 import com.solthariel.pawchan.media.video.VideoEvent
 import com.solthariel.pawchan.media.video.VideoPlaybackSession
 import com.solthariel.pawchan.media.video.VideoPlaybackStatus
+import com.solthariel.pawchan.media.video.VideoSound
 import com.solthariel.pawchan.media.video.VideoSoundMemory
 import com.solthariel.pawchan.media.video.VideoTimeline
 import com.solthariel.pawchan.media.video.needsAudioFocus
@@ -26,10 +27,9 @@ class VideoRecoveryTest {
     @Test
     fun muteAndUnmuteUpdateFocusBeforeTheNextProgressTickIncludingInPip() =
         runTest {
-            val original = VideoSoundMemory.muted
-            VideoSoundMemory.muted = true
+            val memory = VideoSoundMemory().apply { muted = true }
             val engine = TestVideoEngine().apply { hasAudio = true }
-            val player = VideoPlaybackSession(engine, backgroundScope, VIDEO_TEST_URL)
+            val player = VideoPlaybackSession(engine, backgroundScope, VIDEO_TEST_URL, VideoSound(engine, memory))
             var requests = 0
             var abandons = 0
             var grant = true
@@ -69,7 +69,6 @@ class VideoRecoveryTest {
                 assertEquals(1, engine.pauses)
             } finally {
                 player.close()
-                VideoSoundMemory.muted = original
             }
         }
 
@@ -358,4 +357,25 @@ private fun TestVideoEngine.emit(
     snapshot: VideoPlaybackStatus = VideoPlaybackStatus(),
 ) {
     listener(type, snapshot)
+}
+
+class VideoSoundOwnershipTest {
+    @Test fun sessionsShareTheirOwnersSoundChoiceButNotAnotherOwners() {
+        val owner =
+            com.solthariel.pawchan.media.video
+                .MediaVideoRuntime()
+        val other =
+            com.solthariel.pawchan.media.video
+                .MediaVideoRuntime()
+                .apply { setStartMuted(true) }
+        val first = VideoSound(TestVideoEngine(), owner.sound).apply { hasAudio = true }
+        first.toggleMuted()
+        val following = VideoSound(TestVideoEngine(), owner.sound)
+        val isolated = VideoSound(TestVideoEngine(), other.sound)
+        assertTrue(following.sound.value.muted)
+        assertTrue(isolated.sound.value.muted)
+        first.toggleMuted()
+        assertFalse(VideoSound(TestVideoEngine(), owner.sound).sound.value.muted)
+        assertTrue(VideoSound(TestVideoEngine(), other.sound).sound.value.muted)
+    }
 }

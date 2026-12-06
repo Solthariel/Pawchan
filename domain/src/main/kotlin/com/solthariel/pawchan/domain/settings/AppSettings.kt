@@ -45,6 +45,7 @@ data class AppBehavior(
     val client: ClientPreferences = ClientPreferences(),
     val showHiddenPosts: Boolean = DEFAULT_SHOW_HIDDEN_POSTS,
 ) {
+    val hideSagePosts: Boolean get() = autohide.hideSagePosts
     val contentFilters: List<ContentFilterRule> get() = autohide.rules
     val contentFilterResetNotice: Boolean get() = autohide.resetNotice
 }
@@ -52,6 +53,7 @@ data class AppBehavior(
 data class AutohidePreferences(
     val rules: List<ContentFilterRule> = emptyList(),
     val resetNotice: Boolean = false,
+    val hideSagePosts: Boolean = false,
 )
 
 interface AppSettingsRepository {
@@ -63,5 +65,13 @@ interface AppSettingsRepository {
 /** Previous versions always showed collapsed rows for replies hidden by a content filter. */
 const val DEFAULT_SHOW_HIDDEN_POSTS = true
 
-fun AppSettingsRepository?.hiddenPostPlaceholders(): Flow<Boolean> =
-    this?.appSettings?.map { it.behavior.showHiddenPosts }?.distinctUntilChanged() ?: flowOf(DEFAULT_SHOW_HIDDEN_POSTS)
+data class PostVisibilityOptions(
+    val showHiddenPosts: Boolean = DEFAULT_SHOW_HIDDEN_POSTS,
+    val hideSagePosts: Boolean = false,
+)
+
+fun AppSettingsRepository?.postVisibilityOptions(): Flow<PostVisibilityOptions> =
+    this
+        ?.appSettings
+        ?.map { PostVisibilityOptions(it.behavior.showHiddenPosts, it.behavior.hideSagePosts) }
+        ?.distinctUntilChanged() ?: flowOf(PostVisibilityOptions())

@@ -20,6 +20,7 @@ import java.util.concurrent.atomic.AtomicLong
 internal class ThumbnailDiskCache(
     private val directory: File,
     private val maxSizeBytes: Long,
+    private val maxIdleMillis: Long = MAX_IDLE_MILLIS,
 ) : AutoCloseable {
     private val scope = CoroutineScope(SupervisorJob() + Dispatchers.IO)
     private val lock = Any()
@@ -105,8 +106,12 @@ internal class ThumbnailDiskCache(
     private fun initializeAndPrune() {
         synchronized(lock) {
             val allFiles = directory.listFiles()?.toList().orEmpty()
-            val files = allFiles.filter { it.isFile && !it.name.endsWith(".tmp") }
             allFiles.filter { it.name.endsWith(".tmp") }.forEach(File::delete)
+            // Чтение обновляет время файла, так что здесь остаётся то, чем пользовались в последний месяц.
+            val cutoff = System.currentTimeMillis() - maxIdleMillis
+            val cached = allFiles.filter { it.isFile && !it.name.endsWith(".tmp") }
+            val (stale, files) = cached.partition { it.lastModified() < cutoff }
+            stale.forEach(File::delete)
             sizeBytes = files.sumOf { it.length() }
             pruneLocked(files)
         }
@@ -149,3 +154,4 @@ internal class ThumbnailDiskCache(
 private const val PNG_COMPRESSION_QUALITY = 100
 private const val PRUNE_NUMERATOR = 9L
 private const val PRUNE_DENOMINATOR = 10L
+private const val MAX_IDLE_MILLIS = 30L * 24L * 60L * 60L * 1000L

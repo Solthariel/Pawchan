@@ -3,15 +3,10 @@ package com.solthariel.pawchan.thread
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.fillMaxWidth
-import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.itemsIndexed
 import androidx.compose.foundation.lazy.rememberLazyListState
-import androidx.compose.foundation.shape.CircleShape
-import androidx.compose.material3.Button
-import androidx.compose.material3.ButtonDefaults
-import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
@@ -24,16 +19,17 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.saveable.rememberSaveableStateHolder
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalResources
 import androidx.compose.ui.platform.testTag
-import androidx.compose.ui.text.style.TextAlign
+import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.viewmodel.compose.viewModel
-import com.solthariel.pawchan.core.ui.PageLoadingIndicator
+import com.solthariel.pawchan.core.ui.PostListSkeleton
 import com.solthariel.pawchan.core.ui.PostSeparator
 import com.solthariel.pawchan.core.ui.modelLabel
+import com.solthariel.pawchan.core.ui.rememberCompactNotifier
 import com.solthariel.pawchan.domain.model.PostId
 import com.solthariel.pawchan.domain.model.PostLink
 import com.solthariel.pawchan.media.thumbnail.ThumbnailLoading
@@ -76,7 +72,7 @@ private fun PostPreviewDialogContent(
                     resources.contentFilters,
                     target,
                     local,
-                    showHiddenPosts = resources.showHiddenPosts,
+                    postVisibility = resources.postVisibility,
                 ),
         )
     DisposableEffect(model) { onDispose { model.cancelLoading() } }
@@ -86,13 +82,11 @@ private fun PostPreviewDialogContent(
     LaunchedEffect(active) { if (!active) menuPost = null }
     LaunchedEffect(target, local) { model.load(target, local) }
     val missing = postPreviewIsMissing(state, target)
-    val context = LocalContext.current
+    val notify = rememberCompactNotifier()
     LaunchedEffect(missing, active) {
         if (missing && active) {
             bindings.onClose()
-            android.widget.Toast
-                .makeText(context, res.getString(L.ui_message_not_found), android.widget.Toast.LENGTH_SHORT)
-                .show()
+            notify(res.getString(L.ui_message_not_found))
         }
     }
     if (missing) return
@@ -120,39 +114,12 @@ internal fun PostPreviewWindow(
     val holder = rememberSaveableStateHolder()
     SharedPostPreviewWindow(bindings.onClose) {
         holder.SaveableStateProvider("${target.address}/${target.postId}/${target.replies}") {
-            val openThread =
-                bindings.onOpenThread?.let { open ->
-                    target.address?.let { address -> { open(address, target.postId) } }
-                }
             Column {
                 Box(Modifier.weight(1f, fill = false)) {
-                    PreviewContent(state, presentation, bindings, onRetry, onMenu, target.replies)
+                    PreviewContent(state, presentation, bindings, target, onRetry, onMenu)
                 }
-                openThread?.let { OpenPreviewThreadButton(it) }
             }
         }
-    }
-}
-
-@Composable
-private fun OpenPreviewThreadButton(onClick: () -> Unit) {
-    val res = LocalResources.current
-
-    Button(
-        onClick = onClick,
-        modifier = Modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 8.dp).heightIn(min = 56.dp),
-        shape = CircleShape,
-        colors =
-            ButtonDefaults.buttonColors(
-                containerColor = MaterialTheme.colorScheme.surfaceContainerHigh,
-                contentColor = MaterialTheme.colorScheme.onSurface,
-            ),
-    ) {
-        Text(
-            res.getString(L.ui_open_thread_1c3f),
-            style = MaterialTheme.typography.labelLarge,
-            textAlign = TextAlign.Center,
-        )
     }
 }
 
@@ -171,64 +138,92 @@ private fun PreviewContent(
     state: PostPreviewState,
     presentation: PostPreviewPresentation,
     bindings: PostPreviewBindings,
+    target: PostPreviewTarget,
     onRetry: () -> Unit,
     onMenu: (ThreadPostUi) -> Unit,
-    replies: Boolean,
+) {
+    when {
+        state.failure != null -> PreviewFailure(requireNotNull(state.failure), onRetry)
+        state.content == null -> PreviewLoading()
+        state.posts.isEmpty() -> PreviewEmpty(target.replies)
+        else -> PreviewPosts(state, presentation, bindings, target, onMenu)
+    }
+}
+
+@Composable
+private fun PreviewFailure(
+    failure: String,
+    onRetry: () -> Unit,
 ) {
     val res = LocalResources.current
+    Column(Modifier.padding(12.dp)) {
+        Text(modelLabel(failure))
+        TextButton(onClick = onRetry) { Text(res.getString(L.ui_retry)) }
+    }
+}
 
+@Composable
+private fun PreviewLoading() {
+    val description = LocalResources.current.getString(L.ui_loading_post_preview)
+    PostListSkeleton(
+        Modifier
+            .fillMaxWidth()
+            .testTag("preview-loading")
+            .semantics { contentDescription = description },
+        posts = PREVIEW_SKELETON_POSTS,
+    )
+}
+
+@Composable
+private fun PreviewEmpty(replies: Boolean) {
+    val res = LocalResources.current
+    Text(
+        res.getString(if (replies) L.ui_no_replies_yet else L.ui_post_is_missing_or_deleted),
+        Modifier.padding(12.dp),
+    )
+}
+
+@Composable
+private fun PreviewPosts(
+    state: PostPreviewState,
+    presentation: PostPreviewPresentation,
+    bindings: PostPreviewBindings,
+    target: PostPreviewTarget,
+    onMenu: (ThreadPostUi) -> Unit,
+) {
+    val content = requireNotNull(state.content)
+    val openThread =
+        bindings.onOpenThread?.let { open ->
+            target.address?.let { address -> { open(address, target.postId) } }
+        }
     val list = rememberLazyListState()
     val thumbnails = rememberThumbnailLoading(presentation.thumbnails, list)
-    when {
-        state.failure != null -> {
-            Column(Modifier.padding(12.dp)) {
-                Text(modelLabel(requireNotNull(state.failure)))
-                TextButton(onClick = onRetry) { Text(res.getString(L.ui_retry)) }
-            }
-        }
-
-        state.content == null -> {
-            PageLoadingIndicator(
-                description = res.getString(L.ui_loading_post_preview),
-                modifier = Modifier.padding(12.dp).testTag("preview-loading"),
-            )
-        }
-
-        state.posts.isEmpty() -> {
-            Text(
-                res.getString(if (replies) L.ui_no_replies_yet else L.ui_post_is_missing_or_deleted),
-                Modifier.padding(12.dp),
-            )
-        }
-
-        else -> {
-            CompositionLocalProvider(
-                LocalPostPreview provides bindings.onReference,
-                LocalPostLinkAddress provides state.content.address,
-            ) {
-                LazyColumn(
-                    modifier = Modifier.testTag("preview-list"),
-                    state = list,
-                    contentPadding =
-                        androidx.compose.foundation.layout
-                            .PaddingValues(8.dp),
-                ) {
-                    itemsIndexed(
-                        state.posts,
-                        key = { _, post -> post.id },
-                        contentType = { _, _ -> "preview-post" },
-                    ) { index, post ->
-                        Column {
-                            PreviewPostCard(
-                                post,
-                                requireNotNull(state.content),
-                                thumbnails,
-                                presentation.appearance,
-                                bindings,
-                            ) { onMenu(post) }
-                            PostSeparator(index, state.posts.lastIndex)
-                        }
-                    }
+    CompositionLocalProvider(
+        LocalPostPreview provides bindings.onReference,
+        LocalPostLinkAddress provides content.address,
+    ) {
+        LazyColumn(
+            modifier = Modifier.testTag("preview-list"),
+            state = list,
+            contentPadding =
+                androidx.compose.foundation.layout
+                    .PaddingValues(8.dp),
+        ) {
+            itemsIndexed(
+                state.posts,
+                key = { _, post -> post.id },
+                contentType = { _, _ -> "preview-post" },
+            ) { index, post ->
+                Column {
+                    PreviewPostCard(
+                        post,
+                        content,
+                        thumbnails,
+                        presentation.appearance,
+                        bindings,
+                        PreviewPostActions({ onMenu(post) }, openThread.takeIf { index == 0 }),
+                    )
+                    PostSeparator(index, state.posts.lastIndex)
                 }
             }
         }
@@ -242,8 +237,11 @@ private fun PreviewPostCard(
     thumbnails: ThumbnailLoading,
     appearance: ThreadAppearance,
     bindings: PostPreviewBindings,
-    onMenu: () -> Unit,
+    actions: PreviewPostActions,
 ) {
+    val res = LocalResources.current
+    val onMenu = actions.onMenu
+    val openThread = actions.onOpenThread
     var revealed by androidx.compose.runtime.saveable
         .rememberSaveable(post.id, post.metadata.contentFilterLabel) { mutableStateOf(false) }
     if (post.metadata.hidden && !revealed) {
@@ -258,12 +256,24 @@ private fun PreviewPostCard(
         options =
             ThreadPostOptions(
                 appearance = appearance,
-                replyLabel = content.presentation.replyIndex[post.id]?.label,
+                replyLabel =
+                    if (openThread != null) {
+                        res.getString(L.ui_open_thread_1c3f)
+                    } else {
+                        content.presentation.replyIndex[post.id]?.label
+                    },
                 interactions =
                     ThreadPostInteractions(
-                        onReplies = { bindings.onReplies(post.id) },
+                        onReplies = openThread ?: { bindings.onReplies(post.id) },
                         onMenu = onMenu,
                     ),
             ),
     )
 }
+
+private class PreviewPostActions(
+    val onMenu: () -> Unit,
+    val onOpenThread: (() -> Unit)?,
+)
+
+private const val PREVIEW_SKELETON_POSTS = 2

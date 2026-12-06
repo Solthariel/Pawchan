@@ -1,3 +1,8 @@
+param(
+    # Also assembles the app once per bundled ABI (-Ppawchan.videoAbis), before the universal build.
+    [switch] $AllAbis
+)
+
 $ErrorActionPreference = "Stop"
 $localCheckStopwatch = [System.Diagnostics.Stopwatch]::StartNew()
 
@@ -86,15 +91,39 @@ function Invoke-GradleStep {
     }
 }
 
+# The checksum manifest is the one list of bundled player ABIs: rows look like "<sha256>  <abi>/lib<name>.so".
+function Get-BundledAbis {
+    $manifest = Join-Path $PSScriptRoot "..\video-ffmpeg\mpv-libraries.sha256"
+    Get-Content -LiteralPath $manifest |
+        Where-Object { $_.Trim() } |
+        ForEach-Object { ($_ -split "  ", 2)[1].Split("/")[0] } |
+        Select-Object -Unique
+}
+
 & ".\gradlew.bat" @gradleJvmProperty "--stop"
 if ($LASTEXITCODE -ne 0) {
     Write-LocalCheckResult $false "LOCAL CHECK: FAIL at daemon reset"
     exit 1
 }
 
+if ($AllAbis) {
+    # A build with one ABI repackages the same APK, so these run first: the APKs left in build\outputs are the
+    # universal ones from the steps below.
+    $bundledAbis = @(Get-BundledAbis)
+    if ($bundledAbis.Count -lt 2) {
+        Write-Host ""
+        Write-Host "==== per-ABI builds skipped: only $($bundledAbis -join ', ') is bundled ===="
+    } else {
+        foreach ($abi in $bundledAbis) {
+            Invoke-GradleStep "assembleDebug ($abi only)" @(":app:assembleDebug", "-Ppawchan.videoAbis=$abi")
+            Invoke-GradleStep "assembleRelease ($abi only)" @(":app:assembleRelease", "-Ppawchan.videoAbis=$abi")
+        }
+    }
+}
 Invoke-GradleStep "assembleDebug" @(":app:assembleDebug")
 Invoke-GradleStep "assembleRelease" @(":app:assembleRelease")
 Clear-LintReports
-Invoke-GradleStep "quality and tests" @("qualityCheck")
+# --continue: one run lists every failing module and check instead of stopping at the first one.
+Invoke-GradleStep "quality and tests" @("qualityCheck", "--continue")
 
 Write-LocalCheckResult $true "LOCAL CHECK: PASS"

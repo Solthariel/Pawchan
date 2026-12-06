@@ -40,9 +40,9 @@ class MirrorSettingsStyleRuntimeTest {
             MaterialTheme { Column { MirrorAvailabilitySetting(app) { app = it(app) } } }
         }
         val row = compose.onNodeWithText("Автовыбор зеркала")
-        row.assert(SemanticsMatcher.expectValue(SemanticsProperties.Role, Role.Switch)).assertIsOn()
-        row.performClick().assertIsOff()
-        compose.runOnIdle { assertEquals(false, app.behavior.client.connection.automaticFallback) }
+        row.assert(SemanticsMatcher.expectValue(SemanticsProperties.Role, Role.Switch)).assertIsOff()
+        row.performClick().assertIsOn()
+        compose.runOnIdle { assertEquals(true, app.behavior.client.connection.automaticFallback) }
     }
 
     @Test fun availabilityIsExplicitlyRequestedAndCannotBeRequestedAgainWhileChecking() {

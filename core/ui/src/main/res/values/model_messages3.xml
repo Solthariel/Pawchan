@@ -1,0 +1,14 @@
+<?xml version='1.0' encoding='utf-8'?>
+<resources>
+    <string name="core_ui_search">Поиск</string>
+    <string name="core_ui_clear_search">Очистить поиск</string>
+    <string name="model_mirror_replies">Ответов: %1$s из %2$s</string>
+    <string name="model_mirror_available">Доступны %1$s из %2$s — проверено в %3$s</string>
+    <string name="model_copy_files">файлы %1$s/%2$s</string>
+    <string name="model_replies_label">Ответов: %1$s</string>
+    <string name="model_unit_khz">%1$s кГц</string>
+    <string name="model_unit_mbps">%1$s Мбит/с</string>
+    <string name="model_unit_kbps">%1$s кбит/с</string>
+    <string name="model_unit_bits">%1$s бит</string>
+    <string name="model_unit_ms">%1$s мс</string>
+</resources>

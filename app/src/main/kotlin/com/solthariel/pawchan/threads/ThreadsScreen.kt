@@ -128,8 +128,9 @@ internal fun ThreadsScreen(
             pages.peek,
             { displaySettings = true },
             if (picking.visible.isNotEmpty()) picking.state::start else null,
+            LocalThreadsPanel.current?.onFullScreen,
         )
-    AppNavigationWorkspace(actions = bottomActions, selected = AppBottomDestination.THREADS, floatingTop = true) {
+    val screenContent: @Composable () -> Unit = {
         com.solthariel.pawchan.core.ui.FloatingTopChrome(toolbar = {
             if (picking.state.active) {
                 SelectionToolbar(picking)
@@ -143,17 +144,38 @@ internal fun ThreadsScreen(
                     toolbarActions,
                 )
             }
-            ThreadsTabs(tabs, pager.currentPage) { page -> scope.launch { pager.animateScrollToPage(page) } }
+            ThreadsTabs(tabs, pager.currentPage) { page -> scope.launch { pager.animateToTab(page) } }
         }) {
             HorizontalPager(state = pager, modifier = Modifier.fillMaxSize().testTag("threads-pager")) { page ->
                 tabs.getOrNull(page)?.let { tab -> ThreadsTabPage(tab, list) }
             }
         }
     }
+    ThreadsScreenFrame(LocalThreadsPanel.current, bottomActions, screenContent)
     menu?.let { target -> ThreadsRowMenu(target, input.favoriteAddresses, actions) { menu = null } }
     HistoryClearHost(historyClear, actions.links.historyCleared)
     SelectionDeleteHost(picking) { keys -> deleteSelected(currentTab, keys, shown, actions) }
     if (displaySettings) ThreadsTabsDialog(layout, onLayoutChange) { displaySettings = false }
+}
+
+@Composable
+private fun ThreadsScreenFrame(
+    panel: ThreadsPanel?,
+    bottomActions: AppBottomActions,
+    content: @Composable () -> Unit,
+) {
+    if (panel != null) {
+        androidx.compose.runtime.CompositionLocalProvider(
+            com.solthariel.pawchan.core.ui.LocalFloatingTopEnabled provides false,
+            com.solthariel.pawchan.core.ui.LocalTopOverlayInset provides 0.dp,
+            com.solthariel.pawchan.core.ui.LocalBottomOverlayInset provides 0.dp,
+            content = content,
+        )
+    } else {
+        AppNavigationWorkspace(actions = bottomActions, selected = AppBottomDestination.THREADS, floatingTop = true) {
+            content()
+        }
+    }
 }
 
 internal data class ThreadsMenuTarget(
@@ -208,8 +230,8 @@ private fun ThreadsScreenInput.addresses(
     }
 }
 
-/** «Удалить» в режиме выделения: каждая вкладка убирает строки тем же действием, что и крестик в строке. */
-private fun deleteSelected(
+/** «Удалить» в режиме выделения: действие зависит от текущей вкладки. */
+internal fun deleteSelected(
     tab: ThreadsHubItem?,
     keys: Set<ThreadAddress>,
     shown: ThreadsScreenInput,
@@ -234,7 +256,7 @@ private fun ThreadsTabs(
 ) {
     val res = LocalResources.current
 
-    Row(Modifier.padding(horizontal = 16.dp, vertical = 4.dp).testTag("threads-tabs")) {
+    Row(Modifier.padding(horizontal = THREADS_EDGE, vertical = 4.dp).testTag("threads-tabs")) {
         UiChoiceSegments(
             tabs.map { res.threadsHubLabel(it) },
             selected,

@@ -9,7 +9,9 @@ import com.solthariel.pawchan.domain.model.ThreadAddress
 import com.solthariel.pawchan.domain.thread.ThreadRepository
 import com.solthariel.pawchan.thread.watch.ThreadWatcherController
 import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.StateFlow
+import kotlinx.coroutines.flow.flowOf
 
 /** ViewModelStore-owned session. UI state and controllers never leave the feature. */
 abstract class ThreadSession internal constructor() : ViewModel() {
@@ -31,6 +33,12 @@ abstract class ThreadSession internal constructor() : ViewModel() {
     internal abstract val sessionAddress: ThreadAddress
 
     internal abstract fun setFavorite(favorite: Boolean)
+
+    internal open val rolloverEnabled: Flow<Boolean> = flowOf(false)
+
+    internal open val rolloverGloballyEnabled: Flow<Boolean> = flowOf(false)
+
+    internal open fun setRollover(enabled: Boolean) = Unit
 
     /** Экран снова показан (повторный вход в удержанную сессию или возврат в приложение). */
     internal abstract fun reopen()

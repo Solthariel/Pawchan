@@ -18,8 +18,9 @@
 
 Команды и требования к среде находятся в [DEVELOPMENT.md](DEVELOPMENT.md).
 `local-check` выполняет debug/release assembly и `qualityCheck`; последний зависит
-от `check`/Detekt production-модулей, KtLint, source policy и release metadata.
-Gradle получает `--warning-mode=fail`. Detekt, KtLint и Lint остаются без baseline;
+от `check`/Detekt production-модулей, компиляции их `androidTest`, KtLint, source policy и release metadata.
+Gradle получает `--warning-mode=fail`; шаг `qualityCheck` идёт с `--continue`, поэтому один прогон показывает
+все упавшие проверки всех модулей, а не только первую. Detekt, KtLint и Lint остаются без baseline;
 правила и область исполнения этим документационным патчем не меняются.
 
 Обязательная последовательность после каждого патча —

@@ -1,11 +1,12 @@
 package com.solthariel.pawchan.infrastructure.thread
 
-import android.widget.Toast
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.platform.LocalResources
 import com.solthariel.pawchan.R
+import com.solthariel.pawchan.core.ui.rememberCompactNotifier
 import com.solthariel.pawchan.domain.model.BoardAddress
 import com.solthariel.pawchan.domain.model.ThreadAddress
 import com.solthariel.pawchan.infrastructure.sites.LocalForumMirror
@@ -22,10 +23,12 @@ internal fun AppPostLinkHost(
     onOpenBoard: (BoardAddress) -> Unit,
     content: @Composable () -> Unit,
 ) {
+    val notify = rememberCompactNotifier()
     val mirror = LocalForumMirror.current
     val workspace = LocalWorkspace.current
     val resolver = remember(mirror) { AppPostLinkResolver(appForumWebLinks(mirror)) }
     val context = LocalContext.current
+    val resources = LocalResources.current
     val transfer = remember(context, resolver) { AppPostMenuTransfer(context, resolver) }
     val openThread: ((ThreadAddress, Long?) -> Unit)? =
         workspace?.let { binding ->
@@ -41,7 +44,7 @@ internal fun AppPostLinkHost(
                         repository?.findFilePost(address, url) { resolver.filePath(address, it) }
                             ?: FilePostLookup.Unavailable
                     if (lookup == FilePostLookup.Missing) {
-                        Toast.makeText(context, R.string.link_file_post_missing, Toast.LENGTH_SHORT).show()
+                        notify(resources.getString(R.string.link_file_post_missing))
                     }
                     binding.openThread(address, (lookup as? FilePostLookup.Found)?.post)
                 }

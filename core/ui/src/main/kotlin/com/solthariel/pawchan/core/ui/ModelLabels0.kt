@@ -36,7 +36,7 @@ internal val modelLabels0 =
         "В 4 раза меньше" to R.string.msg_49b0a8afd1,
         "В 8 раз меньше" to R.string.msg_a3f0a95fc6,
         "В избранном пока пусто" to R.string.msg_d1463ed700,
-        "В фоне — раз в ~15 минут" to R.string.msg_a9e231fb06,
+        "В фоне — раз в 15 минут" to R.string.msg_a9e231fb06,
         "Ванильная" to R.string.msg_e9896160fa,
         "Васильковая" to R.string.msg_2b6a1ac146,
         "Введите PIN или используйте отпечаток" to R.string.msg_8dcbc004a8,

@@ -54,3 +54,16 @@ the same jni-source with the same flags for the target
 armv7a-linux-androideabi30, without the 16 KB page-size options, which apply to
 64-bit ABIs only. The script checks the APK digest, the ELF class, SONAME,
 dependencies and text relocations of every object before anything is installed.
+
+Dependency versions of the mpv-android 2026-09-17 source tree (buildscripts/include/depinfo.sh,
+read from the source archive mpv-android-2026-09-17.zip). The upstream release APK is built from
+this tree and Pawchan does not rebuild these libraries; the binaries were not compared to the tree:
+  NDK r30 (30.0.16248370), Lua 5.2.4, libunibreak 8.0, HarfBuzz 14.4.0, FriBidi 1.0.16,
+  FreeType 2.14.3, Mbed TLS 3.6.7, libxml2 2.15.4, fontconfig 2.18.3, curl 8.21.0;
+  FFmpeg (configured with --enable-gpl --enable-version3 in buildscripts/scripts/ffmpeg.sh, so the
+  result is GPL-3.0-or-later), dav1d, libass, libplacebo and mpv.
+The upstream download script clones FFmpeg, dav1d, libass, libplacebo and mpv at the current head
+of their repositories; only FFmpeg (tag n9.0 in CI), the commits named above and the tarball
+versions listed here are fixed. Rebuilding these libraries from source for another distributor
+(for example F-Droid) therefore needs the exact commits of dav1d, libass and libplacebo, which are
+not recorded yet. libc++_shared.so comes from NDK 29.0.14206865 here, while upstream used r30.

@@ -4,9 +4,13 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.setValue
+import androidx.compose.ui.test.assertCountEquals
 import androidx.compose.ui.test.assertHasClickAction
 import androidx.compose.ui.test.assertHeightIsEqualTo
 import androidx.compose.ui.test.assertIsDisplayed
+import androidx.compose.ui.test.hasAnyAncestor
+import androidx.compose.ui.test.hasClickAction
+import androidx.compose.ui.test.isPopup
 import androidx.compose.ui.test.junit4.v2.createComposeRule
 import androidx.compose.ui.test.onNodeWithContentDescription
 import androidx.compose.ui.test.onNodeWithTag
@@ -180,8 +184,8 @@ class ArchiveBrowseChromeRuntimeTest {
                 .fetchSemanticsNode()
                 .boundsInRoot
         assertEquals(itemBounds.center.x, pageLabelBounds.center.x, 2f)
-        compose.onNodeWithTag("archive-page-previous").assertDoesNotExist()
-        compose.onNodeWithTag("archive-page-next").assertDoesNotExist()
+        // No previous/next page buttons: the open menu holds only the current page item.
+        compose.onAllNodes(hasClickAction() and hasAnyAncestor(isPopup())).assertCountEquals(1)
         pageItem.performClick()
         compose.onNodeWithTag("archive-page-number-input").performTextReplacement("42")
         compose.onNodeWithText("Перейти").performClick()

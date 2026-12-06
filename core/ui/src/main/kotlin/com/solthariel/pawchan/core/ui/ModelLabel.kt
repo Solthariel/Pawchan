@@ -1,17 +1,40 @@
 package com.solthariel.pawchan.core.ui
 
+import android.content.res.Resources
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.platform.LocalResources
 
 /** Presentation only: never apply to post bodies, subjects, file names or editor input. */
 @Composable
-fun modelLabel(text: String): String {
-    val resources = LocalResources.current
+fun modelLabel(text: String): String = LocalResources.current.modelText(text)
+
+internal fun Resources.modelText(text: String): String = translatedWhole(text) ?: translatedParts(text) ?: text
+
+private fun Resources.translatedWhole(text: String): String? {
     val id = modelLabels[text]
-    if (id != null) return resources.getString(id)
     val format = modelFormats.firstOrNull { it.matches(text) }
-    return if (format == null) text else resources.getString(format.id, format.argument(text))
+    return when {
+        id != null -> getString(id)
+        format != null -> getString(format.id, format.argument(text))
+        else -> modelPhrase(text)
+    }
 }
+
+/** «файлы 3/5 · в очереди», «3 новых, 2 ответа»: каждая часть переводится сама, разделители остаются. */
+private fun Resources.translatedParts(text: String): String? {
+    val separators = PART_SEPARATOR.findAll(text).map { it.value }.toList()
+    val parts = PART_SEPARATOR.split(text)
+    val translated = parts.map { part -> translatedWhole(part) }
+    return if (separators.isNotEmpty() && translated.any { it != null }) {
+        translated
+            .mapIndexed { index, part -> (part ?: parts[index]) + separators.getOrElse(index) { "" } }
+            .joinToString("")
+    } else {
+        null
+    }
+}
+
+private val PART_SEPARATOR = Regex(", | · | — | \\| ")
 
 private data class ModelFormat(
     val prefix: String,
@@ -36,6 +59,8 @@ private val modelLabels by lazy {
         modelLabels5,
         modelLabels6,
         modelLabels7,
+        modelLabels8,
+        modelLabels9,
     ).fold(emptyMap<String, Int>()) { acc, next ->
         acc +
             next

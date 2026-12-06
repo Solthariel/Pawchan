@@ -13,6 +13,20 @@ import org.junit.Assert.assertTrue
 import org.junit.Test
 
 class MirrorRecoveryTest {
+    @Test fun automaticFallbackIsDisabledByDefault() {
+        var probes = 0
+        val client = OkHttpClient()
+        val recovery =
+            MirrorRecovery("2ch.su", { host, _ ->
+                probes++
+                client.newCall(Request.Builder().url("https://$host/index.json").build())
+            }, {})
+        assertNull(recovery.recover("2ch.su").get())
+        assertEquals(0, probes)
+        assertEquals("2ch.su", recovery.state.value.activeHost)
+        recovery.close()
+    }
+
     @Test fun concurrentFailuresShareOneParallelRoundAndStayOnTheWinner() {
         val callbacks = linkedMapOf<String, (MirrorObservation) -> Unit>()
         val client = OkHttpClient()
@@ -21,6 +35,7 @@ class MirrorRecoveryTest {
                 callbacks[host] = report
                 client.newCall(Request.Builder().url("https://$host/index.json").build())
             }, {})
+        recovery.configure(ForumConnectionPreferences("2ch.su", automaticFallback = true))
         val first = recovery.recover("2ch.su")
         val second = recovery.recover("2ch.su")
         assertSame(first, second)
@@ -43,6 +58,7 @@ class MirrorRecoveryTest {
                 report = callback
                 client.newCall(Request.Builder().url("https://$host/index.json").build())
             }, {})
+        recovery.configure(ForumConnectionPreferences("2ch.su", automaticFallback = true))
         val pending = recovery.recover("2ch.su")
         recovery.configure(ForumConnectionPreferences("2ch.org", false))
         assertNull(pending.get())
@@ -61,6 +77,7 @@ class MirrorRecoveryTest {
                 report(MirrorObservation(host, MirrorAvailability.NETWORK_ERROR, 1))
                 client.newCall(Request.Builder().url("https://$host/index.json").build())
             }, {})
+        recovery.configure(ForumConnectionPreferences("2ch.su", automaticFallback = true))
         assertNull(recovery.recover("2ch.su").get())
         assertNull(recovery.recover("2ch.su").get())
         assertEquals(2, probes)

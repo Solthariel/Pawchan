@@ -24,19 +24,19 @@ internal fun readingGroups(
                 SettingsItem.Toggle(
                     res.getString(L.ui_restore_last_screen),
                     res.getString(L.ui_on_startup),
-                    value.restoreLastScreen,
+                    value.resume.restoreLastScreen,
                 ) { on ->
                     change {
-                        it.copy(restoreLastScreen = on)
+                        it.copy(resume = it.resume.copy(restoreLastScreen = on))
                     }
                 },
                 SettingsItem.Toggle(
                     res.getString(L.ui_remember_reading_position),
                     res.getString(L.ui_for_each_thread),
-                    value.rememberPosition,
+                    value.resume.rememberPosition,
                 ) { on ->
                     change {
-                        it.copy(rememberPosition = on)
+                        it.copy(resume = it.resume.copy(rememberPosition = on))
                     }
                 },
             ),

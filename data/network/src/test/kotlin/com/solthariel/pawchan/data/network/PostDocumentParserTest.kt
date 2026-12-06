@@ -3,6 +3,7 @@ package com.solthariel.pawchan.data.network
 import com.solthariel.pawchan.domain.model.PostLink
 import com.solthariel.pawchan.domain.model.PostTextStyle
 import org.junit.Assert.assertEquals
+import org.junit.Assert.assertNull
 import org.junit.Assert.assertTrue
 import org.junit.Test
 
@@ -29,6 +30,30 @@ class PostDocumentParserTest {
         val reference = document.runs.first { it.link is PostLink.Reference }.link as PostLink.Reference
         assertEquals(43L, reference.post.value)
         assertTrue(document.runs.any { it.link is PostLink.External })
+    }
+
+    @Test
+    fun resolvesReferencesOnSupportedMirrors() {
+        listOf("2ch.org", "2ch.life").forEach { host ->
+            val document =
+                PostDocumentParser.parse(
+                    "<a href=\"https://$host/sp/res/3363278.html#3363278\">&gt;&gt;3363278</a>",
+                )
+            val reference = document.runs.first { it.link is PostLink.Reference }.link as PostLink.Reference
+            assertEquals(3363278L, reference.thread?.thread?.value)
+            assertEquals(
+                "sp",
+                reference.thread
+                    ?.board
+                    ?.board
+                    ?.value,
+            )
+        }
+    }
+
+    @Test
+    fun rejectsReferenceUrlsEmbeddedInAnotherHost() {
+        assertNull(referenceThread("https://evil.example/https://2ch.org/sp/res/3363278.html"))
     }
 
     @Test

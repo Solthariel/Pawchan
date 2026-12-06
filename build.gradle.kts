@@ -605,6 +605,8 @@ tasks.register("qualityCheck") {
     description = "Runs checks for every production module."
     dependsOn(productionProjects.map { "${it.path}:check" })
     dependsOn(productionProjects.map { "${it.path}:detekt" })
+    val androidTestProjects = productionProjects.filter { it.file("src/androidTest").isDirectory }
+    dependsOn(androidTestProjects.map { "${it.path}:compileDebugAndroidTestKotlin" })
     dependsOn("ktlintCheck")
     dependsOn("verifySourcePolicy")
     dependsOn("verifyReleaseMetadata")

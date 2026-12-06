@@ -106,13 +106,24 @@ private fun LocalVideoPreview(
                 dimensions = localVideoDimensions(dimensions),
             )
         }
+    val runtime = com.solthariel.pawchan.media.video.LocalMediaVideoRuntime.current
+    val sound =
+        remember(runtime) {
+            runtime?.sound ?: com.solthariel.pawchan.media.video
+                .VideoSoundMemory()
+        }
     val player =
-        remember(url) {
-            ownedVideoSession(MpvVideoEngine(context.applicationContext, null, context.cacheDir), url)
+        remember(url, sound) {
+            ownedVideoSession(MpvVideoEngine(context.applicationContext, null, context.cacheDir), url, sound)
         }
     val motion = remember(player) { ImageViewerMotion(scope, context) }
     val status by player.status.collectAsStateWithLifecycle()
     DisposableEffect(motion) { onDispose { motion.stop() } }
+    val startSpeed = LocalMediaPreferences.current.startSpeed
+    DisposableEffect(player) {
+        player.setSpeed(startSpeed)
+        onDispose { }
+    }
     BindVideoPlaybackLifecycle(player, autoPlay = false, retainOnDispose = false, initialPosition = 1L)
     val seekColors = MaterialTheme.colorScheme
     MediaRotationScope {

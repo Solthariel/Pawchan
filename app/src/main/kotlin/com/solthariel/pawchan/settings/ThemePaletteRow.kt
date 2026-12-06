@@ -36,7 +36,7 @@ internal fun ThemePaletteRow(
         } else {
             modelLabel(palette.paletteLabel())
         }
-    SettingsRow(res.getString(L.ui_color_palette), summary, onClick = { open = true })
+    SettingsValueRow(res.getString(L.ui_color_palette), summary) { open = true }
     if (open) {
         ThemePaletteDialog(state, onChange, onDismiss = { open = false })
     }
@@ -56,7 +56,7 @@ private fun ThemePaletteDialog(
     } else {
         AppAlertDialog(
             onDismissRequest = onDismiss,
-            title = { Text(res.getString(L.ui_color_palette)) },
+            title = { RadioDialogTitle(res.getString(L.ui_color_palette)) },
             text = {
                 PaletteChoiceList(state) { palette ->
                     if (palette == ThemePalette.CUSTOM) {

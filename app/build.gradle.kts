@@ -204,8 +204,6 @@ android {
                 "mpv-android 2026-09-17",
                 "OkHttp ${libs.versions.okhttp.get()}",
                 "Coil ${libs.versions.coil.get()}",
-                "Google Play Services Cronet ${libs.versions.play.services.cronet.get()}",
-                "Cronet API ${libs.versions.cronet.api.get()}",
             ).joinToString("\\n")
         buildConfigField("String", "COMPONENT_VERSIONS", "\"$componentVersions\"")
         applicationId = "com.solthariel.pawchan"
@@ -404,10 +402,6 @@ dependencies {
     implementation(project(":video-ffmpeg"))
     implementation(libs.okhttp)
     implementation(libs.okhttp.coroutines)
-    implementation(libs.play.services.cronet) {
-        exclude(group = "org.chromium.net", module = "cronet-api")
-    }
-    implementation(libs.cronet.api)
     implementation(libs.androidx.navigation.compose)
     implementation(libs.androidx.work.runtime.ktx)
 
@@ -428,6 +422,7 @@ dependencies {
     androidTestImplementation(libs.androidx.test.ext.junit)
     androidTestImplementation(libs.androidx.datastore.preferences)
     androidTestImplementation(libs.androidx.test.espresso.core)
+    androidTestImplementation(libs.androidx.work.testing)
     androidTestImplementation(libs.androidx.compose.ui.test.junit4)
 }
 

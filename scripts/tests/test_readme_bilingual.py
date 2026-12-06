@@ -19,7 +19,7 @@ class BilingualReadmeTest(unittest.TestCase):
             for image in ('icon-dark.png', 'icon-light.png'):
                 self.assertIn(f'docs/screenshots/{image}#gh-', text)
                 self.assertTrue((ROOT / 'docs/screenshots' / image).is_file())
-            self.assertEqual(2, text.count('width="64"'))
+            self.assertEqual(2, text.count('width="60" height="60"'))
             self.assertNotIn('<sub>', text)
 
     def test_release_updates_hidden_version_and_title(self):

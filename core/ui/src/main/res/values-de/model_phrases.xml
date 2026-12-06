@@ -1,0 +1,44 @@
+<?xml version='1.0' encoding='utf-8'?>
+<resources>
+    <string name="model_age_minutes">vor %1$s Min.</string>
+    <string name="model_age_hours">vor %1$s Std.</string>
+    <string name="model_age_days">vor %1$s Tg.</string>
+    <string name="model_age_weeks">vor %1$s Wo.</string>
+    <string name="model_age_months">vor %1$s Mon.</string>
+    <string name="model_duration_minutes">%1$s Min.</string>
+    <string name="model_duration_hours_minutes">%1$s Std. %2$s Min.</string>
+    <string name="model_usage_threads_opened">Geöffnete Threads</string>
+    <string name="model_usage_posts_sent">Gesendete Beiträge</string>
+    <string name="model_usage_threads_created">Erstellte Threads</string>
+    <string name="model_usage_replies_received">Erhaltene Antworten</string>
+    <string name="model_usage_images_opened">Geöffnete Bilder</string>
+    <string name="model_usage_videos_opened">Geöffnete Videos</string>
+    <string name="model_usage_files_downloaded">Heruntergeladene Dateien</string>
+    <string name="model_usage_time_in_app">Zeit in der App</string>
+    <string name="model_gallery_all">Alle</string>
+    <string name="model_gallery_images">Bilder</string>
+    <string name="model_crop_free">Frei</string>
+    <string name="model_crop_original">Original</string>
+    <string name="model_upload_calculating">Größe wird berechnet …</string>
+    <string name="model_upload_too_large">Gesamtgröße der Anhänge überschritten</string>
+    <plurals name="model_age_years">
+        <item quantity="one">vor %1$d J.</item>
+        <item quantity="other">vor %1$d J.</item>
+    </plurals>
+    <plurals name="model_replies">
+        <item quantity="one">%1$d Antwort</item>
+        <item quantity="other">%1$d Antworten</item>
+    </plurals>
+    <plurals name="model_new_posts">
+        <item quantity="one">%1$d neu</item>
+        <item quantity="other">%1$d neu</item>
+    </plurals>
+    <plurals name="model_new_messages">
+        <item quantity="one">%1$d neue Nachricht</item>
+        <item quantity="other">%1$d neue Nachrichten</item>
+    </plurals>
+    <plurals name="model_deleted_posts">
+        <item quantity="one">%1$d gelöscht</item>
+        <item quantity="other">%1$d gelöscht</item>
+    </plurals>
+</resources>

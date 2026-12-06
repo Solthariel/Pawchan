@@ -1,5 +1,6 @@
 package com.solthariel.pawchan.copyfiles
 
+import android.content.res.Resources
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
@@ -37,7 +38,7 @@ internal fun ZipDocumentRow(
 ) {
     val res = LocalResources.current
 
-    val metadata = remember(document.modified, document.bytes, available) { zipMetadata(document, available) }
+    val metadata = remember(document.modified, document.bytes, available, res) { zipMetadata(document, available, res) }
     Row(verticalAlignment = Alignment.CenterVertically) {
         Row(
             Modifier
@@ -80,19 +81,18 @@ internal fun zipDisplayName(name: String): String {
 private fun zipMetadata(
     document: CopyDocument,
     available: Boolean,
+    resources: Resources,
 ): String {
-    if (!available) return "Недоступен"
+    if (!available) return resources.getString(L.ui_copy_unavailable)
     val date =
         if (document.modified > 0) {
             DateFormat.getDateTimeInstance(DateFormat.MEDIUM, DateFormat.SHORT).format(Date(document.modified))
         } else {
-            "Дата неизвестна"
+            resources.getString(L.ui_copy_date_unknown)
         }
-    val size = if (document.bytes >= 0) "${document.bytes / BYTES_PER_KIB} КБ" else "Размер неизвестен"
-    return "$date · $size"
+    return "$date · ${copySizeLabel(document, resources)}"
 }
 
 private const val MAX_NAME_CODE_POINTS = 34
 private const val NAME_PREFIX_CODE_POINTS = 22
 private const val NAME_SUFFIX_CODE_POINTS = 11
-private const val BYTES_PER_KIB = 1024

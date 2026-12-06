@@ -24,20 +24,22 @@ import org.junit.Assert.assertTrue
 import org.junit.Test
 
 class VideoPipReplaceTest {
+    private val handoff = VideoPipHandoff()
+
     @After fun forgetWindow() {
-        VideoPipHandoff.window = null
-        VideoPipHandoff.pending = null
+        handoff.window = null
+        handoff.pending = null
     }
 
     @Test fun openWindowTakesTheNextVideoAndNoSecondWindowIsRequested() =
         runTest {
             val next = pipReplaceRequest(backgroundScope, "next", mutableListOf())
             val taken = mutableListOf<VideoPipRequest>()
-            VideoPipHandoff.window = VideoPipWindow { request -> taken.add(request) }
+            handoff.window = VideoPipWindow { request -> taken.add(request) }
             try {
-                assertTrue(VideoPipHandoff.offer(next))
+                assertTrue(handoff.offer(next))
                 assertSame(next, taken.single())
-                assertNull(VideoPipHandoff.pending)
+                assertNull(handoff.pending)
             } finally {
                 next.session.close()
             }
@@ -47,14 +49,33 @@ class VideoPipReplaceTest {
         runTest {
             val next = pipReplaceRequest(backgroundScope, "next", mutableListOf())
             try {
-                assertFalse(VideoPipHandoff.offer(next))
-                assertSame(next, VideoPipHandoff.pending)
-                VideoPipHandoff.pending = null
-                VideoPipHandoff.window = VideoPipWindow { false }
-                assertFalse(VideoPipHandoff.offer(next))
-                assertSame(next, VideoPipHandoff.pending)
+                assertFalse(handoff.offer(next))
+                assertSame(next, handoff.pending)
+                handoff.pending = null
+                handoff.window = VideoPipWindow { false }
+                assertFalse(handoff.offer(next))
+                assertSame(next, handoff.pending)
             } finally {
                 next.session.close()
+            }
+        }
+
+    @Test fun pendingRequestsAreIsolatedAndClosedWithTheirOwner() =
+        runTest {
+            val first = VideoPipHandoff()
+            val second = VideoPipHandoff()
+            val request = pipReplaceRequest(backgroundScope, "pending", mutableListOf())
+            request.session.inPip = true
+            try {
+                assertFalse(first.offer(request))
+                assertNull(second.pending)
+                first.close()
+                assertNull(first.pending)
+                assertFalse(request.session.inPip)
+            } finally {
+                first.close()
+                second.close()
+                request.session.close()
             }
         }
 

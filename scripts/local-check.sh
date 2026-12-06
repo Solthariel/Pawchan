@@ -1,6 +1,17 @@
 #!/usr/bin/env sh
 set -eu
 
+all_abis=false
+for argument in "$@"; do
+    case "$argument" in
+        --all-abis) all_abis=true ;;
+        *)
+            printf 'Unknown option: %s\n' "$argument" >&2
+            exit 2
+            ;;
+    esac
+done
+
 local_check_started_at=$(date +%s)
 color_green='\033[32m'
 color_red='\033[31m'
@@ -62,13 +73,32 @@ run_step() {
     fi
 }
 
+# The checksum manifest is the one list of bundled player ABIs: rows look like "<sha256>  <abi>/lib<name>.so".
+bundled_abis() {
+    sed -n 's|^[0-9a-f]\{64\}  \([^/]*\)/.*|\1|p' video-ffmpeg/mpv-libraries.sha256 | awk '!seen[$0]++'
+}
+
 if ! run_gradle --stop; then
     print_local_check_result false "LOCAL CHECK: FAIL at daemon reset"
     exit 1
 fi
+if [ "$all_abis" = true ]; then
+    # A build with one ABI repackages the same APK, so these run first: the APKs left in build/outputs are the
+    # universal ones from the steps below.
+    abi_list=$(bundled_abis)
+    if [ "$(printf '%s\n' "$abi_list" | grep -c .)" -lt 2 ]; then
+        printf '\n==== per-ABI builds skipped: only %s is bundled ====\n' "$abi_list"
+    else
+        for abi in $abi_list; do
+            run_step "assembleDebug ($abi only)" :app:assembleDebug "-Ppawchan.videoAbis=$abi"
+            run_step "assembleRelease ($abi only)" :app:assembleRelease "-Ppawchan.videoAbis=$abi"
+        done
+    fi
+fi
 run_step assembleDebug :app:assembleDebug
 run_step assembleRelease :app:assembleRelease
 clear_lint_reports
-run_step "quality and tests" qualityCheck
+# --continue: one run lists every failing module and check instead of stopping at the first one.
+run_step "quality and tests" qualityCheck --continue
 
 print_local_check_result true "LOCAL CHECK: PASS"

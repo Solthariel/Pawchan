@@ -46,7 +46,7 @@ private fun KeyboardSettingsRow(
             res.getString(L.ui_keyboard_board).takeIf { value.board },
             res.getString(L.ui_keyboard_composer).takeIf { value.composer },
         ).joinToString(" · ").ifEmpty { res.getString(L.ui_disabled) }
-    SettingsRow(res.getString(L.ui_auto_open_keyboard), selected, onClick = { open = true })
+    SettingsValueRow(res.getString(L.ui_auto_open_keyboard), selected) { open = true }
     if (open) KeyboardSettingsDialog(value, onConfirm) { open = false }
 }
 
@@ -60,7 +60,7 @@ internal fun KeyboardSettingsDialog(
     var draft by remember(value) { mutableStateOf(value) }
     AppAlertDialog(
         onDismissRequest = onDismiss,
-        title = { Text(res.getString(L.ui_auto_open_keyboard)) },
+        title = { InsetDialogTitle(res.getString(L.ui_auto_open_keyboard), LIST_ITEM_INSET) },
         text = {
             Column {
                 KeyboardToggle(res.getString(L.ui_keyboard_search), draft.search) { draft = draft.copy(search = it) }

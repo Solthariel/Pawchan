@@ -1,0 +1,14 @@
+<?xml version='1.0' encoding='utf-8'?>
+<resources>
+    <string name="core_ui_search">検索</string>
+    <string name="core_ui_clear_search">検索をクリア</string>
+    <string name="model_mirror_replies">応答: %1$s / %2$s</string>
+    <string name="model_mirror_available">利用可能: %1$s / %2$s — %3$s に確認</string>
+    <string name="model_copy_files">ファイル %1$s/%2$s</string>
+    <string name="model_replies_label">返信: %1$s</string>
+    <string name="model_unit_khz">%1$s kHz</string>
+    <string name="model_unit_mbps">%1$s Mbit/s</string>
+    <string name="model_unit_kbps">%1$s kbit/s</string>
+    <string name="model_unit_bits">%1$sビット</string>
+    <string name="model_unit_ms">%1$s ms</string>
+</resources>

@@ -1,8 +1,10 @@
 package com.solthariel.pawchan.media
 
 import androidx.compose.material3.MaterialTheme
+import androidx.compose.ui.test.assertCountEquals
 import androidx.compose.ui.test.junit4.v2.createComposeRule
-import androidx.compose.ui.test.onNodeWithTag
+import androidx.compose.ui.test.onAllNodesWithContentDescription
+import androidx.compose.ui.test.onAllNodesWithText
 import androidx.test.platform.app.InstrumentationRegistry
 import coil3.ImageLoader
 import coil3.intercept.Interceptor
@@ -44,7 +46,12 @@ class ImageViewerNoThumbnailStripRuntimeTest {
                 ImageViewer(selected, loader, {}, null, {}, navigation)
             }
         }
-        compose.onNodeWithTag("media-group-thumbnails").assertDoesNotExist()
+        // A strip would describe the other image of the group; the neighbour page behind the viewer has no description.
+        compose.waitForIdle()
+        compose
+            .onAllNodesWithContentDescription("second", substring = true, useUnmergedTree = true)
+            .assertCountEquals(0)
+        compose.onAllNodesWithText("second", substring = true, useUnmergedTree = true).assertCountEquals(0)
     }
 
     private fun attachment(id: String): MediaAttachmentUi =

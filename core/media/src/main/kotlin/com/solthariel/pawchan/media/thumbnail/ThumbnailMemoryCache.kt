@@ -23,6 +23,18 @@ internal class ThumbnailMemoryCache(
         trim()
     }
 
+    /** Оставляет не больше [keep] (0..1) от предела: так кэш отдаёт память, когда её не хватает системе. */
+    @Synchronized
+    fun trimTo(keep: Float) {
+        val limit = (maxSizeBytes * keep.coerceIn(0f, 1f)).toLong()
+        val iterator = values.entries.iterator()
+        while (sizeBytes > limit && iterator.hasNext()) {
+            val entry = iterator.next()
+            sizeBytes -= entry.value.safeAllocationByteCount()
+            iterator.remove()
+        }
+    }
+
     @Synchronized
     fun clear() {
         values.clear()

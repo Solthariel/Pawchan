@@ -40,6 +40,8 @@ fun ThreadFeatureScreen(
     }
     BindThreadWatcherLifecycle(session.watcher)
     val state by session.state.collectAsStateWithLifecycle()
+    val rollover by session.rolloverEnabled.collectAsStateWithLifecycle(initialValue = false)
+    val rolloverGlobal by session.rolloverGloballyEnabled.collectAsStateWithLifecycle(initialValue = false)
     val watcher by session.watcher.state.collectAsStateWithLifecycle()
     val toggle = actions.watcherToggle(watcher.enabled, session::toggleWatcher)
     val reply: (String?) -> Unit = { insertion ->
@@ -57,10 +59,14 @@ fun ThreadFeatureScreen(
                     onFavoriteToggle = {
                         (session.state.value as? ThreadUiState.Content)?.let { session.setFavorite(!it.isFavorite) }
                     },
+                    menu =
+                        ThreadMenuActions(
+                            history = session.history,
+                            rollover = rememberRolloverAction(session, rollover, rolloverGlobal),
+                        ),
                     onChallenge = actions.onChallenge,
                     onWatcherToggle = toggle,
                     onReplyTo = reply,
-                    history = session.history,
                 ),
             presentation =
                 ThreadPresentation(
@@ -82,3 +88,10 @@ fun ThreadFeatureScreen(
         )
     }
 }
+
+@Composable
+private fun rememberRolloverAction(
+    session: ThreadSession,
+    enabled: Boolean,
+    globallyEnabled: Boolean,
+): ThreadRolloverAction = ThreadRolloverAction(enabled, globallyEnabled) { session.setRollover(!enabled) }
