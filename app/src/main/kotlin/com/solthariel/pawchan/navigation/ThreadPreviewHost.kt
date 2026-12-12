@@ -40,8 +40,8 @@ internal fun ThreadPreviewHost(
     }
     val history = LocalWorkspace.current?.controller?.history
     val loader =
-        remember(history, dependencies.threadRepository) {
-            ThreadPreviewLoader(history, dependencies.threadRepository)
+        remember(history, dependencies.threadRepository, dependencies.mediaLoaders.caches.previews) {
+            ThreadPreviewLoader(history, dependencies.threadRepository, dependencies.mediaLoaders.caches.previews)
         }
     val thumbnails =
         remember(dependencies.mediaLoaders.thumbnailLoader) {

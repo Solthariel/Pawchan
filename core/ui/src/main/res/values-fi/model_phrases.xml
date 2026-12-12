@@ -14,6 +14,7 @@
     <string name="model_usage_images_opened">Avatut kuvat</string>
     <string name="model_usage_videos_opened">Avatut videot</string>
     <string name="model_usage_files_downloaded">Ladatut tiedostot</string>
+    <string name="model_usage_reports_sent">Lähetetyt ilmoitukset</string>
     <string name="model_usage_time_in_app">Aika sovelluksessa</string>
     <string name="model_gallery_all">Kaikki</string>
     <string name="model_gallery_images">Kuvat</string>
@@ -41,4 +42,14 @@
         <item quantity="one">%1$d poistettu</item>
         <item quantity="other">%1$d poistettua</item>
     </plurals>
+    <string name="model_check_in_background">Tarkista taustalla</string>
+    <string name="model_check_in_background_hint">Myös kun sovellus on suljettu</string>
+    <string name="model_check_while_open_group">Sovellus auki</string>
+    <string name="model_check_while_open">Tarkista vastaukset ja kopiot</string>
+    <string name="model_copies_update_hint">Taustalla ja sovelluksen ollessa auki</string>
+    <string name="model_probe_will_cut">Leikataan pois: %1$s</string>
+    <string name="model_probe_left">Jäljelle jää: %1$s</string>
+    <string name="model_probe_nothing_cut">Mitään ei leikata pois</string>
+    <string name="model_probe_nothing_left">Mitään ei jää: viesti jää ilman tekstiä</string>
+    <string name="model_probe_hidden_found">Viesti piilotetaan. Löydetty: %1$s</string>
 </resources>

@@ -74,6 +74,11 @@ internal class AppPostLinkResolver(
             is PostLink.External -> {
                 externalTarget(link.url.value)
             }
+
+            // Как написано: без тредов, медиа и досок, только меню ссылки и системный браузер.
+            is PostLink.Web -> {
+                PostLinkTarget(link.url.value)
+            }
         }
 
     private fun externalTarget(url: String): PostLinkTarget? {

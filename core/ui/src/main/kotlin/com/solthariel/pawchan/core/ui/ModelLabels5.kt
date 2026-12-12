@@ -50,7 +50,6 @@ internal val modelLabels5 =
         "Сеть" to R.string.msg_b3c4b1be56,
         "Сжатие" to R.string.msg_63b71f6785,
         "Системный" to R.string.msg_eca17171d2,
-        "Скопировано" to R.string.msg_8922542f90,
         "Скриншот выбранных постов сохранён" to R.string.msg_48c35d5b2b,
         "Скрывать ответы @monkey" to R.string.msg_541bc78337,
         "Скрывать стикеры" to R.string.msg_4ba1644e16,

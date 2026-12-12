@@ -11,11 +11,21 @@ import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.launch
 
+/** [sentIds] are the posts the server accepted in this window; a retry sends only the rest. */
 internal data class ThreadReportState(
     val sending: Boolean = false,
-    val sent: Int = 0,
+    val sentIds: Set<Long> = emptySet(),
     val failure: String? = null,
-)
+) {
+    val sent: Int get() = sentIds.size
+}
+
+/** Posts still to report: the requested ones minus those already deleted and those already accepted. */
+internal fun reportTargets(
+    requested: Set<Long>,
+    deleted: Set<Long>,
+    sent: Set<Long> = emptySet(),
+): Set<Long> = requested - deleted - sent
 
 internal class ThreadReportController(
     private val scope: CoroutineScope,
@@ -35,12 +45,13 @@ internal class ThreadReportController(
         if (job?.isActive == true || comment.isBlank() || ids.isEmpty()) return
         job =
             scope.launch {
-                mutableState.value = ThreadReportState(sending = true)
+                mutableState.value = mutableState.value.copy(sending = true, failure = null)
                 try {
                     for (post in ids.distinct().mapNotNull(PostId::parse)) {
                         when (val result = target.reportPost(address, post, comment)) {
                             is PostingOutcome.Success -> {
-                                mutableState.value = mutableState.value.copy(sent = mutableState.value.sent + 1)
+                                mutableState.value =
+                                    mutableState.value.copy(sentIds = mutableState.value.sentIds + post.value)
                             }
 
                             is PostingOutcome.Failure -> {

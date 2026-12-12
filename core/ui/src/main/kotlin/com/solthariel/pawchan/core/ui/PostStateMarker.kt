@@ -46,13 +46,15 @@ enum class PostStateMarker(
 
 /**
  * Значки 12sp рядом с датой. Вся группа — одна цель нажатия: тап открывает список значков поста
- * с подписями (почта — с адресом, тап копирует).
+ * с подписями (почта — с адресом, тап копирует). [enabled] ложь — режим выделения постов: значки не нажимаются,
+ * тап проходит к карточке и выбирает пост.
  */
 @Composable
 fun PostStateMarkers(
     markers: List<PostStateMarker>,
     email: String? = null,
     labelOverrides: Map<PostStateMarker, String> = emptyMap(),
+    enabled: Boolean = true,
 ) {
     if (markers.isEmpty()) return
     var open by remember { mutableStateOf(false) }
@@ -62,13 +64,13 @@ fun PostStateMarkers(
     Row(
         Modifier
             .clip(RoundedCornerShape(4.dp))
-            .clickable(role = Role.Button) { open = true }
+            .then(if (enabled) Modifier.clickable(role = Role.Button) { open = true } else Modifier)
             .semantics { contentDescription = description },
         horizontalArrangement = Arrangement.spacedBy(4.dp),
     ) {
         markers.forEach { marker -> UiIcon(marker.icon, marker.color(), Modifier.size(iconSize)) }
     }
-    if (open) PostStateMarkersDialog(markers, email, labelOverrides) { open = false }
+    if (open && enabled) PostStateMarkersDialog(markers, email, labelOverrides) { open = false }
 }
 
 @Composable

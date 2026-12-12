@@ -6,6 +6,7 @@ import androidx.compose.runtime.setValue
 import com.solthariel.pawchan.domain.model.BoardPost
 import com.solthariel.pawchan.domain.model.ThreadAddress
 import com.solthariel.pawchan.domain.model.ThreadSnapshot
+import com.solthariel.pawchan.domain.settings.AutoCloseTabs
 import com.solthariel.pawchan.domain.settings.ReadingPreferences
 import com.solthariel.pawchan.domain.thread.ThreadHistoryRepository
 import com.solthariel.pawchan.domain.workspace.OpenThread
@@ -17,6 +18,8 @@ import com.solthariel.pawchan.domain.workspace.storePost
 import com.solthariel.pawchan.domain.workspace.visit
 import com.solthariel.pawchan.domain.workspace.withReadingPosition
 import com.solthariel.pawchan.domain.workspace.withRoutes
+import com.solthariel.pawchan.domain.workspace.withTabVisited
+import com.solthariel.pawchan.domain.workspace.withoutDeadTabs
 import com.solthariel.pawchan.navigation.AppRoute
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
@@ -24,6 +27,7 @@ import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.asStateFlow
+import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.distinctUntilChanged
 import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.flow.mapLatest
@@ -49,6 +53,7 @@ internal class WorkspaceController(
     private val mutex = Mutex()
     private val mutableState = MutableStateFlow(WorkspaceState())
     private val mutableReady = MutableStateFlow(false)
+    private val mutableSettled = MutableStateFlow(false)
     private val mutableError = MutableStateFlow<String?>(null)
     val state = mutableState.asStateFlow()
     val pendingReply = MutableStateFlow<PendingPreviewReply?>(null)
@@ -62,6 +67,11 @@ internal class WorkspaceController(
                 }
             }.stateIn(scope, SharingStarted.Eagerly, WorkspacePrepared())
     val ready = mutableReady.asStateFlow()
+
+    /** Готов к показу: загружен и один раз за запуск просмотрен на мёртвые вкладки. */
+    val shown =
+        combine(mutableReady, mutableSettled) { isLoaded, isSettled -> isLoaded && isSettled }
+            .stateIn(scope, SharingStarted.Eagerly, false)
     val error = mutableError.asStateFlow()
     val reading = WorkspaceReadingMemory()
     var latestSnapshot: ThreadSnapshot? = null
@@ -157,6 +167,7 @@ internal class WorkspaceController(
                 .observe(snapshot)
                 .visit(snapshot)
                 .copy(tabs = state.tabs.filterNot { it.address == snapshot.address } + tab)
+                .withTabVisited(snapshot.address, System.currentTimeMillis())
         }
     }
 
@@ -173,7 +184,29 @@ internal class WorkspaceController(
     ) {
         if (!readingPreferences.resume.rememberPosition) return
         reading.position(address, postId, offset)
-        change { it.withReadingPosition(address, postId, offset) }
+        change { it.withReadingPosition(address, postId, offset).withTabVisited(address, System.currentTimeMillis()) }
+    }
+
+    /** Один раз за запуск, до показа интерфейса: закрывает вкладки давно подтверждённых мёртвых тредов. */
+    suspend fun closeDeadTabs(
+        level: AutoCloseTabs,
+        favorites: Set<ThreadAddress>?,
+        now: Long,
+    ) {
+        try {
+            if (level != AutoCloseTabs.OFF && favorites != null) {
+                mutex.withLock {
+                    mutableState.value =
+                        repository.update { state ->
+                            state.withoutDeadTabs(level, favorites + state.currentThreads(), now)
+                        }
+                }
+            }
+        } catch (failure: IOException) {
+            mutableError.value = failure.message
+        } finally {
+            mutableSettled.value = true
+        }
     }
 
     fun closeTab(address: ThreadAddress) =
@@ -185,3 +218,9 @@ internal class WorkspaceController(
             )
         }
 }
+
+/** Вкладки, на которые указывают последний и читаемый экраны: открытое сейчас и то, что откроется при запуске. */
+private fun WorkspaceState.currentThreads(): Set<ThreadAddress> =
+    tabs.map { it.address }.filterTo(HashSet()) { address ->
+        AppRoute.thread(address).let { route -> route == lastRoute || route == readingRoute }
+    }

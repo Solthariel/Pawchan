@@ -36,6 +36,7 @@ internal fun encodeContentFilters(rules: List<ContentFilterRule>): String =
                 rule.options.textMatch.boundary.name,
                 rule.options.textMatch.caseSensitive
                     .toString(),
+                rule.options.pointHiding.toString(),
             ).joinToString("\t") { Base64.getEncoder().encodeToString(it.toByteArray(Charsets.UTF_8)) }
         }
 

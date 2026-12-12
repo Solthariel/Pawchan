@@ -195,7 +195,7 @@ private fun ThreadSnapshot.toThreadContentStatistics(): ThreadContentStatistics 
         linkAttachments =
             posts.sumOf { post ->
                 post.content.document.runs
-                    .count { run -> run.link is PostLink.External }
+                    .count { run -> run.link is PostLink.External || run.link is PostLink.Web }
             },
         uniquePosters = uniquePosters,
     )

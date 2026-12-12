@@ -25,7 +25,6 @@ internal enum class ThreadDialog {
 
 internal data class ThreadAppearance(
     val textSize: Int = DEFAULT_THREAD_TEXT_SIZE,
-    val maxLines: Int = DEFAULT_THREAD_MAX_LINES,
 )
 
 /** What of the in-thread search is kept while the thread is off screen (another tab, a linked thread). */
@@ -35,7 +34,6 @@ internal data class ThreadSearchMemory(
     val flag: String? = null,
 )
 
-internal const val DEFAULT_THREAD_MAX_LINES = 20
 internal const val DEFAULT_THREAD_TEXT_SIZE = 12
 
 internal class ThreadToolsState(
@@ -45,6 +43,9 @@ internal class ThreadToolsState(
     var readingReturn by mutableStateOf<ThreadReadingPosition?>(null)
     var onReadingReturn: () -> Unit = {}
     var menu by mutableStateOf(false)
+
+    /** Меняется, когда меню нужно убрать сразу, без затухания: старое окно меню тогда исчезает в тот же кадр. */
+    var menuEpoch by mutableIntStateOf(0)
     var advanced by mutableStateOf(false)
 
     /** Подменю «Содержимое ›». */
@@ -152,13 +153,17 @@ internal class ThreadToolsState(
 
     fun searchMemory(): ThreadSearchMemory = ThreadSearchMemory(searchOpen, query, flag?.name)
 
-    /** Choosing a flag opens the search; the screen effect starts the search for the current content. */
+    /**
+     * Choosing a flag opens the search; the screen effect starts the search for the current content.
+     * The menu window is dropped in the same frame, so the main menu does not flash during the fade.
+     */
     fun selectFlag(value: ThreadSearchFlag) {
         flag = value
         searchOpen = true
         menu = false
         advanced = false
         contents = false
+        menuEpoch++
     }
 
     fun closeSearch() {

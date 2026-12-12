@@ -25,6 +25,15 @@ internal fun ContentFilterOverflowMenu(actions: ContentFilterMenuActions) {
         UiToolbarButton(UiIconKind.MORE, res.getString(L.ui_auto_hide_menu), onClick = { open = true })
         DropdownMenu(expanded = open, onDismissRequest = close) {
             DropdownMenuItem(
+                text = { Text(res.getString(L.ui_select)) },
+                leadingIcon = { UiMenuIcon(UiIconKind.SELECT_ALL) },
+                enabled = actions.select != null,
+                onClick = {
+                    close()
+                    actions.select?.invoke()
+                },
+            )
+            DropdownMenuItem(
                 text = { Text(res.getString(L.ui_how_auto_hide_works)) },
                 leadingIcon = { UiMenuIcon(UiIconKind.INFO) },
                 onClick = {

@@ -16,12 +16,15 @@ import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.key
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.saveable.SaveableStateHolder
 import androidx.compose.runtime.saveable.rememberSaveable
+import androidx.compose.runtime.saveable.rememberSaveableStateHolder
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -53,39 +56,50 @@ internal fun SettingsScreen(
     state: SettingsUiState,
     actions: SettingsActions,
     bottomActions: AppBottomActions,
+    request: SettingsSectionRequest = SettingsSectionRequest(),
 ) {
     var section by rememberSaveable { mutableStateOf<SettingsSection?>(null) }
-    var proxy by rememberSaveable { mutableStateOf(false) }
+    var subpage by rememberSaveable { mutableStateOf<SettingsSubpage?>(null) }
     var query by rememberSaveable { mutableStateOf("") }
     val search = rememberCatalogSearchState(query) { query = it }
     val history = rememberChangelogHistory()
     val aboutEntry = remember(section) { if (section == SettingsSection.ABOUT) Any() else null }
     LaunchedEffect(aboutEntry) { aboutEntry?.let(history::enter) }
     val updateRow = rememberOptionalUpdateRow(history::updateFound)
+    val openSubpage: (SettingsSubpage) -> Unit = { next ->
+        search.close()
+        section = next.section
+        subpage = next
+    }
     val environment =
         rememberSettingsEnvironment(updateRow)
             .copy(
                 changelog = { ChangelogSettings(history) },
-                openProxy = {
-                    search.close()
-                    section = SettingsSection.NETWORK
-                    proxy = true
-                },
+                openProxy = { openSubpage(SettingsSubpage.PROXY) },
             )
     val content = settingsContent(state, actions, environment)
-    BackHandler(enabled = section != null) { if (proxy) proxy = false else section = null }
+    val pageStates = rememberSaveableStateHolder()
+    BackHandler(enabled = section != null) { if (subpage != null) subpage = null else section = null }
     val openSection: (SettingsSection?) -> Unit = { next ->
         search.close()
-        proxy = false
+        subpage = null
         section = next
+    }
+    LaunchedEffect(request.section) {
+        request.section?.let {
+            openSection(it)
+            request.taken()
+        }
     }
     AppNavigationWorkspace(
         actions = bottomActions.copy(onSettingsClick = { openSection(null) }),
         selected = AppBottomDestination.SETTINGS,
         floatingTop = true,
     ) {
-        SettingsPageHost(SettingsPage(section, proxy && section == SettingsSection.NETWORK)) { page ->
-            SettingsSectionSurface(page, state, actions, search, content, openSection)
+        CompositionLocalProvider(LocalOpenSettingsSubpage provides openSubpage) {
+            SettingsPageHost(SettingsPage(section, subpage?.takeIf { it.section == section }), pageStates) { page ->
+                SettingsSectionSurface(page, state, actions, search, content, openSection)
+            }
         }
     }
 }
@@ -121,10 +135,12 @@ private fun rememberOptionalUpdateRow(onUpdateAvailable: (Long) -> Unit): (@Comp
 @Composable
 private fun SettingsPageHost(
     page: SettingsPage,
+    states: SaveableStateHolder,
     content: @Composable (SettingsPage) -> Unit,
 ) {
+    // Страница раздела хранит прокрутку, пока открыта вложенная страница: после возврата список на том же месте.
     Box(Modifier.fillMaxSize(), propagateMinConstraints = true) {
-        key(page) { content(page) }
+        key(page) { states.SaveableStateProvider("${page.section?.name}/${page.subpage?.name}") { content(page) } }
     }
 }
 
@@ -145,8 +161,12 @@ private fun SettingsSectionSurface(
             ContentFilterSettings(state, actions) { openSection(null) }
         }
 
-        page.proxy -> {
-            ProxyCatalogSettings(state.app.behavior.client.mirror) { openSection(SettingsSection.NETWORK) }
+        page.subpage == SettingsSubpage.PROXY -> {
+            ProxyCatalogSettings(state.app.behavior.client.mirror) { openSection(SettingsSubpage.PROXY.section) }
+        }
+
+        page.subpage == SettingsSubpage.ROLLOVER -> {
+            RolloverThreadsPage(state.app, actions.onUpdate) { openSection(SettingsSubpage.ROLLOVER.section) }
         }
 
         else -> {
@@ -192,7 +212,7 @@ private fun SettingsBody(
             ),
     ) {
         if (query.isNotBlank()) {
-            val found = searchSettings(query, content)
+            val found = searchSettings(query, content) { res.settingsLabel(it) }
             if (found.isEmpty()) {
                 Text(
                     res.getString(L.ui_nothing_found),

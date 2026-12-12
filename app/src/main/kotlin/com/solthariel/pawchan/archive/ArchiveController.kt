@@ -3,6 +3,7 @@ package com.solthariel.pawchan.archive
 import com.solthariel.pawchan.domain.archive.ArchivePhase
 import com.solthariel.pawchan.domain.archive.ArchiveState
 import com.solthariel.pawchan.domain.model.ThreadAddress
+import com.solthariel.pawchan.domain.thread.ThreadRepository
 import com.solthariel.pawchan.domain.workspace.ThreadCopy
 import com.solthariel.pawchan.workspace.WorkspaceController
 import com.solthariel.pawchan.workspace.readingPosition
@@ -196,18 +197,21 @@ internal class ArchiveController(
         withContext(Dispatchers.IO) { services.zip.write(copy, output) }
     }
 
-    suspend fun synchronize() =
+    /** [live] — общий для прохода источник тредов; без него копии грузят треды сами. Ложь: обновить не удалось. */
+    suspend fun synchronize(live: ThreadRepository? = null): Boolean =
         mutex.withLock {
-            if (!updatesEnabled) return@withLock
+            if (!updatesEnabled) return@withLock true
             try {
-                services.synchronizer.run()
+                val done = (live?.let(services::synchronizerFor) ?: services.synchronizer).run()
                 if (workspace.state.value.copies
                         .any { it.archive.includeMedia }
                 ) {
                     enqueueMedia()
                 }
+                done
             } catch (failure: IOException) {
                 mutableNotice.value = failure.message
+                false
             } finally {
                 workspace.reload()
             }

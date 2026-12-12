@@ -141,14 +141,14 @@ class BoardSourcePickerRuntimeTest {
         compose.onNodeWithContentDescription("Показать все доски").assertExists()
     }
 
-    @Test fun favoritesFilterPrecedesOverflowAndRefreshIsInMenu() {
-        var refreshes = 0
+    @Test fun favoritesFilterPrecedesOverflowAndForumSettingsAreInMenu() {
+        var opened = 0
         compose.setContent {
             var selected by remember { mutableStateOf(false) }
             MaterialTheme {
                 BoardsSearchField(
                     BoardsSearchBarState("", false, false),
-                    BoardsSearchBarActions({}, {}, {}, { refreshes++ }, { selected = !selected }),
+                    BoardsSearchBarActions({}, {}, {}, { opened++ }, { selected = !selected }),
                     selected,
                 )
             }
@@ -159,7 +159,7 @@ class BoardSourcePickerRuntimeTest {
         assertEquals(overflow.width, filter.width, .5f)
         compose.onNodeWithTag("boards-favorites-filter").performClick().assertIsSelected()
         compose.onNodeWithContentDescription("Меню досок").performClick()
-        compose.onNodeWithText("Обновить").performClick()
-        compose.runOnIdle { assertEquals(1, refreshes) }
+        compose.onNodeWithText("Настроить форумы").performClick()
+        compose.runOnIdle { assertEquals(1, opened) }
     }
 }

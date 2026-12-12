@@ -1,8 +1,10 @@
 package com.solthariel.pawchan.thread
 
+import android.content.res.Resources
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.ui.platform.LocalResources
+import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
@@ -55,7 +57,7 @@ internal fun rememberThreadSelectionActions(
         ) {
             exports.screenshot(content)
         }
-    }, report, showHidden)
+    }, report, showHidden, hideSelectedAction(content, tools, presentation, scope, res))
 }
 
 internal data class ThreadSelectionActions(
@@ -63,4 +65,32 @@ internal data class ThreadSelectionActions(
     val screenshot: () -> Unit,
     val report: (() -> Unit)?,
     val showHidden: (ThreadPostUi) -> Unit = {},
+    val hide: (() -> Unit)? = null,
 )
+
+/** «Скрыть» для всех выделенных постов: уже скрытые пропускаются, запись одна, выделение снимается. */
+private fun hideSelectedAction(
+    content: ThreadUiState.Content?,
+    tools: ThreadToolsState,
+    presentation: ThreadPresentation,
+    scope: CoroutineScope,
+    res: Resources,
+): (() -> Unit)? =
+    presentation.postContext?.preferences?.let { preferences ->
+        {
+            val ids = tools.selected.toSet()
+            val posts = content?.posts.orEmpty().filter { it.id in ids && !it.metadata.hidden }
+            if (posts.isEmpty()) {
+                tools.clearSelection()
+            } else {
+                scope.launch {
+                    if (preferences.changeAll(PostPreferenceAction.HIDE, posts)) {
+                        tools.notice = res.getString(L.ui_posts_hidden, posts.size)
+                        tools.clearSelection()
+                    } else {
+                        tools.notice = res.getString(L.ui_failed_to_hide_posts)
+                    }
+                }
+            }
+        }
+    }

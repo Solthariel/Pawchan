@@ -14,6 +14,7 @@
     <string name="model_usage_images_opened">Geöffnete Bilder</string>
     <string name="model_usage_videos_opened">Geöffnete Videos</string>
     <string name="model_usage_files_downloaded">Heruntergeladene Dateien</string>
+    <string name="model_usage_reports_sent">Gesendete Meldungen</string>
     <string name="model_usage_time_in_app">Zeit in der App</string>
     <string name="model_gallery_all">Alle</string>
     <string name="model_gallery_images">Bilder</string>
@@ -41,4 +42,14 @@
         <item quantity="one">%1$d gelöscht</item>
         <item quantity="other">%1$d gelöscht</item>
     </plurals>
+    <string name="model_check_in_background">Im Hintergrund prüfen</string>
+    <string name="model_check_in_background_hint">Auch wenn die App geschlossen ist</string>
+    <string name="model_check_while_open_group">App geöffnet</string>
+    <string name="model_check_while_open">Antworten und Kopien prüfen</string>
+    <string name="model_copies_update_hint">Im Hintergrund und bei geöffneter App</string>
+    <string name="model_probe_will_cut">Wird entfernt: %1$s</string>
+    <string name="model_probe_left">Übrig bleibt: %1$s</string>
+    <string name="model_probe_nothing_cut">Es wird nichts entfernt</string>
+    <string name="model_probe_nothing_left">Nichts bleibt übrig: Der Beitrag bleibt ohne Text</string>
+    <string name="model_probe_hidden_found">Der Beitrag wird ausgeblendet. Gefunden: %1$s</string>
 </resources>

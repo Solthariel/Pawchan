@@ -21,7 +21,7 @@
     <string name="core_ui_archive_lost">Archiveur : le fil est marqué comme perdu</string>
     <string name="core_ui_archive_queued">Archiveur : le fil est en attente de traitement</string>
     <string name="core_ui_archive_other">Autre état de l\'Archiveur</string>
-    <string name="core_ui_copied">Copié</string>
+    <string name="core_ui_copied">Copié dans le presse-papiers.</string>
     <string name="ui_enter_jpeg_quality">Saisissez la qualité JPEG</string>
     <string name="ui_value">Valeur</string>
     <string name="ui_quality">Qualité</string>
@@ -33,4 +33,5 @@
     <string name="ui_expand">Développer</string>
     <string name="ui_collapsed">Réduit</string>
     <string name="ui_removed">Retiré</string>
+    <string name="core_ui_interface_scale">Taille de l’interface : %1$d%%</string>
 </resources>

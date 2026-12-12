@@ -5,6 +5,8 @@ import android.content.Context
 import androidx.work.Configuration
 import com.solthariel.pawchan.backup.BackupRecovery
 import com.solthariel.pawchan.data.preferences.DataStoreSettingsRepository
+import com.solthariel.pawchan.diagnostics.CrashReports
+import com.solthariel.pawchan.ffmpeg.deleteOrphanedVideoTemps
 import com.solthariel.pawchan.locale.PawchanLocales
 import com.solthariel.pawchan.media.video.MediaLocaleHost
 import com.solthariel.pawchan.watch.SettingsWorkerFactory
@@ -14,6 +16,8 @@ import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.SupervisorJob
 import kotlinx.coroutines.cancel
+import kotlinx.coroutines.flow.first
+import kotlinx.coroutines.launch
 
 class PawchanApplication :
     Application(),
@@ -24,11 +28,14 @@ class PawchanApplication :
         com.solthariel.pawchan.media.video
             .MediaVideoRuntime()
     private val applicationScope = CoroutineScope(SupervisorJob() + Dispatchers.IO)
+    internal val crashReports by lazy { CrashReports(this) }
     internal val backupRecovery by lazy {
         BackupRecovery(this, preferences, applicationScope) {
             downloadPermissions.start()
             ThreadWatchNotifier.createChannel(this)
-            ThreadWatchScheduler.schedule(this)
+            applicationScope.launch {
+                ThreadWatchScheduler.schedule(this@PawchanApplication, preferences.appSettings.first())
+            }
         }
     }
     internal val downloadPermissions by lazy {
@@ -46,6 +53,10 @@ class PawchanApplication :
     internal val downloadStopMonitor by lazy {
         com.solthariel.pawchan.downloads
             .DownloadStopMonitor(this, downloadHistory, applicationScope)
+    }
+    internal val autoAttach by lazy {
+        com.solthariel.pawchan.autoattach
+            .AutoAttachService(this)
     }
     internal val downloadHistory by lazy {
         com.solthariel.pawchan.downloads
@@ -74,7 +85,14 @@ class PawchanApplication :
     override fun attachBaseContext(base: Context) = super.attachBaseContext(localizedMediaContext(base))
 
     override fun onCreate() {
+        val startedAt = System.currentTimeMillis()
         super.onCreate()
+        crashReports.install()
         backupRecovery.start()
+        // Файлы загрузок видео, оставшиеся от убитого процесса: плееров ещё нет, значит, они ничьи. Граница берётся
+        // здесь, а не в корутине: пока рабочий поток дойдёт до дела, уже открытое видео успеет создать свой файл.
+        applicationScope.launch { deleteOrphanedVideoTemps(cacheDir, startedAt) }
+        // Записи системы о прошлых запусках (нативные падения, зависания) становятся отчётами уже после запуска.
+        applicationScope.launch { crashReports.collectExits() }
     }
 }

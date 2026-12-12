@@ -1,6 +1,7 @@
 package com.solthariel.pawchan.settings
 
 import com.solthariel.pawchan.domain.settings.AppSettings
+import com.solthariel.pawchan.domain.settings.ImagePreload
 import com.solthariel.pawchan.domain.settings.MediaPreferences
 import com.solthariel.pawchan.domain.settings.VideoCompletion
 import com.solthariel.pawchan.domain.settings.VideoPlaybackSpeed
@@ -52,14 +53,12 @@ internal fun mediaBehaviorGroups(
                         it.copy(completion = if (on) VideoCompletion.REPEAT else VideoCompletion.STOP)
                     }
                 },
-                SettingsItem.Toggle(
+                SettingsItem.Choice(
                     "Предзагружать следующее видео",
-                    "Тратит больше трафика",
-                    media.preloadVideo,
-                ) { on ->
-                    change {
-                        it.copy(preloadVideo = on)
-                    }
+                    listOf("Выключена", "Только Wi-Fi", "Любая сеть"),
+                    media.preloadVideo.ordinal,
+                ) { index ->
+                    change { it.copy(preloadVideo = ImagePreload.entries[index]) }
                 },
             ),
         ),

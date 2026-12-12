@@ -23,7 +23,7 @@ import org.junit.Test
 class MediaContextMenuTitleRuntimeTest {
     @get:Rule val compose = createComposeRule()
 
-    @Test fun fileNameStartsAtTheLeftOfTheMenu() {
+    @Test fun fileNameIsCenteredInTheMenu() {
         val file =
             MediaAttachmentUi(
                 MediaAttachmentSource("a", ".3.jpg", "https://example.invalid/a.jpg", null),
@@ -41,7 +41,8 @@ class MediaContextMenuTitleRuntimeTest {
             assertTrue("Text layout must be available", it(layouts))
         }
         val layout = layouts.single()
-        assertEquals(0f, layout.getLineLeft(0), 2f)
+        val center = (layout.getLineLeft(0) + layout.getLineRight(0)) / 2
+        assertEquals(layout.size.width / 2f, center, 2f)
     }
 
     private fun actions() =

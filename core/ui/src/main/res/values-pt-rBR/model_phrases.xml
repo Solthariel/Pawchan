@@ -14,6 +14,7 @@
     <string name="model_usage_images_opened">Imagens abertas</string>
     <string name="model_usage_videos_opened">Vídeos abertos</string>
     <string name="model_usage_files_downloaded">Arquivos baixados</string>
+    <string name="model_usage_reports_sent">Denúncias enviadas</string>
     <string name="model_usage_time_in_app">Tempo no app</string>
     <string name="model_gallery_all">Todos</string>
     <string name="model_gallery_images">Imagens</string>
@@ -46,4 +47,14 @@
         <item quantity="many">%1$d de excluídas</item>
         <item quantity="other">%1$d excluídas</item>
     </plurals>
+    <string name="model_check_in_background">Verificar em segundo plano</string>
+    <string name="model_check_in_background_hint">Mesmo com o app fechado</string>
+    <string name="model_check_while_open_group">App aberto</string>
+    <string name="model_check_while_open">Verificar respostas e cópias</string>
+    <string name="model_copies_update_hint">Em segundo plano e com o app aberto</string>
+    <string name="model_probe_will_cut">Será removido: %1$s</string>
+    <string name="model_probe_left">Ficará: %1$s</string>
+    <string name="model_probe_nothing_cut">Nada será removido</string>
+    <string name="model_probe_nothing_left">Não restará nada: o post ficará sem texto</string>
+    <string name="model_probe_hidden_found">O post será ocultado. Encontrado: %1$s</string>
 </resources>

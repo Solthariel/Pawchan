@@ -24,6 +24,8 @@ private val nextImport =
 internal data class ComposerMediaImportState(
     val receive: (List<Uri>, Any?) -> Unit,
     val error: String?,
+    /** Файл автоприкрепления: тот же импорт, но черновик в том же изменении получает отметку «предлагали». */
+    val receiveAuto: (Uri) -> Unit = { receive(listOf(it), null) },
 )
 
 /** Shared, bounded import for the system picker, clipboard and keyboard content. */
@@ -44,20 +46,13 @@ internal fun rememberComposerMediaImporter(
     val scope = rememberCoroutineScope()
     var error by remember { mutableStateOf<String?>(null) }
     var importing by remember { mutableStateOf(false) }
-    val receive: (List<Uri>, Any?) -> Unit = { uris, permission ->
-        val current = latest.value
+    val start: (List<Uri>, Any?, Boolean) -> Unit = { uris, permission, auto ->
+        val current = latest.value.let { if (auto) it.withAutoAttachOffered() else it }
         if (uris.isNotEmpty()) {
+            val rejection = importRejection(importing || !enabled || current.inputBlocked, rules, current)
             when {
-                importing || !enabled || current.inputBlocked -> {
-                    error = res.getString(L.ui_wait_until_the_current_operation)
-                }
-
-                rules == null -> {
-                    error = res.getString(L.ui_sending_parameters_have_not_loaded)
-                }
-
-                !canAttachComposerMedia(current, rules) -> {
-                    error = res.getString(L.ui_attachment_limit_reached)
+                rejection != null || rules == null -> {
+                    error = res.getString(rejection ?: L.ui_sending_parameters_have_not_loaded)
                 }
 
                 else -> {
@@ -95,8 +90,25 @@ internal fun rememberComposerMediaImporter(
             }
         }
     }
-    return ComposerMediaImportState(receive, error)
+    return ComposerMediaImportState(
+        receive = { uris, permission -> start(uris, permission, false) },
+        error = error,
+        receiveAuto = { start(listOf(it), null, true) },
+    )
 }
+
+/** Почему файл сейчас не принять: идёт другая работа, правила не загружены или вложений уже предел. */
+private fun importRejection(
+    busy: Boolean,
+    rules: PostingRules?,
+    draft: ComposerDraftState,
+): Int? =
+    when {
+        busy -> L.ui_wait_until_the_current_operation
+        rules == null -> L.ui_sending_parameters_have_not_loaded
+        !canAttachComposerMedia(draft, rules) -> L.ui_attachment_limit_reached
+        else -> null
+    }
 
 private fun ComposerDraftState.afterImport(
     result: ComposerAttachmentImport,

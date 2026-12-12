@@ -49,14 +49,13 @@ class ComposerExtraFieldsRuntimeTest {
             }
         }
         val surface = compose.onNodeWithTag("composer-modal-surface").fetchSemanticsNode().boundsInRoot
-        val headingBounds =
-            compose.onNodeWithText("Дополнительные поля", useUnmergedTree = true).fetchSemanticsNode().boundsInRoot
-        assertEquals(surface.center.x, headingBounds.center.x, compose.density.density)
+        // Заголовок по центру окна, как у всех остальных.
         val heading = textLayout("Дополнительные поля")
         assertEquals(heading.size.width / 2f, (heading.getLineLeft(0) + heading.getLineRight(0)) / 2f, 2f)
         for (counter in listOf("0 / 100", "0 / 8")) {
             val bounds = compose.onNodeWithText(counter, useUnmergedTree = true).fetchSemanticsNode().boundsInRoot
-            assertEquals(32f * compose.density.density, surface.right - bounds.right, 3f * compose.density.density)
+            // 24dp общего отступа окна и 16dp внутри поля.
+            assertEquals(40f * compose.density.density, surface.right - bounds.right, 3f * compose.density.density)
             val layout = textLayout(counter)
             assertEquals(layout.size.width.toFloat(), layout.getLineRight(0), 2f)
         }

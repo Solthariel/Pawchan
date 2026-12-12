@@ -33,7 +33,6 @@
     <string name="gallery_copy_links">Копировать ссылки</string>
     <string name="gallery_favorite">В избранное</string>
     <string name="gallery_unfavorite">Убрать</string>
-    <string name="gallery_links_copied">Ссылки скопированы</string>
     <string name="gallery_favorited">Добавлено в избранное</string>
     <string name="gallery_open_file">Открыть файл</string>
     <string name="media_refresh">Обновить файл</string>

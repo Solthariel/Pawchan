@@ -25,7 +25,6 @@ internal fun ComposerDraftPayload.toComposerDraft(): ComposerDraftState =
                 val attachment =
                     ComposerAttachment(
                         file.source,
-                        sourceUri = file.localUri,
                         options = file.options,
                         dimensions = file.dimensions,
                     )

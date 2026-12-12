@@ -1,5 +1,6 @@
 package com.solthariel.pawchan.thread
 
+import com.solthariel.pawchan.core.ui.appConfirmsCopy
 import com.solthariel.pawchan.domain.model.PostAddress
 import com.solthariel.pawchan.domain.model.PostId
 import com.solthariel.pawchan.domain.model.ThreadAddress
@@ -91,7 +92,7 @@ private suspend fun copyPost(
             }
         } ?: return
     platform.copy(text)
-    environment.tools.notice = "Скопировано"
+    if (appConfirmsCopy()) environment.tools.notice = COPIED_NOTICE
 }
 
 private fun PostMenuCommand.preferenceAction(): PostPreferenceAction? =
@@ -111,3 +112,6 @@ private fun ThreadPostUi.address(environment: PostMenuEnvironment): PostAddress?
 
 internal fun ThreadPostUi.contentFilterSelection(address: ThreadAddress): ContentFilterSelection =
     ContentFilterSelection(address.board, document.plainText, id != address.thread.value)
+
+/** Русский текст плашки; на экране его переводит `modelLabel`. */
+internal const val COPIED_NOTICE = "Скопировано в буфер обмена."

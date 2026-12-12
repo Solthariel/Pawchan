@@ -57,6 +57,15 @@ class PostingRulesDecoderTest {
     }
 
     @Test
+    fun monkeyBotIsOfferedOnTheFreeBoardOnly() {
+        val free = decodePostingRules(board, """{"board":{"id":"b"}}""") as PostingOutcome.Success
+        assertTrue(free.value.features.monkey)
+        val other = BoardAddress(requireNotNull(SiteId.parse("dvach")), requireNotNull(BoardId.parse("biz")))
+        val paid = decodePostingRules(other, """{"board":{"id":"biz"}}""") as PostingOutcome.Success
+        assertFalse(paid.value.features.monkey)
+    }
+
+    @Test
     fun detectsTagsAvailability() {
         val outcome =
             decodePostingRules(

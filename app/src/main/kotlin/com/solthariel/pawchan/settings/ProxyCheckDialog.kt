@@ -121,12 +121,12 @@ private fun ProxyCheckModal(
                     .fillMaxSize()
                     .statusBarsPadding()
                     .focusedWindowBottomPadding()
-                    .padding(16.dp),
+                    .padding(AppDialogStyle.screenPadding),
                 contentAlignment = Alignment.Center,
             ) {
                 Surface(
                     Modifier
-                        .widthIn(max = 480.dp)
+                        .widthIn(max = AppDialogStyle.maxWidth)
                         .fillMaxWidth()
                         .heightIn(max = maxHeight)
                         .testTag("proxy-check-dialog")
@@ -139,7 +139,7 @@ private fun ProxyCheckModal(
                         Modifier
                             .verticalScroll(rememberScrollState(), overscrollEffect = null)
                             .pointerInput(Unit) { detectTapGestures { } }
-                            .padding(24.dp),
+                            .padding(AppDialogStyle.contentPadding),
                         verticalArrangement = Arrangement.spacedBy(12.dp),
                     ) { content() }
                 }

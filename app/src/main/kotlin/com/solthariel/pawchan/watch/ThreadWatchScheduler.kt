@@ -8,25 +8,30 @@ import androidx.work.NetworkType
 import androidx.work.PeriodicWorkRequestBuilder
 import androidx.work.WorkManager
 import com.solthariel.pawchan.ThreadWatchWorker
-import com.solthariel.pawchan.domain.settings.AutomationPreferences
+import com.solthariel.pawchan.domain.settings.AppSettings
 import java.util.concurrent.TimeUnit
 
 internal object ThreadWatchScheduler {
+    /** Ставит периодическую работу по сохранённым настройкам или снимает её, когда проверять нечего. */
     fun schedule(
         context: Context,
-        preferences: AutomationPreferences? = null,
+        settings: AppSettings,
     ) {
+        val manager = WorkManager.getInstance(context.applicationContext)
+        if (!backgroundChecksWanted(settings)) {
+            manager.cancelUniqueWork(UNIQUE_WORK_NAME)
+            return
+        }
         val constraints =
             Constraints
                 .Builder()
                 .setRequiredNetworkType(NetworkType.CONNECTED)
                 .build()
+        val automation = settings.behavior.client.automation
+        val minutes = automation.backgroundMinutes.toLong()
         val request =
             PeriodicWorkRequestBuilder<ThreadWatchWorker>(
-                preferences
-                    ?.backgroundMinutes
-                    ?.toLong()
-                    ?.coerceAtLeast(REPEAT_INTERVAL_MINUTES) ?: REPEAT_INTERVAL_MINUTES,
+                minutes.coerceAtLeast(REPEAT_INTERVAL_MINUTES),
                 TimeUnit.MINUTES,
             ).setConstraints(constraints)
                 .setBackoffCriteria(
@@ -34,13 +39,7 @@ internal object ThreadWatchScheduler {
                     BACKOFF_MINUTES,
                     TimeUnit.MINUTES,
                 ).build()
-        WorkManager
-            .getInstance(context.applicationContext)
-            .enqueueUniquePeriodicWork(
-                UNIQUE_WORK_NAME,
-                if (preferences == null) ExistingPeriodicWorkPolicy.KEEP else ExistingPeriodicWorkPolicy.UPDATE,
-                request,
-            )
+        manager.enqueueUniquePeriodicWork(UNIQUE_WORK_NAME, ExistingPeriodicWorkPolicy.UPDATE, request)
     }
 }
 

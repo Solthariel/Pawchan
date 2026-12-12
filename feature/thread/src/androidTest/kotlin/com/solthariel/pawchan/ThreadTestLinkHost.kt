@@ -31,6 +31,10 @@ internal fun ThreadTestLinkHost(content: @Composable () -> Unit) {
                     is PostLink.External -> {
                         PostLinkTarget(link.url.value)
                     }
+
+                    is PostLink.Web -> {
+                        PostLinkTarget(link.url.value)
+                    }
                 }
         }
     val transfer =

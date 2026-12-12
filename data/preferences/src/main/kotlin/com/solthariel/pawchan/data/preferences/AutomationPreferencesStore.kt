@@ -6,8 +6,11 @@ import androidx.datastore.preferences.core.booleanPreferencesKey
 import androidx.datastore.preferences.core.intPreferencesKey
 import androidx.datastore.preferences.core.stringPreferencesKey
 import com.solthariel.pawchan.domain.settings.AutomationPreferences
+import com.solthariel.pawchan.domain.settings.AutomationPreferences.Companion.COPIES_EVERY_CHECK
+import com.solthariel.pawchan.domain.settings.AutomationPreferences.Companion.DEFAULT_LIVE_MINUTES
 import com.solthariel.pawchan.domain.settings.AutomationPreferences.Companion.DEFAULT_OPEN_SECONDS
 import com.solthariel.pawchan.domain.settings.AutomationPreferences.Companion.MIN_BACKGROUND_MINUTES
+import com.solthariel.pawchan.domain.settings.BackgroundPreferences
 import com.solthariel.pawchan.domain.settings.DownloadNaming
 import com.solthariel.pawchan.domain.settings.DownloadPreferences
 import com.solthariel.pawchan.domain.settings.NotificationPreferences
@@ -20,8 +23,14 @@ internal fun Preferences.readAutomation() =
         openIntervalSeconds = this[OPEN_INTERVAL]?.takeIf { it in OPEN_INTERVALS } ?: DEFAULT_OPEN_SECONDS,
         favorites = this[FAVORITES] ?: true,
         replies = this[REPLIES] ?: true,
-        backgroundMinutes = this[BACKGROUND]?.takeIf { it in BACKGROUND_INTERVALS } ?: MIN_BACKGROUND_MINUTES,
-        wifiOnly = this[WIFI] ?: false,
+        background =
+            BackgroundPreferences(
+                enabled = this[BACKGROUND_ENABLED] ?: true,
+                minutes = this[BACKGROUND]?.takeIf { it in BACKGROUND_INTERVALS } ?: MIN_BACKGROUND_MINUTES,
+                wifiOnly = this[WIFI] ?: false,
+                liveMinutes = this[LIVE]?.takeIf { it in LIVE_INTERVALS } ?: DEFAULT_LIVE_MINUTES,
+                copiesMinutes = this[COPIES]?.takeIf { it in COPIES_INTERVALS } ?: COPIES_EVERY_CHECK,
+            ),
         notifications =
             NotificationPreferences(
                 replies = this[NOTIFY_REPLIES] ?: true,
@@ -34,8 +43,11 @@ internal fun MutablePreferences.writeAutomation(value: AutomationPreferences) {
     this[OPEN_INTERVAL] = value.openIntervalSeconds.takeIf { it in OPEN_INTERVALS } ?: DEFAULT_OPEN_SECONDS
     this[FAVORITES] = value.favorites
     this[REPLIES] = value.replies
-    this[BACKGROUND] = value.backgroundMinutes.takeIf { it in BACKGROUND_INTERVALS } ?: MIN_BACKGROUND_MINUTES
-    this[WIFI] = value.wifiOnly
+    this[BACKGROUND_ENABLED] = value.background.enabled
+    this[BACKGROUND] = value.background.minutes.takeIf { it in BACKGROUND_INTERVALS } ?: MIN_BACKGROUND_MINUTES
+    this[WIFI] = value.background.wifiOnly
+    this[LIVE] = value.background.liveMinutes.takeIf { it in LIVE_INTERVALS } ?: DEFAULT_LIVE_MINUTES
+    this[COPIES] = value.background.copiesMinutes.takeIf { it in COPIES_INTERVALS } ?: COPIES_EVERY_CHECK
     this[NOTIFY_REPLIES] = value.notifications.replies
     this[NOTIFY_POSTS] = value.notifications.posts
 }
@@ -65,7 +77,10 @@ private val OPEN = booleanPreferencesKey("auto_open_thread")
 private val OPEN_INTERVAL = intPreferencesKey("auto_open_seconds")
 private val FAVORITES = booleanPreferencesKey("auto_favorites")
 private val REPLIES = booleanPreferencesKey("auto_replies")
+private val BACKGROUND_ENABLED = booleanPreferencesKey("auto_background_enabled")
 private val BACKGROUND = intPreferencesKey("auto_background_minutes")
+private val LIVE = intPreferencesKey("auto_live_minutes")
+private val COPIES = intPreferencesKey("auto_copies_minutes")
 private val WIFI = booleanPreferencesKey("auto_wifi_only")
 private val NOTIFY_REPLIES = booleanPreferencesKey("auto_notify_replies")
 private val NOTIFY_POSTS = booleanPreferencesKey("auto_notify_posts")
@@ -74,3 +89,5 @@ private val NAMING = stringPreferencesKey("download_naming")
 private val CACHE = intPreferencesKey("storage_cache_mb")
 private val OPEN_INTERVALS = AutomationPreferences.OPEN_INTERVALS
 private val BACKGROUND_INTERVALS = AutomationPreferences.BACKGROUND_INTERVALS
+private val LIVE_INTERVALS = AutomationPreferences.LIVE_INTERVALS
+private val COPIES_INTERVALS = AutomationPreferences.COPIES_INTERVALS

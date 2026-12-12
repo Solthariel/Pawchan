@@ -3,7 +3,9 @@ package com.solthariel.pawchan.media.video
 import android.content.Context
 import android.os.Handler
 import android.util.Log
+import com.solthariel.pawchan.ffmpeg.DownloadedVideoStore
 import com.solthariel.pawchan.ffmpeg.ProgressiveSource
+import com.solthariel.pawchan.ffmpeg.TimingProbe
 import okhttp3.OkHttpClient
 import java.io.File
 import java.io.IOException
@@ -15,6 +17,7 @@ internal class MpvVideoEngine(
     private val client: OkHttpClient?,
     private val directory: File,
     frameCounters: ((MpvFrameCounters) -> Unit)? = null,
+    private val cache: DownloadedVideoStore? = null,
 ) : MpvSurfaceBackend {
     private val main = Handler(context.mainLooper)
     private val worker =
@@ -177,6 +180,8 @@ internal class MpvVideoEngine(
                             return pause
                         }
                     },
+                    TimingProbe.disabled(),
+                    cache,
                 )
             this.source = download
             download.start()

@@ -47,6 +47,10 @@ try {
     $target = Join-Path $dist $apkName
     New-Item -ItemType Directory -Force -Path $dist | Out-Null
     Copy-Item -Force $source $target
+    $mappingSource = Join-Path $projectRoot "app\build\outputs\mapping\release\mapping.txt"
+    $mappingDir = Join-Path $dist "mapping"
+    New-Item -ItemType Directory -Force -Path $mappingDir | Out-Null
+    Copy-Item -Force $mappingSource (Join-Path $mappingDir "Pawchan-$versionName-mapping.txt")
     & python ".\update\publishing\tools\update_manifest.py" $target
     if ($LASTEXITCODE -ne 0) {
         throw "RELEASE PACKAGE: FAIL while updating release manifest"

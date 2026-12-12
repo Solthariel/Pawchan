@@ -2,6 +2,7 @@ package com.solthariel.pawchan.thread
 
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.lazy.LazyColumn
@@ -142,10 +143,11 @@ private fun PreviewContent(
     onRetry: () -> Unit,
     onMenu: (ThreadPostUi) -> Unit,
 ) {
+    val failure = state.failure
     when {
-        state.failure != null -> PreviewFailure(requireNotNull(state.failure), onRetry)
+        failure != null -> PreviewFailure(failure, onRetry, bindings.openThreadAction(target))
         state.content == null -> PreviewLoading()
-        state.posts.isEmpty() -> PreviewEmpty(target.replies)
+        state.posts.isEmpty() -> PreviewEmpty(target.replies, bindings.openThreadAction(target))
         else -> PreviewPosts(state, presentation, bindings, target, onMenu)
     }
 }
@@ -154,11 +156,15 @@ private fun PreviewContent(
 private fun PreviewFailure(
     failure: String,
     onRetry: () -> Unit,
+    openThread: (() -> Unit)?,
 ) {
     val res = LocalResources.current
     Column(Modifier.padding(12.dp)) {
         Text(modelLabel(failure))
-        TextButton(onClick = onRetry) { Text(res.getString(L.ui_retry)) }
+        Row {
+            TextButton(onClick = onRetry) { Text(res.getString(L.ui_retry)) }
+            openThread?.let { TextButton(onClick = it) { Text(res.getString(L.ui_open_thread_1c3f)) } }
+        }
     }
 }
 
@@ -175,12 +181,16 @@ private fun PreviewLoading() {
 }
 
 @Composable
-private fun PreviewEmpty(replies: Boolean) {
+private fun PreviewEmpty(
+    replies: Boolean,
+    openThread: (() -> Unit)?,
+) {
     val res = LocalResources.current
-    Text(
-        res.getString(if (replies) L.ui_no_replies_yet else L.ui_post_is_missing_or_deleted),
-        Modifier.padding(12.dp),
-    )
+    Column(Modifier.padding(12.dp)) {
+        Text(res.getString(if (replies) L.ui_no_replies_yet else L.ui_post_is_missing_or_deleted))
+        val open = openThread.takeIf { !replies }
+        if (open != null) TextButton(onClick = open) { Text(res.getString(L.ui_open_thread_1c3f)) }
+    }
 }
 
 @Composable
@@ -192,10 +202,7 @@ private fun PreviewPosts(
     onMenu: (ThreadPostUi) -> Unit,
 ) {
     val content = requireNotNull(state.content)
-    val openThread =
-        bindings.onOpenThread?.let { open ->
-            target.address?.let { address -> { open(address, target.postId) } }
-        }
+    val openThread = bindings.openThreadAction(target)
     val list = rememberLazyListState()
     val thumbnails = rememberThumbnailLoading(presentation.thumbnails, list)
     CompositionLocalProvider(
@@ -270,6 +277,10 @@ private fun PreviewPostCard(
             ),
     )
 }
+
+/** «Открыть тред» превью: переход к треду поста, если экран умеет открывать треды. */
+private fun PostPreviewBindings.openThreadAction(target: PostPreviewTarget): (() -> Unit)? =
+    onOpenThread?.let { open -> target.address?.let { address -> { open(address, target.postId) } } }
 
 private class PreviewPostActions(
     val onMenu: () -> Unit,

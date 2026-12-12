@@ -5,6 +5,8 @@ import androidx.compose.runtime.remember
 import com.solthariel.pawchan.boards.BoardRepositories
 import com.solthariel.pawchan.infrastructure.AppNetworkViewModel
 import com.solthariel.pawchan.infrastructure.AppStorageViewModel
+import com.solthariel.pawchan.infrastructure.PasscodeFeaturesPostingRepository
+import com.solthariel.pawchan.infrastructure.countingReports
 
 @Composable
 internal fun rememberAppDependencies(
@@ -28,11 +30,14 @@ internal fun rememberAppDependencies(
                     content =
                         ContentRepositories(
                             catalog = network.stack.catalogRepository,
-                            thread = network.stack.threadRepository,
+                            thread = network.stack.threadRepository.countingReports(storage.settings.usage),
                             posting =
                                 com.solthariel.pawchan.infrastructure.UsagePostingRepository(
                                     com.solthariel.pawchan.infrastructure.PostCountPostingRepository(
-                                        network.stack.postingRepository,
+                                        PasscodeFeaturesPostingRepository(
+                                            network.stack.postingRepository,
+                                            network.stack.postingAccessRepository,
+                                        ),
                                         storage.settings,
                                         storage.settings.usage,
                                     ),

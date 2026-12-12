@@ -48,4 +48,6 @@ data class PostingFeatures(
     val sage: Boolean = true,
     val tags: Boolean = false,
     val attachmentSpoilers: Boolean = false,
+    /** Бот @monkey доступен в форме: бесплатно в /b/ и с пасскодом на других досках 2ch. */
+    val monkey: Boolean = false,
 )

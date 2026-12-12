@@ -6,9 +6,11 @@ import androidx.datastore.preferences.core.booleanPreferencesKey
 import androidx.datastore.preferences.core.intPreferencesKey
 import androidx.datastore.preferences.core.stringPreferencesKey
 import com.solthariel.pawchan.domain.settings.BottomBarButton
+import com.solthariel.pawchan.domain.settings.DEFAULT_AUTO_OPEN_KEYBOARD
 import com.solthariel.pawchan.domain.settings.KeyboardPreferences
 import com.solthariel.pawchan.domain.settings.NavigationLayout
 import com.solthariel.pawchan.domain.settings.NavigationPreferences
+import com.solthariel.pawchan.domain.settings.QuickThreads
 import com.solthariel.pawchan.domain.settings.ThreadsHubItem
 import com.solthariel.pawchan.domain.settings.bottomBarOrderValue
 import com.solthariel.pawchan.domain.settings.parseBottomBarOrder
@@ -24,6 +26,13 @@ internal fun Preferences.readNavigation(): NavigationPreferences =
                 this[BOTTOM_BAR_ORDER]?.let(::parseBottomBarOrder) ?: BottomBarButton.entries,
                 this[THREADS_ORDER]?.let(::parseThreadsHubItems) ?: ThreadsHubItem.entries,
                 this[THREADS_IN_MENU]?.let(::parseThreadsHubItems)?.toSet().orEmpty(),
+                this[FORUM_ORDER]?.let(::parseForumIds).orEmpty(),
+                this[HIDDEN_FORUMS]?.let(::parseForumIds)?.toSet().orEmpty(),
+                QuickThreads(
+                    this[QUICK_THREADS] ?: false,
+                    this[QUICK_THREADS_FAVORITES] ?: false,
+                    this[QUICK_THREADS_FAVORITES_ONLY] ?: false,
+                ),
             ),
         keyboard = readKeyboardPreferences(),
         forumSwipe = this[FORUM_SWIPE] ?: NavigationPreferences.DEFAULT_FORUM_SWIPE,
@@ -31,8 +40,10 @@ internal fun Preferences.readNavigation(): NavigationPreferences =
         threadsPanel = this[THREADS_PANEL] ?: false,
     ).normalized()
 
+private fun parseForumIds(value: String): List<String> = value.split(',').map(String::trim).filter(String::isNotEmpty)
+
 private fun Preferences.readKeyboardPreferences(): KeyboardPreferences {
-    val legacy = this[AUTO_OPEN_KEYBOARD] ?: true
+    val legacy = this[AUTO_OPEN_KEYBOARD] ?: DEFAULT_AUTO_OPEN_KEYBOARD
     return KeyboardPreferences(
         search = this[KEYBOARD_SEARCH] ?: legacy,
         board = this[KEYBOARD_BOARD] ?: legacy,
@@ -54,6 +65,12 @@ internal fun MutablePreferences.writeNavigation(value: NavigationPreferences) {
     this[FORUM_SWIPE] = normalized.forumSwipe
     this[THREAD_PREVIEWS] = normalized.threadPreviews
     this[THREADS_PANEL] = normalized.threadsPanel
+    val layout = normalized.layout
+    this[FORUM_ORDER] = layout.forums.joinToString(",")
+    this[HIDDEN_FORUMS] = layout.hiddenForums.sorted().joinToString(",")
+    this[QUICK_THREADS] = layout.quickThreads.enabled
+    this[QUICK_THREADS_FAVORITES] = layout.quickThreads.favoritesFirst
+    this[QUICK_THREADS_FAVORITES_ONLY] = layout.quickThreads.favoritesOnly
 }
 
 private val TOP_BAR_TRANSPARENCY = intPreferencesKey("navigation_top_bar_transparency_percent")
@@ -70,3 +87,8 @@ private val FORUM_SWIPE = booleanPreferencesKey("navigation_forum_swipe")
 
 private val THREAD_PREVIEWS = booleanPreferencesKey("navigation_thread_previews")
 private val THREADS_PANEL = booleanPreferencesKey("navigation_threads_panel")
+private val FORUM_ORDER = stringPreferencesKey("navigation_forum_order")
+private val HIDDEN_FORUMS = stringPreferencesKey("navigation_hidden_forums")
+private val QUICK_THREADS = booleanPreferencesKey("navigation_quick_threads")
+private val QUICK_THREADS_FAVORITES = booleanPreferencesKey("navigation_quick_threads_favorites")
+private val QUICK_THREADS_FAVORITES_ONLY = booleanPreferencesKey("navigation_quick_threads_favorites_only")

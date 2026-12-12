@@ -7,6 +7,7 @@ import androidx.datastore.preferences.core.intPreferencesKey
 import androidx.datastore.preferences.core.stringPreferencesKey
 import androidx.datastore.preferences.core.stringSetPreferencesKey
 import com.solthariel.pawchan.domain.settings.AttachmentDefaults
+import com.solthariel.pawchan.domain.settings.AutoCloseTabs
 import com.solthariel.pawchan.domain.settings.ClientPreferences
 import com.solthariel.pawchan.domain.settings.ComposerField
 import com.solthariel.pawchan.domain.settings.ComposerPreferences
@@ -58,6 +59,7 @@ internal fun Preferences.readClientPreferences(): ClientPreferences =
                     ReadingResumePreferences(
                         restoreLastScreen = this[RESTORE_SCREEN] ?: true,
                         rememberPosition = this[READING_POSITION] ?: true,
+                        autoCloseTabs = readAutoCloseTabs(),
                     ),
                 followRollovers = this[FOLLOW_ROLLOVERS_V2] ?: false,
                 rolloverThreads = this[ROLLOVER_THREADS].orEmpty(),
@@ -77,7 +79,7 @@ private fun Preferences.readMediaPreferences(): MediaPreferences =
         completion =
             VideoCompletion.entries.firstOrNull { it.name == this[COMPLETION] } ?: VideoCompletion.STOP,
         clearCacheOnExit = this[CLEAR_ON_EXIT] ?: false,
-        preloadVideo = this[PRELOAD_VIDEO] ?: false,
+        preloadVideo = videoPreloadOf(this[PRELOAD_VIDEO_MODE], this[PRELOAD_VIDEO]),
         images =
             ImagePreferences(
                 preload = ImagePreload.entries.firstOrNull { it.name == this[PRELOAD_IMAGES] } ?: ImagePreload.ALWAYS,
@@ -129,7 +131,7 @@ internal fun MutablePreferences.writeClientPreferences(value: ClientPreferences)
     this[SYNC_THREAD] = value.media.syncThreadPosition
     this[COMPLETION] = value.media.completion.name
     this[CLEAR_ON_EXIT] = value.media.clearCacheOnExit
-    this[PRELOAD_VIDEO] = value.media.preloadVideo
+    writeVideoPreload(value.media.preloadVideo)
     this[PLAY_ON_OPEN] = value.media.autoplay.onOpen
     this[ANIMATE_IMAGE_OPENING] = value.media.images.animateOpening
     this[VIDEO_START_SPEED] = value.media.startSpeed.name
@@ -140,6 +142,7 @@ internal fun MutablePreferences.writeClientPreferences(value: ClientPreferences)
     this[ROLLOVER_THREADS] = value.reading.rolloverThreads
     this[DISABLED_ROLLOVER_THREADS] = value.reading.disabledRolloverThreads
     this[KEEP_ROLLOVER_FAVORITE] = value.reading.keepOldRolloverFavorite
+    this[AUTO_CLOSE_TABS] = value.reading.resume.autoCloseTabs.name
 }
 
 private fun MutablePreferences.writeAttachmentDefaults(value: AttachmentDefaults) {
@@ -161,6 +164,7 @@ private val FOLLOW_ROLLOVERS_V2 = booleanPreferencesKey("reading_follow_rollover
 private val ROLLOVER_THREADS = stringSetPreferencesKey("reading_rollover_threads_v2")
 private val DISABLED_ROLLOVER_THREADS = stringSetPreferencesKey("reading_rollover_disabled_v2")
 private val KEEP_ROLLOVER_FAVORITE = booleanPreferencesKey("reading_rollover_keep_old_v2")
+private val AUTO_CLOSE_TABS = stringPreferencesKey("reading_auto_close_tabs")
 private val HIDDEN_FIELDS = stringSetPreferencesKey("composer_hidden_fields")
 private val UNIQUE_HASH = booleanPreferencesKey("attachment_unique_hash")
 private val REMOVE_METADATA = booleanPreferencesKey("attachment_remove_metadata")
@@ -175,6 +179,7 @@ private val SYNC_THREAD = booleanPreferencesKey("media_sync_thread")
 private val COMPLETION = stringPreferencesKey("media_video_completion")
 private val CLEAR_ON_EXIT = booleanPreferencesKey("media_clear_cache_on_exit")
 private val PRELOAD_VIDEO = booleanPreferencesKey("media_preload_video")
+private val PRELOAD_VIDEO_MODE = stringPreferencesKey("media_preload_video_mode")
 private val PRELOAD_IMAGES = stringPreferencesKey("media_preload_images")
 private val PLAY_ON_OPEN = booleanPreferencesKey("media_play_on_open")
 private val ANIMATE_IMAGE_OPENING = booleanPreferencesKey("media_animate_image_opening")
@@ -189,3 +194,20 @@ private const val EIGHTH_DIVISOR = 8
 private val IMAGE_DIVISORS = listOf(1, 2, QUARTER_DIVISOR, EIGHTH_DIVISOR)
 
 private val MIRROR = stringPreferencesKey("forum_mirror")
+
+private fun Preferences.readAutoCloseTabs(): AutoCloseTabs =
+    AutoCloseTabs.entries.firstOrNull { it.name == this[AUTO_CLOSE_TABS] } ?: AutoCloseTabs.OFF
+
+/** Выбор «выкл / Wi-Fi / любая сеть»; старый переключатель читается как «любая сеть» или «выкл». */
+internal fun videoPreloadOf(
+    mode: String?,
+    legacy: Boolean?,
+): ImagePreload =
+    ImagePreload.entries.firstOrNull { it.name == mode }
+        ?: if (legacy == true) ImagePreload.ALWAYS else ImagePreload.NEVER
+
+/** Старый ключ тоже пишется: после отката на прошлую версию «вкл» остаётся «вкл». */
+private fun MutablePreferences.writeVideoPreload(value: ImagePreload) {
+    this[PRELOAD_VIDEO_MODE] = value.name
+    this[PRELOAD_VIDEO] = value != ImagePreload.NEVER
+}

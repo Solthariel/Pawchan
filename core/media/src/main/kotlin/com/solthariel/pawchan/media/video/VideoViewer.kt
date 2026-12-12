@@ -34,6 +34,7 @@ import com.solthariel.pawchan.media.MediaViewerMenu
 import com.solthariel.pawchan.media.MediaViewerNavigation
 import com.solthariel.pawchan.media.MediaViewerResources
 import com.solthariel.pawchan.media.metadata.videoMetadataSource
+import com.solthariel.pawchan.media.preloadAllowed
 import com.solthariel.pawchan.media.resolvedMediaUrl
 import kotlinx.coroutines.delay
 
@@ -58,7 +59,7 @@ internal fun VideoViewer(
     val player =
         remember(localSource, runtime, pool) {
             adopted ?: pooled?.first ?: ownedVideoSession(
-                videoEngine(context.applicationContext, loaders.contentClient, context.cacheDir),
+                videoEngine(context.applicationContext, loaders.contentClient, context.cacheDir, loaders.videoCache),
                 localSource,
                 runtime.sound,
             )
@@ -184,7 +185,7 @@ private fun BindNextVideoPreload(
     ready: Boolean,
 ) {
     val context = LocalContext.current.applicationContext
-    val enabled = LocalMediaPreferences.current.preloadVideo
+    val enabled = preloadAllowed(LocalMediaPreferences.current.preloadVideo)
     val runtime = requireNotNull(LocalMediaVideoRuntime.current)
     val pool = requireNotNull(LocalVideoSessionPool.current)
     // Low-RAM phones should not keep a second mpv decoder and network stream alive.
@@ -198,7 +199,11 @@ private fun BindNextVideoPreload(
         if (!ready || !enabled || lowRam) return@LaunchedEffect
         delay(PRELOAD_DELAY_MS)
         pool.preload(preloadUrl) {
-            ownedVideoSession(videoEngine(context, loaders.contentClient, context.cacheDir), preloadUrl, runtime.sound)
+            ownedVideoSession(
+                videoEngine(context, loaders.contentClient, context.cacheDir, loaders.videoCache),
+                preloadUrl,
+                runtime.sound,
+            )
         }
     }
 }

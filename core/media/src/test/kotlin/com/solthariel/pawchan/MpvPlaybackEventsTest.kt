@@ -77,6 +77,30 @@ class MpvPlaybackEventsTest {
     }
 
     @Test
+    fun endedVideoStandsOnItsDurationEvenWhenTheLastPollCameEarlier() {
+        events.open { event, status -> received.add(event to status) }
+        events.sample(playing)
+        assertEquals(700L, received.last().second.position)
+        events.end("eof")
+        assertEquals(3000L, received.last().second.position)
+        assertEquals(3000L, received.last().second.duration)
+        events.sample(playing.copy(timing = MpvPollTiming(2_800, 3000)))
+        assertEquals(3000L, received.last().second.position)
+        events.resumeOrSeek()
+        events.sample(playing)
+        assertEquals(700L, received.last().second.position)
+    }
+
+    @Test
+    fun endWithUnknownDurationKeepsTheLastPosition() {
+        events.open { event, status -> received.add(event to status) }
+        events.sample(playing.copy(timing = MpvPollTiming(700, 0)))
+        events.end("eof")
+        assertEquals(700L, received.last().second.position)
+        assertTrue(received.last().second.ended)
+    }
+
+    @Test
     fun reopeningResetsSnapshotAndSwitchesCallbackAndCloseStopsDelivery() {
         events.open { event, status -> received.add(event to status) }
         events.sample(playing)

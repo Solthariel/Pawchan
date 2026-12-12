@@ -33,7 +33,9 @@ import kotlinx.coroutines.test.advanceTimeBy
 import kotlinx.coroutines.test.runCurrent
 import kotlinx.coroutines.test.runTest
 import org.junit.Assert.assertEquals
+import org.junit.Assert.assertNotNull
 import org.junit.Assert.assertNull
+import org.junit.Assert.assertSame
 import org.junit.Test
 
 class ThreadPreviewLoaderTest {
@@ -233,6 +235,52 @@ class ThreadPreviewLoaderTest {
                 }
             val loaded = ThreadPreviewLoader(TestHistory(incorrect), remote).load(requested)
             assertEquals(listOf("right"), loaded?.attachments?.map { it.id })
+        }
+
+    @Test fun loadersOfTwoScreensShareWhatWasFound() =
+        runTest {
+            val address = address(20)
+            val cache = ThreadPreviewCache()
+            val threads = TestHistory(snapshot(address, listOf(file("op")), emptyList()))
+            val history = TestHistory(snapshot(address, listOf(file("other")), emptyList()))
+            val found = ThreadPreviewLoader(threads, null, cache).load(address)
+            val second = ThreadPreviewLoader(history, null, cache)
+            assertSame(found, second.peek(address))
+            assertSame(found, second.load(address))
+            assertEquals(0, history.reads)
+        }
+
+    @Test fun clearingTheSharedCacheMakesTheNextLoadLookAgain() =
+        runTest {
+            val address = address(21)
+            val cache = ThreadPreviewCache()
+            val history = TestHistory(snapshot(address, listOf(file("op")), emptyList()))
+            val loader = ThreadPreviewLoader(history, null, cache)
+            loader.load(address)
+            cache.clear()
+            assertNull(loader.peek(address))
+            assertEquals(listOf("op"), loader.load(address)?.attachments?.map { it.id })
+            assertEquals(2, history.reads)
+        }
+
+    @Test fun aRowThatIsStillOnScreenOutlivesNewerOnesInAFullCache() =
+        runTest {
+            val everyThread =
+                object : ThreadHistoryRepository {
+                    override suspend fun load(address: ThreadAddress) =
+                        snapshot(address, listOf(file("op${address.thread.value}")), emptyList())
+
+                    override suspend fun save(snapshot: ThreadSnapshot) = Unit
+
+                    override suspend fun erase(address: ThreadAddress) = Unit
+                }
+            val loader = ThreadPreviewLoader(everyThread, null, ThreadPreviewCache(limit = 2))
+            loader.load(address(30))
+            loader.load(address(31))
+            assertNotNull(loader.peek(address(30)))
+            loader.load(address(32))
+            assertNotNull("the row that was just looked at stays", loader.peek(address(30)))
+            assertNull("the one nobody asked for goes", loader.peek(address(31)))
         }
 
     private class TestHistory(

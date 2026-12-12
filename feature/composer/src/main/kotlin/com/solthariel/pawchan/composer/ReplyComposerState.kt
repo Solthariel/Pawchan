@@ -67,6 +67,8 @@ data class ReplyComposerState(
 data class ComposerDraftRevision(
     val resetId: Int = 0,
     val importId: Long = 0,
+    /** Автоприкрепление этому черновику уже предлагало файл: убранный крестиком файл не возвращается. */
+    val autoAttachOffered: Boolean = false,
 )
 
 data class ComposerDraftState(
@@ -83,8 +85,11 @@ data class ComposerDraftState(
 
     val resetId: Int get() = revision.resetId
     val importId: Long get() = revision.importId
+    val autoAttachOffered: Boolean get() = revision.autoAttachOffered
 
     internal fun withResetId(resetId: Int): ComposerDraftState = copy(revision = revision.copy(resetId = resetId))
+
+    internal fun withAutoAttachOffered(): ComposerDraftState = copy(revision = revision.copy(autoAttachOffered = true))
 
     internal fun withImportId(
         id: Long,

@@ -38,6 +38,9 @@ internal fun ComposerStatusLine(
     val expired = remaining == 0L
     val reloadLabel = stringResource(R.string.captcha_retry)
     // Статус по центру строки: слева пустое место той же ширины, что таймер с кнопкой справа.
+    // Пока пост уходит, обе колонки не нужны (капча уже решена, обновлять нечего): текст занимает всю ширину
+    // и «Сообщение отправлено» с «Отправка 45%» встают в одну строку.
+    val posting = postingNow(status.progress)
     Row(
         Modifier.fillMaxWidth().then(
             Modifier.height(
@@ -48,22 +51,33 @@ internal fun ComposerStatusLine(
         ),
         verticalAlignment = androidx.compose.ui.Alignment.CenterVertically,
     ) {
-        CaptchaPendingIndicator(status.progress.captchaSelecting && !expired)
+        if (!posting) CaptchaPendingIndicator(status.progress.captchaSelecting && !expired)
         ComposerStatusBody(captcha, status, imageLoader, expired, cooldown, captchaRefreshing)
-        Row(
-            // A multiline failure must not push the reload button below the visible viewport.
-            Modifier.width(STATUS_SIDE_WIDTH).align(androidx.compose.ui.Alignment.Top),
-            horizontalArrangement = Arrangement.End,
-            verticalAlignment = androidx.compose.ui.Alignment.CenterVertically,
-        ) {
-            ComposerStatusControls(
-                remaining,
-                expired,
-                reloadLabel,
-                status,
-                if ((cooldown ?: 0L) > 0L) null else confirmedReload,
-            )
+        if (!posting) {
+            val reload = if ((cooldown ?: 0L) > 0L) null else confirmedReload
+            ComposerStatusSide(remaining, expired, reloadLabel, status, reload)
         }
+    }
+}
+
+/** Пост уходит или уже ушёл: боковые колонки статуса прячутся. */
+internal fun postingNow(progress: ComposerProgressState): Boolean = progress.submitting || progress.sent
+
+@Composable
+private fun RowScope.ComposerStatusSide(
+    remaining: Long?,
+    expired: Boolean,
+    reloadLabel: String,
+    status: ComposerScreenStatus,
+    onReload: (() -> Unit)?,
+) {
+    Row(
+        // A multiline failure must not push the reload button below the visible viewport.
+        Modifier.width(STATUS_SIDE_WIDTH).align(androidx.compose.ui.Alignment.Top),
+        horizontalArrangement = Arrangement.End,
+        verticalAlignment = androidx.compose.ui.Alignment.CenterVertically,
+    ) {
+        ComposerStatusControls(remaining, expired, reloadLabel, status, onReload)
     }
 }
 

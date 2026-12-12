@@ -86,7 +86,7 @@ internal fun RichPostText(
         modifier
             .postLinkPressHighlight(feedback, MaterialTheme.colorScheme.primary.copy(alpha = LINK_PRESS_ALPHA))
             .onGloballyPositioned { selection.bounds = it.boundsInRoot() }
-            .postTextGestures(model, !field.selection.collapsed, gestures),
+            .postTextGestures(model, !presentation.interactionsEnabled || !field.selection.collapsed, gestures),
     ) {
         feedback.updateLayout(it)
         presentation.onTextLayout?.invoke(it)

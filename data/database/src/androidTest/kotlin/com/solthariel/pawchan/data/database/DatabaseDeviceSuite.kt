@@ -9,5 +9,6 @@ import org.junit.runners.Suite
     DatabaseMigrationTest::class,
     FilterStatisticsRepositoryTest::class,
     ThreadLibraryBackupRuntimeTest::class,
+    ThreadTextIndexRuntimeTest::class,
 )
 class DatabaseDeviceSuite

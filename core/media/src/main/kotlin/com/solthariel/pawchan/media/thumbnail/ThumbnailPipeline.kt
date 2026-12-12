@@ -141,9 +141,17 @@ internal fun thumbnailFailure(
     url: String,
     exception: Exception,
 ): ThumbnailResult {
-    Log.w("PawchanThumbnail", "Failed to load $url", exception)
+    // Адрес картинки в журнал не пишется: по нему видно, какой тред открыт. Достаточно сайта и класса ошибки,
+    // а сообщение ошибки OkHttp само содержит адрес, поэтому и его здесь нет.
+    Log.w(
+        "PawchanThumbnail",
+        "Failed to load a thumbnail from ${thumbnailHost(url)}: ${exception.javaClass.simpleName}",
+    )
     return ThumbnailResult()
 }
+
+/** Только сайт из адреса миниатюры: «2ch.hk» из «https://2ch.hk/b/thumb/…». */
+internal fun thumbnailHost(url: String): String = url.substringAfter("://").substringBefore('/').substringAfterLast('@')
 
 private const val REQUEST_LIMIT = 3
 private const val MAX_ATTEMPTS = 3

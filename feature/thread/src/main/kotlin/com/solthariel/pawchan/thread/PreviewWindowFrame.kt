@@ -31,6 +31,7 @@ import androidx.compose.ui.semantics.clearAndSetSemantics
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import com.solthariel.pawchan.core.ui.AppDialogStyle
+import com.solthariel.pawchan.core.ui.LocalBottomOverlayStripLift
 import com.solthariel.pawchan.core.ui.modalInlineBackdrop
 import com.solthariel.pawchan.core.ui.modalLayerSurface
 
@@ -43,6 +44,8 @@ internal fun PreviewWindowFrame(
     val active = layer == null || layer.depth == 0
     val motion = layer?.motion ?: remember { PreviewSwipeState() }
     BackHandler(enabled = active, onBack = onClose)
+    // Без полоски быстрых вкладок окно стоит как прежде; с полоской оно уменьшается на её высоту.
+    val barLift = LocalBottomOverlayStripLift.current
     val dismiss =
         if (active) {
             Modifier.clickable(
@@ -59,7 +62,7 @@ internal fun PreviewWindowFrame(
             .then(if (layer == null) Modifier.modalInlineBackdrop() else Modifier)
             .then(dismiss)
             .systemBarsPadding()
-            .padding(horizontal = 16.dp, vertical = 12.dp),
+            .padding(start = 16.dp, top = 12.dp, end = 16.dp, bottom = 12.dp + barLift),
         contentAlignment = Alignment.Center,
     ) {
         PreviewCardSurface(layer, motion, maxHeight, onClose, content)

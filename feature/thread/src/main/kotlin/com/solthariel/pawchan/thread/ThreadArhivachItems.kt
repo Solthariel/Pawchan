@@ -33,11 +33,12 @@ internal fun ThreadArhivachItems(
             icon = UiIconKind.ARCHIVE,
         ) { tools.openDialog(ThreadDialog.ARHIVACH) }
     } else {
-        ThreadMenuItem(res.getString(L.ui_restore_from_archiver), enabled = history != null) {
+        val restore = res.getString(L.ui_restore_from_archiver)
+        ThreadMenuItem(restore, enabled = history != null, icon = UiIconKind.HISTORY) {
             tools.closeMenu()
             if (history != null) scope.restoreFromArhivach(external, address, link, tools, history)
         }
-        ThreadMenuItem(res.getString(L.ui_open_on_arhivach)) {
+        ThreadMenuItem(res.getString(L.ui_open_on_arhivach), icon = UiIconKind.GLOBE) {
             tools.closeMenu()
             external.open(link)
         }

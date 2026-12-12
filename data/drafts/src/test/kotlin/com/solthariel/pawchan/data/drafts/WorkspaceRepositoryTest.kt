@@ -16,6 +16,7 @@ import com.solthariel.pawchan.domain.model.ThreadAddress
 import com.solthariel.pawchan.domain.model.ThreadFlags
 import com.solthariel.pawchan.domain.model.ThreadId
 import com.solthariel.pawchan.domain.model.ThreadSnapshot
+import com.solthariel.pawchan.domain.model.WebUrl
 import com.solthariel.pawchan.domain.workspace.OpenThread
 import com.solthariel.pawchan.domain.workspace.ThreadCopy
 import com.solthariel.pawchan.domain.workspace.WorkspaceState
@@ -23,7 +24,10 @@ import com.solthariel.pawchan.domain.workspace.storePost
 import com.solthariel.pawchan.domain.workspace.withRoutes
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.test.runTest
+import kotlinx.serialization.json.Json
+import kotlinx.serialization.json.jsonObject
 import org.junit.Assert.assertEquals
+import org.junit.Assert.assertNull
 import org.junit.Assert.assertTrue
 import org.junit.Assert.fail
 import org.junit.Rule
@@ -87,6 +91,24 @@ class WorkspaceRepositoryTest {
                     .post.content.metadata.subject,
             )
         }
+
+    @Test fun browserLinkSurvivesStorageAndAnUnsafeStoredAddressBecomesPlainText() {
+        val web = requireNotNull(WebUrl.parse("http://old.example/x"))
+        val run = PostTextRun("http://old.example/x", emptySet(), PostLink.Web(web))
+        val sample = post()
+        val content = sample.content.copy(document = PostDocument(listOf(run)))
+        val original = BoardPost(sample.address, content, sample.attachments)
+        val encoded = original.encodePost()
+        val restored = encoded.decodePost()
+        assertEquals(original.content.document.runs, restored.content.document.runs)
+        val stored = "\"web\":\"http://old.example/x\""
+        val tampered = Json.parseToJsonElement(encoded.toString().replace(stored, "\"web\":\"javascript:alert(1)\""))
+        val decoded = tampered.jsonObject.decodePost()
+        val runs = decoded.content.document.runs
+        val loaded = runs.single()
+        assertEquals("http://old.example/x", loaded.text)
+        assertNull(loaded.link)
+    }
 
     @Test fun concurrentRepositoryInstancesMergeInsteadOfOverwriting() =
         runTest {

@@ -22,7 +22,11 @@ class MirrorAvailabilityResultsRuntimeTest {
     @get:Rule val compose = createComposeRule()
     private val result =
         MirrorAvailabilityPresentation(
-            rows = listOf(MirrorStatusRow("2ch.su", "Доступно", "HTTP-проверка: 123 мс")),
+            rows =
+                listOf(
+                    MirrorStatusRow("2ch.su", responseMillis = 123, answered = 3, total = 3),
+                    MirrorStatusRow("2ch.life", "Нестабильно", 401, 2, 3),
+                ),
         )
 
     @Test fun checkingOpensASeparateWindowAndClosingHidesAllResults() {
@@ -32,7 +36,10 @@ class MirrorAvailabilityResultsRuntimeTest {
         compose.onNodeWithText("Проверить зеркала").performClick()
         compose.onNodeWithText("Проверка зеркал").assertIsDisplayed()
         compose.onNodeWithText("2ch.su").assertIsDisplayed()
-        compose.onNode(hasText("Доступно", substring = true) and hasText("123 мс", substring = true)).assertIsDisplayed()
+        // Рабочее зеркало: только цифры в одной строке, без «Доступно»; при беде слово стоит перед цифрами.
+        compose.onNodeWithText("Отклик 123 мс, 3 из 3").assertIsDisplayed()
+        compose.onNodeWithText("Нестабильно — Отклик 401 мс, 2 из 3").assertIsDisplayed()
+        compose.onNode(hasText("Доступно", substring = true)).assertDoesNotExist()
         compose.runOnIdle { assertEquals(1, requests) }
         compose.onNodeWithText("Закрыть").performClick()
         compose.onNodeWithText("2ch.su").assertDoesNotExist()

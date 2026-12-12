@@ -33,5 +33,7 @@ version_name=$(
 apk_name="Pawchan-$version_name.apk"
 mkdir -p dist
 cp app/build/outputs/apk/release/app-release.apk "dist/$apk_name"
+mkdir -p dist/mapping
+cp app/build/outputs/mapping/release/mapping.txt "dist/mapping/Pawchan-$version_name-mapping.txt"
 python3 update/publishing/tools/update_manifest.py "dist/$apk_name"
 printf '\nRELEASE PACKAGE: PASS\nAPK: %s/dist/%s\n' "$project_root" "$apk_name"

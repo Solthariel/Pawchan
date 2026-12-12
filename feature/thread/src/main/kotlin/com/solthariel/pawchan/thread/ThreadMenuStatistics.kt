@@ -29,6 +29,8 @@ internal fun ThreadMenuStatistics(content: ThreadUiState.Content) {
         ThreadMenuStatistic(res.getString(L.ui_files), display.files)
         ThreadMenuStatistic(res.getString(L.ui_file_sizes), display.size)
         ThreadMenuStatistic(res.getString(L.ui_participants), display.participants)
+        ThreadMenuStatistic(res.getString(L.ui_hidden_posts_count), display.hidden)
+        ThreadMenuStatistic(res.getString(L.ui_point_cuts_count), display.pointCuts)
     }
 }
 

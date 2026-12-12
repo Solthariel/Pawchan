@@ -6,6 +6,7 @@ import com.solthariel.pawchan.domain.settings.BottomBarButton
 import com.solthariel.pawchan.domain.settings.KeyboardPreferences
 import com.solthariel.pawchan.domain.settings.NavigationLayout
 import com.solthariel.pawchan.domain.settings.NavigationPreferences
+import com.solthariel.pawchan.domain.settings.QuickThreads
 import com.solthariel.pawchan.domain.settings.ThreadsHubItem
 import org.junit.Assert.assertEquals
 import org.junit.Test
@@ -13,12 +14,13 @@ import org.junit.Test
 /** Новые настройки 0.1.53: порядок кнопок, разделы «Тредов» и клавиатура переживают сохранение. */
 class NavigationLayoutStoreTest {
     @Test
-    fun storeWithoutNewKeysKeepsTheOldLayoutAndOpensTheKeyboard() {
+    fun storeWithoutNewKeysKeepsTheOldLayoutAndKeepsTheKeyboardOff() {
         val navigation = mutablePreferencesOf().readNavigation()
         assertEquals(BottomBarButton.entries, navigation.bottomBarOrder)
         assertEquals(ThreadsHubItem.entries, navigation.layout.threads)
         assertEquals(emptySet<ThreadsHubItem>(), navigation.layout.threadsInMenu)
         assertEquals(KeyboardPreferences(), navigation.keyboard)
+        assertEquals(KeyboardPreferences(false, false, false), navigation.keyboard)
     }
 
     @Test
@@ -105,6 +107,43 @@ class NavigationLayoutStoreTest {
             copyPortableTo(restored, validatePortablePreferences(exportPortablePreferences(target)))
             assertEquals(choice, restored.readNavigation().threadPreviews)
             assertEquals(true, restored.readNavigation().threadsPanel)
+        }
+    }
+
+    @Test
+    fun forumOrderAndHiddenForumsDefaultEmptyAndSurviveSavingAndBackup() {
+        val defaults = mutablePreferencesOf().readNavigation()
+        assertEquals(emptyList<String>(), defaults.layout.forums)
+        assertEquals(emptySet<String>(), defaults.layout.hiddenForums)
+        val target = mutablePreferencesOf()
+        val layout = defaults.layout.copy(forums = listOf("4chan", "dvach"), hiddenForums = setOf("dvach"))
+        target.writeNavigation(defaults.copy(layout = layout))
+        assertEquals(listOf("4chan", "dvach"), target.readNavigation().layout.forums)
+        assertEquals(setOf("dvach"), target.readNavigation().layout.hiddenForums)
+        val restored = mutablePreferencesOf()
+        copyPortableTo(restored, validatePortablePreferences(exportPortablePreferences(target)))
+        assertEquals(listOf("4chan", "dvach"), restored.readNavigation().layout.forums)
+        assertEquals(setOf("dvach"), restored.readNavigation().layout.hiddenForums)
+    }
+
+    @Test
+    fun quickThreadsDefaultOffAndExplicitChoicesSurviveSavingAndBackup() {
+        val defaults = mutablePreferencesOf().readNavigation()
+        assertEquals(QuickThreads(enabled = false, favoritesFirst = false), defaults.layout.quickThreads)
+        val choices =
+            listOf(
+                QuickThreads(true, false),
+                QuickThreads(true, true),
+                QuickThreads(false, true),
+                QuickThreads(true, false, true),
+            )
+        for (chosen in choices) {
+            val target = mutablePreferencesOf()
+            target.writeNavigation(defaults.copy(layout = defaults.layout.copy(quickThreads = chosen)))
+            assertEquals(chosen, target.readNavigation().layout.quickThreads)
+            val restored = mutablePreferencesOf()
+            copyPortableTo(restored, validatePortablePreferences(exportPortablePreferences(target)))
+            assertEquals(chosen, restored.readNavigation().layout.quickThreads)
         }
     }
 }

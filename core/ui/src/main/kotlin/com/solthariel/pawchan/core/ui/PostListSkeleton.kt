@@ -1,20 +1,21 @@
 package com.solthariel.pawchan.core.ui
 
 import androidx.compose.foundation.background
+import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.aspectRatio
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.shape.RoundedCornerShape
-import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.unit.dp
 
 /**
@@ -27,11 +28,11 @@ fun PostListSkeleton(
     posts: Int = SKELETON_POST_COUNT,
 ) {
     val shade = skeletonShade()
-    val divider = MaterialTheme.colorScheme.outlineVariant
+    val shown = SKELETON_POSTS.take(posts.coerceIn(1, SKELETON_POST_COUNT))
     Column(modifier) {
-        SKELETON_POSTS.take(posts.coerceIn(1, SKELETON_POST_COUNT)).forEach { post ->
+        shown.forEachIndexed { index, post ->
             SkeletonPost(post, shade)
-            HorizontalDivider(color = divider)
+            PostSeparator(index, shown.lastIndex)
         }
     }
 }
@@ -50,21 +51,22 @@ private fun SkeletonPost(
     shape: SkeletonShape,
     shade: Color,
 ) {
-    Column(Modifier.fillMaxWidth().padding(horizontal = 12.dp, vertical = 10.dp)) {
+    Column(Modifier.fillMaxWidth().padding(POST_PADDING), verticalArrangement = Arrangement.spacedBy(POST_GAP)) {
         SkeletonBar(HEADER_FRACTION, shade)
-        Spacer(Modifier.height(10.dp))
-        Row {
-            if (shape.withImage) {
-                Box(Modifier.size(IMAGE_SIZE).background(shade, RoundedCornerShape(4.dp)))
-                Spacer(Modifier.size(10.dp))
-            }
-            Column(Modifier.weight(1f)) {
-                shape.lines.forEach { fraction ->
-                    SkeletonBar(fraction, shade)
-                    Spacer(Modifier.height(8.dp))
-                }
+        if (shape.withImage) {
+            // Превью той же ширины и формы, что в настоящем посте: четыре в ряд, зазор 6 dp, углы 8 dp.
+            Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(MEDIA_GAP)) {
+                Box(
+                    Modifier
+                        .weight(1f)
+                        .aspectRatio(1f)
+                        .testTag(SKELETON_IMAGE_TAG)
+                        .background(shade, RoundedCornerShape(IMAGE_RADIUS)),
+                )
+                repeat(SKELETON_MEDIA_COLUMNS - 1) { Spacer(Modifier.weight(1f)) }
             }
         }
+        shape.lines.forEach { fraction -> SkeletonBar(fraction, shade) }
     }
 }
 
@@ -93,4 +95,15 @@ private const val SKELETON_LAST_LINE = 0.6f
 private const val SKELETON_ALPHA = 0.08f
 private const val HEADER_FRACTION = 0.4f
 private val LINE_HEIGHT = 10.dp
-private val IMAGE_SIZE = 72.dp
+
+/** Поля поста и зазор между его частями, как у настоящего поста в треде. */
+private val POST_PADDING = 8.dp
+private val POST_GAP = 6.dp
+
+/** Сетка превью та же, что у PostAttachments: столько же колонок, тот же зазор и скругление. */
+private const val SKELETON_MEDIA_COLUMNS = 4
+private val MEDIA_GAP = 6.dp
+private val IMAGE_RADIUS = 8.dp
+
+/** Тег превью заглушки: по нему тест меряет его ширину. */
+const val SKELETON_IMAGE_TAG = "skeleton-image"

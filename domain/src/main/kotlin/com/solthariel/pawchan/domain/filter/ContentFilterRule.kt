@@ -34,6 +34,8 @@ data class ContentFilterOptions(
     val exceptions: List<String> = emptyList(),
     val expiresAtMillis: Long? = null,
     val textMatch: FilterTextMatch = FilterTextMatch(),
+    /** The match is cut out of the shown text; the post itself is never hidden by such a rule. */
+    val pointHiding: Boolean = false,
 )
 
 data class ContentFilterTargets(

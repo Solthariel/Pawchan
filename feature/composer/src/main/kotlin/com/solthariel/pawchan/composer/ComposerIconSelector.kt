@@ -32,6 +32,7 @@ import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.selected
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.unit.dp
+import coil3.ImageLoader
 import coil3.compose.AsyncImage
 import com.solthariel.pawchan.core.ui.APP_TOOLBAR_BUTTON_SIZE
 import com.solthariel.pawchan.core.ui.OVAL_BUTTON_SHAPE
@@ -48,6 +49,7 @@ internal fun ComposerIconSelector(
     rules: PostingRules?,
     enabled: Boolean,
     onChange: (ComposerDraftState) -> Unit,
+    imageLoader: ImageLoader,
     compact: Boolean = false,
 ) {
     val res = LocalResources.current
@@ -71,7 +73,7 @@ internal fun ComposerIconSelector(
                         this.selected = selected != null
                     },
             ) {
-                SelectedPostingIcon(selected)
+                SelectedPostingIcon(selected, imageLoader)
             }
         } else {
             TextButton(onClick = { expanded = true }, enabled = enabled, modifier = Modifier.fillMaxWidth()) {
@@ -93,7 +95,7 @@ internal fun ComposerIconSelector(
                 expanded = false
             }
             icons.forEach { icon ->
-                PostingIconItem(icon, selected?.id == icon.id) {
+                PostingIconItem(icon, selected?.id == icon.id, imageLoader) {
                     onChange(draft.copy(options = draft.options.copy(icon = icon.id)))
                     expanded = false
                 }
@@ -103,10 +105,14 @@ internal fun ComposerIconSelector(
 }
 
 @Composable
-private fun PostingIconImage(icon: PostingIcon) {
+private fun PostingIconImage(
+    icon: PostingIcon,
+    imageLoader: ImageLoader,
+) {
     AsyncImage(
         model = icon.imageUrl,
         contentDescription = null,
+        imageLoader = imageLoader,
         modifier = Modifier.size(width = 22.dp, height = 16.dp).clip(RoundedCornerShape(3.dp)),
         contentScale = ContentScale.Fit,
     )
@@ -139,7 +145,10 @@ private val ICON_MENU_MIN_THUMB = 36.dp
 private val ICON_MENU_SCROLLBAR_WIDTH = 3.dp
 
 @Composable
-private fun SelectedPostingIcon(selected: PostingIcon?) {
+private fun SelectedPostingIcon(
+    selected: PostingIcon?,
+    imageLoader: ImageLoader,
+) {
     if (selected == null) {
         UiIcon(UiIconKind.DOCUMENT, MaterialTheme.colorScheme.onSurface, Modifier.size(24.dp))
     } else {
@@ -151,6 +160,7 @@ private fun SelectedPostingIcon(selected: PostingIcon?) {
             AsyncImage(
                 model = selected.imageUrl,
                 contentDescription = null,
+                imageLoader = imageLoader,
                 modifier = Modifier.size(24.dp),
                 contentScale = ContentScale.Fit,
                 onSuccess = { loaded = true },
@@ -181,12 +191,13 @@ private fun ClearPostingIconItem(
 private fun PostingIconItem(
     icon: PostingIcon,
     isSelected: Boolean,
+    imageLoader: ImageLoader,
     onClick: () -> Unit,
 ) {
     DropdownMenuItem(
         modifier = Modifier.clip(OVAL_BUTTON_SHAPE).semantics { selected = isSelected },
         text = { Text(icon.name) },
-        leadingIcon = { PostingIconImage(icon) },
+        leadingIcon = { PostingIconImage(icon, imageLoader) },
         trailingIcon = { PostingIconSelectionMark(isSelected) },
         contentPadding = PaddingValues(horizontal = 16.dp),
         onClick = onClick,

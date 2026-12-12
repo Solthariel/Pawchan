@@ -40,6 +40,12 @@ data class ContentFilterStatistics(
 interface ContentFilterStatisticsRepository {
     val statistics: Flow<ContentFilterStatistics>
 
+    /**
+     * Последние известные цифры, если уже читались: экран ставит их на первый кадр, и счётчики правил не мигают
+     * «—», пока идёт чтение из базы. `null`, пока читать не доводилось.
+     */
+    val latest: ContentFilterStatistics? get() = null
+
     suspend fun record(hits: List<ContentFilterHit>): DomainOutcome<Unit>
 
     suspend fun reset(): DomainOutcome<Unit>

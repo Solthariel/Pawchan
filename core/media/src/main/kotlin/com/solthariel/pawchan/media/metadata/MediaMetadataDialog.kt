@@ -18,6 +18,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import com.solthariel.pawchan.core.media.R
 import com.solthariel.pawchan.core.ui.AppDialog
@@ -34,7 +35,12 @@ internal fun MediaMetadataDialog(
         Column(
             Modifier.verticalScroll(rememberScrollState()).padding(AppDialogStyle.contentPadding),
         ) {
-            Text(stringResource(R.string.media_menu_metadata), style = MaterialTheme.typography.titleLarge)
+            Text(
+                stringResource(R.string.media_menu_metadata),
+                Modifier.fillMaxWidth(),
+                textAlign = TextAlign.Center,
+                style = MaterialTheme.typography.titleLarge,
+            )
             val metadata = state.metadata
             if (metadata == null) {
                 MetadataStatus(state, Modifier.padding(top = 12.dp))

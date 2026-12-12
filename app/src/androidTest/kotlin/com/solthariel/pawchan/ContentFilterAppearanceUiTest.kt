@@ -107,8 +107,9 @@ class ContentFilterAppearanceUiTest {
         assertEquals(52f, text.left - parent.left, 0.5f)
     }
 
+    /** Над карточкой стандартный зазор 12 dp, как на главной «Настроек», и он не удваивается: текст на 12 + 12. */
     @Test
-    fun emptyStateUsesSettingsBodyTypographyAndNoExtraGapAboveTheCard() {
+    fun emptyStateUsesSettingsBodyTypographyAndTheStandardGapAboveTheCard() {
         var expected = TextStyle.Default
         compose.setContent {
             CompositionLocalProvider(LocalDensity provides Density(density = 1f)) {
@@ -124,7 +125,7 @@ class ContentFilterAppearanceUiTest {
             }
         }
         val empty = compose.onNodeWithText("Правил пока нет")
-        empty.assertLeftPositionInRootIsEqualTo(26.dp).assertTopPositionInRootIsEqualTo(12.dp)
+        empty.assertLeftPositionInRootIsEqualTo(26.dp).assertTopPositionInRootIsEqualTo(24.dp)
         val layouts = mutableListOf<TextLayoutResult>()
         empty.performSemanticsAction(SemanticsActions.GetTextLayoutResult) { it(layouts) }
         compose.runOnIdle {

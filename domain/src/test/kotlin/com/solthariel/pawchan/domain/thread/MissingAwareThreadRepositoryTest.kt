@@ -7,6 +7,7 @@ import com.solthariel.pawchan.domain.model.DomainOutcome
 import com.solthariel.pawchan.domain.model.PostId
 import com.solthariel.pawchan.domain.model.SiteId
 import com.solthariel.pawchan.domain.model.ThreadAddress
+import com.solthariel.pawchan.domain.model.ThreadFlags
 import com.solthariel.pawchan.domain.model.ThreadId
 import com.solthariel.pawchan.domain.model.ThreadSnapshot
 import com.solthariel.pawchan.domain.posting.PostingOutcome
@@ -27,6 +28,7 @@ class MissingAwareThreadRepositoryTest {
     private val missing = mutableSetOf<ThreadAddress>()
     private var calls = 0
     private var reason: DomainFailure = DomainFailure.NotFound
+    private var alive: ThreadSnapshot? = null
     private val store =
         object : ThreadDeletionStore {
             override suspend fun contains(address: ThreadAddress): Boolean = address in missing
@@ -34,12 +36,16 @@ class MissingAwareThreadRepositoryTest {
             override suspend fun markDeleted(address: ThreadAddress) {
                 missing.add(address)
             }
+
+            override suspend fun clear(address: ThreadAddress) {
+                missing.remove(address)
+            }
         }
     private val remote =
         object : ReportingThreadRepository {
             override suspend fun loadThread(address: ThreadAddress): DomainOutcome<ThreadSnapshot> {
                 calls++
-                return DomainOutcome.Failure(reason)
+                return alive?.let { DomainOutcome.Success(it) } ?: DomainOutcome.Failure(reason)
             }
 
             override suspend fun reportPost(
@@ -82,5 +88,38 @@ class MissingAwareThreadRepositoryTest {
             repository.loadThread(address)
             val other = address.copy(board = address.board.copy(board = requireNotNull(BoardId.parse("mobi"))))
             assertFalse(repository.isThreadDeleted(other))
+        }
+
+    @Test fun recheckIgnoresTheMarkerAndClearsItWhenTheThreadIsAlive() =
+        runTest {
+            missing.add(address)
+            alive = ThreadSnapshot(address, null, ThreadFlags(false, false, false), emptyList())
+            val repository = MissingAwareThreadRepository(remote, store)
+            assertTrue(repository.isThreadDeleted(address))
+            assertTrue(repository.recheckThread(address) is DomainOutcome.Success)
+            assertFalse(repository.isThreadDeleted(address))
+            assertTrue(missing.isEmpty())
+            assertTrue(repository.loadThread(address) is DomainOutcome.Success)
+            assertEquals(2, calls)
+        }
+
+    @Test fun recheckThatStillSaysNotFoundKeepsTheMarkerAndStopsLaterRequests() =
+        runTest {
+            missing.add(address)
+            val repository = MissingAwareThreadRepository(remote, store)
+            assertEquals(DomainOutcome.Failure(DomainFailure.NotFound), repository.recheckThread(address))
+            assertEquals(DomainOutcome.Failure(DomainFailure.NotFound), repository.loadThread(address))
+            assertEquals(setOf(address), missing)
+            assertEquals(1, calls)
+        }
+
+    @Test fun recheckThatFailsOnTheNetworkNeverTouchesTheMarker() =
+        runTest {
+            missing.add(address)
+            reason = DomainFailure.NetworkUnavailable
+            val repository = MissingAwareThreadRepository(remote, store)
+            assertEquals(DomainOutcome.Failure(DomainFailure.NetworkUnavailable), repository.recheckThread(address))
+            assertTrue(repository.isThreadDeleted(address))
+            assertEquals(setOf(address), missing)
         }
 }

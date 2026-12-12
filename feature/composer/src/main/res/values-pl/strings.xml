@@ -133,4 +133,5 @@
     <string name="ui_format">Format</string>
     <string name="ui_color">Kolor %1$d</string>
     <string name="ui_spoiler_color">Kolor spoilera</string>
+    <string name="monkey_insert">Wstaw @monkey</string>
 </resources>

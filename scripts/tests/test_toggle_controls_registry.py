@@ -21,6 +21,7 @@ BEHAVIOUR_MARKERS = (
 
 # main source file -> (number of controls in it, test file that exercises them; None means a known gap)
 REGISTRY = {
+    'core/ui/src/main/kotlin/com/solthariel/pawchan/core/ui/DialogRows.kt': (4, 'DialogRowsRuntimeTest.kt'),
     'app/src/main/kotlin/com/solthariel/pawchan/boards/BoardsCategoryChips.kt': (1, 'BoardsCategoryChipsRuntimeTest.kt'),
     'app/src/main/kotlin/com/solthariel/pawchan/catalog/CatalogOverflowMenu.kt': (1, 'BoardMenuRuntimeTest.kt'),
     'app/src/main/kotlin/com/solthariel/pawchan/catalog/CatalogScreen.kt': (1, None),
@@ -31,18 +32,20 @@ REGISTRY = {
         1, 'BackupPasswordDialogRuntimeTest.kt',
     ),
     'app/src/main/kotlin/com/solthariel/pawchan/settings/BackupSelectionDialog.kt': (2, 'SettingsLayoutRuntimeTest.kt'),
+    'app/src/main/kotlin/com/solthariel/pawchan/settings/ContentFilterEditorFields.kt': (
+        2, 'ContentFilterPointHidingRuntimeTest.kt',
+    ),
     'app/src/main/kotlin/com/solthariel/pawchan/settings/ContentFilterRuleRow.kt': (
         2, 'ContentFilterRuleRowRuntimeTest.kt',
     ),
     'app/src/main/kotlin/com/solthariel/pawchan/settings/CookieEntry.kt': (1, 'CookiesRuntimeTest.kt'),
-    'app/src/main/kotlin/com/solthariel/pawchan/settings/KeyboardSettings.kt': (1, 'KeyboardDialogRuntimeTest.kt'),
-    'app/src/main/kotlin/com/solthariel/pawchan/settings/PaletteChoiceList.kt': (
-        2, 'PaletteChoiceListRuntimeTest.kt',
-    ),
     'app/src/main/kotlin/com/solthariel/pawchan/settings/ProxyCatalogSettings.kt': (1, 'ProxySettingsRuntimeTest.kt'),
     'app/src/main/kotlin/com/solthariel/pawchan/settings/ProxyEditorFields.kt': (2, 'PolishedSettingsRuntimeTest.kt'),
     'app/src/main/kotlin/com/solthariel/pawchan/settings/SettingsComponents.kt': (
-        4, 'SettingsControlsMatrixRuntimeTest.kt',
+        1, 'SettingsControlsMatrixRuntimeTest.kt',
+    ),
+    'app/src/main/kotlin/com/solthariel/pawchan/settings/SettingsToggleRow.kt': (
+        1, 'SettingsControlsMatrixRuntimeTest.kt',
     ),
     'app/src/main/kotlin/com/solthariel/pawchan/settings/ThreadsTabsSettings.kt': (1, 'ThreadsTabsRuntimeTest.kt'),
     'app/src/main/kotlin/com/solthariel/pawchan/settings/UsageStatisticsControls.kt': (

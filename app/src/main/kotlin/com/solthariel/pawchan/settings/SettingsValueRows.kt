@@ -6,14 +6,13 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.unit.dp
 
 /** Карточка строк «название — значение»: так выглядят и «Версии компонентов», и «Статистика». */
 @Composable
 internal fun SettingsValueCard(rows: List<Pair<String, String>>) {
     SettingsGroupFrame {
         rows.forEachIndexed { index, (name, value) ->
-            if (index > 0) HorizontalDivider(Modifier.padding(horizontal = 16.dp))
+            if (index > 0) HorizontalDivider(Modifier.padding(horizontal = SETTINGS_ROW_EDGE))
             UsageValueRow(name, value)
         }
     }

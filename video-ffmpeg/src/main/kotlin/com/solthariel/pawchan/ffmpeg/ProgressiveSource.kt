@@ -15,6 +15,9 @@ import java.util.concurrent.atomic.AtomicBoolean
  * Two bounded workers: one sequential GET and one cancellable tail/range GET.
  * Native code sees only published, actually written ranges of a session-owned file.
  * Cookies, redirects and HTTPS policy remain with the application's OkHttp client.
+ *
+ * With a [store], a video downloaded in full before is served from it without the network, and a download that
+ * reached its end is handed to it instead of being deleted. Anything cut short is still deleted.
  */
 class ProgressiveSource(
     private val client: OkHttpClient,
@@ -22,6 +25,7 @@ class ProgressiveSource(
     private val url: String,
     private val listener: Listener,
     private val timing: TimingProbe,
+    private val store: DownloadedVideoStore? = null,
 ) : ProgressiveReadCallback,
     AutoCloseable {
     constructor(client: OkHttpClient, directory: File, url: String, listener: Listener) :
@@ -87,6 +91,9 @@ class ProgressiveSource(
 
     @Volatile private var closed = false
 
+    /** The file belongs to the store: serving it never deletes it. */
+    @Volatile private var borrowed = false
+
     /** Download thread only: the player already has the file, so the first GET is never repeated. */
     private var handedOver = false
 
@@ -118,7 +125,20 @@ class ProgressiveSource(
 
     private fun download() {
         try {
-            val next = File.createTempFile("neko-ffmpeg-", ".media", directory)
+            val stored = store?.find(url)
+            if (stored != null) {
+                // A stored video looks like a download that has just finished: the player reads it from the first byte.
+                file = stored
+                borrowed = true
+                handedOver = true
+                total = stored.length()
+                progress = total
+                isComplete = true
+                if (!closed) listener.onFile(stored)
+                publishProgress()
+                return
+            }
+            val next = File.createTempFile(VIDEO_TEMP_PREFIX, VIDEO_TEMP_SUFFIX, directory)
             file = next
             var waited = 0L
             var pause = firstGet(next, waited)
@@ -228,9 +248,14 @@ class ProgressiveSource(
     /** Last writer to terminate removes the file, but only after the native reader is gone. */
     private fun maybeDeleteFile() {
         val readyForDeletion = readerReleased.get() && sequentialStopped.get() && rangesStopped.get()
-        if (!readyForDeletion || !deletionStarted.compareAndSet(false, true)) return
-        val target = file ?: return
-        if (!target.delete() && target.exists()) target.deleteOnExit()
+        val target = file
+        if (!readyForDeletion || target == null || !deletionStarted.compareAndSet(false, true)) return
+        if (borrowed) {
+            store?.release(url)
+        } else {
+            val kept = isComplete && store?.retain(url, target) == true
+            if (!kept && !target.delete() && target.exists()) target.deleteOnExit()
+        }
     }
 }
 

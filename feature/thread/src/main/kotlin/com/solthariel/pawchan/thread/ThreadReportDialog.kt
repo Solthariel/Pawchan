@@ -11,12 +11,14 @@ import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalResources
+import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
@@ -30,12 +32,18 @@ import com.solthariel.pawchan.feature.thread.R.string as L
 internal fun ThreadReportDialog(
     controller: ThreadReportController,
     ids: Set<Long>,
+    onSent: (Int) -> Unit = {},
     onClose: () -> Unit,
 ) {
     val res = LocalResources.current
 
     var reason by rememberSaveable { mutableStateOf("") }
     val report by controller.state.collectAsStateWithLifecycle()
+    val remaining = ids - report.sentIds
+    // Всё принято сервером: окно не остаётся висеть, выбор снимается, итог показывает плашка.
+    LaunchedEffect(report.sending, report.sent, remaining.isEmpty()) {
+        if (!report.sending && report.sent > 0 && remaining.isEmpty()) onSent(report.sent)
+    }
     val close = {
         controller.cancel()
         onClose()
@@ -50,6 +58,8 @@ internal fun ThreadReportDialog(
         ) {
             Text(
                 res.getString(L.ui_report_on_posts, ids.size),
+                Modifier.fillMaxWidth(),
+                textAlign = TextAlign.Center,
                 style = MaterialTheme.typography.titleLarge,
                 maxLines = 1,
                 overflow = TextOverflow.Ellipsis,
@@ -62,13 +72,13 @@ internal fun ThreadReportDialog(
                 enabled = !report.sending,
                 maxLines = 4,
             )
-            ThreadReportStatus(report)
+            ThreadReportStatus(report, ids.size)
             DialogActions(
                 dismiss = { TextButton(onClick = close) { Text(res.getString(L.ui_cancel)) } },
                 confirm = {
                     TextButton(
-                        enabled = !report.sending && report.sent == 0 && reason.isNotBlank() && ids.isNotEmpty(),
-                        onClick = { controller.submit(ids.sorted(), reason) },
+                        enabled = !report.sending && reason.isNotBlank() && remaining.isNotEmpty(),
+                        onClick = { controller.submit(remaining.sorted(), reason) },
                     ) { Text(res.getString(L.ui_send)) }
                 },
             )
@@ -77,14 +87,21 @@ internal fun ThreadReportDialog(
 }
 
 @Composable
-private fun ThreadReportStatus(report: ThreadReportState) {
+private fun ThreadReportStatus(
+    report: ThreadReportState,
+    total: Int,
+) {
     val res = LocalResources.current
 
     val message =
-        when {
-            report.sending -> res.getString(L.ui_being_sent)
-            report.sent > 0 -> res.getString(L.ui_sent, report.sent)
-            else -> report.failure
+        if (report.sending) {
+            res.getString(L.ui_being_sent)
+        } else {
+            // Часть принята, остальное нет: видно и сколько ушло, и почему остановились; повтор шлёт только остаток.
+            listOfNotNull(
+                report.sent.takeIf { it > 0 }?.let { res.getString(L.ui_sent_of_total, it, total) },
+                report.failure,
+            ).joinToString("\n").ifEmpty { null }
         }
     TransientNotice(message)
 }

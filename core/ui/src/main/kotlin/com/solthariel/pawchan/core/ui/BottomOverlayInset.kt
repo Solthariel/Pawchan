@@ -21,3 +21,9 @@ val LocalScrollbarBottomInset = staticCompositionLocalOf { 0.dp }
  * [LocalBottomOverlayInset]. Окно или редактор со своей нижней панелью сбрасывают уровень.
  */
 val LocalNoticeBottomInset = staticCompositionLocalOf { Dp.Unspecified }
+
+/**
+ * На сколько окну поверх экрана подняться из-за полоски быстрых вкладок: на её высоту над обычной панелью. Ноль без
+ * полоски: окно стоит как прежде. Окно или редактор со своей нижней панелью сбрасывают значение.
+ */
+val LocalBottomOverlayStripLift = staticCompositionLocalOf { 0.dp }

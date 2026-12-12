@@ -9,7 +9,7 @@ import org.junit.Assert.assertTrue
 import org.junit.Rule
 import org.junit.Test
 
-/** Короткое выбранное значение стоит справа от названия, длинное остаётся под ним. */
+/** Значение выбора, короткое или длинное, всегда стоит под названием. */
 class SettingsValueRowRuntimeTest {
     @get:Rule
     val compose = createComposeRule()
@@ -23,12 +23,12 @@ class SettingsValueRowRuntimeTest {
     }
 
     @Test
-    fun aShortValueIsOnTheRightOnTheSameLine() {
+    fun aShortValueIsBelowTheTitleToo() {
         show("15 минут")
         val title = bounds("Интервал проверки")
         val value = bounds("15 минут")
-        assertTrue("value starts after the title ends", value.left >= title.right)
-        assertTrue("value shares the title line", value.top < title.bottom)
+        assertTrue("short value sits under the title", value.top >= title.bottom)
+        assertTrue("value starts at the title's left edge", kotlin.math.abs(value.left - title.left) < 1f)
     }
 
     @Test

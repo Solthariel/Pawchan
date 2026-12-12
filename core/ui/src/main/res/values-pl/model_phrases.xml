@@ -14,6 +14,7 @@
     <string name="model_usage_images_opened">Otwarte obrazy</string>
     <string name="model_usage_videos_opened">Otwarte filmy</string>
     <string name="model_usage_files_downloaded">Pobrane pliki</string>
+    <string name="model_usage_reports_sent">Wysłane zgłoszenia</string>
     <string name="model_usage_time_in_app">Czas w aplikacji</string>
     <string name="model_gallery_all">Wszystkie</string>
     <string name="model_gallery_images">Obrazy</string>
@@ -51,4 +52,14 @@
         <item quantity="many">%1$d usuniętych</item>
         <item quantity="other">%1$d usuniętych</item>
     </plurals>
+    <string name="model_check_in_background">Sprawdzaj w tle</string>
+    <string name="model_check_in_background_hint">Nawet gdy aplikacja jest zamknięta</string>
+    <string name="model_check_while_open_group">Aplikacja otwarta</string>
+    <string name="model_check_while_open">Sprawdzaj odpowiedzi i kopie</string>
+    <string name="model_copies_update_hint">W tle i przy otwartej aplikacji</string>
+    <string name="model_probe_will_cut">Zostanie wycięte: %1$s</string>
+    <string name="model_probe_left">Zostanie: %1$s</string>
+    <string name="model_probe_nothing_cut">Nic nie zostanie wycięte</string>
+    <string name="model_probe_nothing_left">Nic nie zostanie: post zostanie bez tekstu</string>
+    <string name="model_probe_hidden_found">Post zostanie ukryty. Znaleziono: %1$s</string>
 </resources>

@@ -27,8 +27,8 @@ data class PostLinkBindings(
     /** Открыть тред; второй аргумент — пост, к которому прокрутить (null — позиция чтения). */
     val onOpenThread: ((ThreadAddress, Long?) -> Unit)? = null,
     val onOpenBoard: ((BoardAddress) -> Unit)? = null,
-    /** «Открыть пост» для прямой ссылки на файл: тред и адрес файла, пост ищется по файлу. */
-    val onOpenFilePost: ((ThreadAddress, String) -> Unit)? = null,
+    /** Поиск поста по прямой ссылке на файл: тред и адрес файла. Результат разбирает сам экран. */
+    val findFilePost: (suspend (ThreadAddress, String) -> FilePostLookup)? = null,
 )
 
 /** Открытие файла сайта из ссылки во встроенном просмотрщике текущего экрана. */

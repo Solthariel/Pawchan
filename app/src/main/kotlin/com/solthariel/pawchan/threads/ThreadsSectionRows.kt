@@ -34,7 +34,7 @@ internal fun LazyListScope.threadsSectionRows(
                 contentType = { _, _ -> "threads-row" },
             ) { index, row ->
                 ThreadsSectionRow(section, row, list)
-                PostSeparator(index, rows.lastIndex, THREADS_EDGE)
+                PostSeparator(index, rows.lastIndex, THREADS_EDGE, THREADS_TITLE_START)
             }
         }
     }

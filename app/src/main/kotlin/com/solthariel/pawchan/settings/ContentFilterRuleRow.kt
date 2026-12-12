@@ -28,27 +28,35 @@ import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import com.solthariel.pawchan.domain.filter.ContentFilterRule
 import com.solthariel.pawchan.domain.filter.isCurrentFilterMode
+import com.solthariel.pawchan.library.SelectionSlot
+import com.solthariel.pawchan.library.selectionRowColor
 import com.solthariel.pawchan.R.string as L
 
+/**
+ * Строка правила. [selected] не null — режим «Выделить»: нажатие выбирает строку (его передают в [edit]),
+ * выбранная подсвечена и с галочкой, флажка включения нет.
+ */
 @Composable
 internal fun ContentFilterRuleRow(
     rule: ContentFilterRule,
     count: Long? = null,
     onEnabledChange: ((Boolean) -> Unit)? = null,
+    selected: Boolean? = null,
     edit: () -> Unit,
 ) {
+    val toggle = onEnabledChange.takeIf { selected == null }
     Row(
         Modifier
             .fillMaxWidth()
+            .background(selectionRowColor(selected == true))
             .clickable(onClick = edit)
+            .testTag("filter-rule-row-${rule.id}")
             .padding(
                 start = 16.dp,
                 top = 12.dp,
                 bottom = 12.dp,
                 end =
-                    if (onEnabledChange !=
-                        null
-                    ) {
+                    if (toggle != null) {
                         4.dp
                     } else {
                         16.dp
@@ -79,7 +87,8 @@ internal fun ContentFilterRuleRow(
             )
         }
         FilterRuleCounter(count)
-        if (onEnabledChange != null) FilterRuleEnabledCheckbox(rule, onEnabledChange)
+        if (toggle != null) FilterRuleEnabledCheckbox(rule, toggle)
+        SelectionSlot(selected)
     }
 }
 

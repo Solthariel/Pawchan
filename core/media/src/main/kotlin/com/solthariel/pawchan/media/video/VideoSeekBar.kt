@@ -42,7 +42,7 @@ internal fun VideoSeekRow(
 ) {
     var scrubbing by remember(player) { mutableStateOf<Float?>(null) }
     var pendingSeek by remember(player) { mutableStateOf<Long?>(null) }
-    val smooth by rememberSmoothVideoPosition(progress, rememberVideoSpeed(player))
+    val smooth by rememberSmoothVideoPosition(progress, rememberVideoSpeed(player), pendingSeek)
     val position = scrubbing?.toLong() ?: pendingSeek ?: smooth
     LaunchedEffect(pendingSeek) {
         if (pendingSeek != null) {

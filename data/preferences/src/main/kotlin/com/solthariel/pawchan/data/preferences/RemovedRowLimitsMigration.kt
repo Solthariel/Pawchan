@@ -16,6 +16,9 @@ internal object RemovedRowLimitsMigration : DataMigration<Preferences> {
     override suspend fun cleanUp() = Unit
 }
 
-/** Резервная копия прежних версий ещё несёт эти ключи: при импорте они пропускаются, а не считаются ошибкой. */
+/**
+ * Резервная копия прежних версий ещё несёт эти ключи (лимиты секций «Тредов» и порог «Сворачивать после»): при импорте
+ * они пропускаются, а не считаются ошибкой.
+ */
 internal val REMOVED_ROW_LIMIT_KEYS =
-    setOf("navigation_pages_limit", "navigation_favorites_limit", "navigation_replies_limit")
+    setOf("navigation_pages_limit", "navigation_favorites_limit", "navigation_replies_limit", "app_collapse_lines")

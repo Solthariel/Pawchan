@@ -49,9 +49,9 @@ internal fun LicenseInventoryContent(uriHandler: UriHandler) {
         }
         val entries = inventory
         if (entries == null) {
-            item { Text(res.getString(L.ui_loading), Modifier.padding(20.dp)) }
+            item { Text(res.getString(L.ui_loading), Modifier.padding(16.dp)) }
         } else if (entries.isEmpty()) {
-            item { Text(res.getString(L.ui_failed_to_read_dependency_list), Modifier.padding(20.dp)) }
+            item { Text(res.getString(L.ui_failed_to_read_dependency_list), Modifier.padding(16.dp)) }
         } else {
             items(entries, key = { it.coordinate }) { component -> LicenseComponentRow(component, uriHandler) }
         }
@@ -65,7 +65,7 @@ private fun LicenseDocumentRow(
     uriHandler: UriHandler,
 ) {
     Column {
-        Column(Modifier.fillMaxWidth().padding(horizontal = 20.dp, vertical = 16.dp)) {
+        Column(Modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 16.dp)) {
             Text(title, style = MaterialTheme.typography.bodyLarge)
             documents.forEach { document ->
                 LicenseDescription(document.summary, Modifier.padding(top = 12.dp))
@@ -74,7 +74,7 @@ private fun LicenseDocumentRow(
                 LicenseSourceLink(source) { uriHandler.openUri(source) }
             }
         }
-        HorizontalDivider(Modifier.padding(horizontal = 20.dp))
+        HorizontalDivider(Modifier.padding(horizontal = 16.dp))
     }
 }
 
@@ -83,7 +83,7 @@ private fun LicenseComponentRow(
     component: LicensedComponent,
     uriHandler: UriHandler,
 ) {
-    Column(Modifier.fillMaxWidth().padding(horizontal = 20.dp, vertical = 16.dp)) {
+    Column(Modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 16.dp)) {
         Text(
             component.coordinate.substringAfter(':').substringBefore(':'),
             style = MaterialTheme.typography.bodyLarge,
@@ -95,7 +95,7 @@ private fun LicenseComponentRow(
             }
         }
     }
-    HorizontalDivider(Modifier.padding(horizontal = 20.dp))
+    HorizontalDivider(Modifier.padding(horizontal = 16.dp))
 }
 
 @Composable

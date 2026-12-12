@@ -24,6 +24,7 @@ import com.solthariel.pawchan.media.thumbnail.ThumbnailLoading
 internal fun ThreadPostHeader(
     post: ThreadPostUi,
     loading: ThumbnailLoading,
+    selecting: Boolean = false,
 ) {
     val display = post.metadata.display
     val byline = display.byline
@@ -38,7 +39,7 @@ internal fun ThreadPostHeader(
             PostHeaderIndex(post.metadata.changes.deleted, display.index)
             PostHeaderText("#${post.id}", secondary)
             date?.let { PostHeaderText(it, secondary) }
-            if (preferences.showStateMarkers) PostStateMarkers(display.markers, byline.email)
+            if (preferences.showStateMarkers) PostStateMarkers(display.markers, byline.email, enabled = !selecting)
         },
         byline = {
             display.badges.forEach { badge ->

@@ -57,17 +57,17 @@ internal fun ThreadRowLeading(
     val first = attachments.firstOrNull()
     val click = pick ?: first?.let { { preview.open(attachments) } }
     val target = if (click == null) Modifier else Modifier.clickable(onClick = click)
-    Box(Modifier.width(40.dp).height(48.dp).then(target), contentAlignment = Alignment.CenterStart) {
+    Box(Modifier.width(THREADS_LEADING_WIDTH).height(48.dp).then(target), contentAlignment = Alignment.CenterStart) {
         if (first == null) {
             PreviewPlaceholder()
         } else {
-            val origin = rememberMediaThumbnailOrigin(first, preview.thumbnails, 4.dp)
+            val origin = rememberMediaThumbnailOrigin(first, preview.thumbnails, THREAD_PREVIEW_RADIUS)
             Box(
                 Modifier
-                    .size(32.dp)
+                    .size(THREAD_PREVIEW_SIZE)
                     .testTag("thread-preview-image")
                     .onGloballyPositioned(origin::place)
-                    .clip(RoundedCornerShape(4.dp))
+                    .clip(RoundedCornerShape(THREAD_PREVIEW_RADIUS))
                     .clickable {
                         if (pick != null) {
                             pick()
@@ -99,3 +99,7 @@ private fun PreviewPlaceholder() {
         tint = MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = 0.45f),
     )
 }
+
+/** Размер и скругление превью ОП в строке; такие же значки у быстрых вкладок, чтобы они читались одной сеткой. */
+internal val THREAD_PREVIEW_SIZE = 32.dp
+internal val THREAD_PREVIEW_RADIUS = 4.dp

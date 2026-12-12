@@ -11,6 +11,7 @@ import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.testTag
+import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 
@@ -26,10 +27,7 @@ fun AppMenuDialog(
     }
 }
 
-/**
- * Заголовок меню слева, на одной линии со значками пунктов: 12 dp внутренний отступ кнопки плюс около 4 dp
- * пустого поля внутри самого значка.
- */
+/** Заголовок меню по центру, как у всех всплывающих окон; поля слева и справа одинаковые. */
 @Composable
 fun AppMenuTitle(
     text: String,
@@ -40,9 +38,10 @@ fun AppMenuTitle(
         text,
         modifier
             .fillMaxWidth()
-            .padding(start = APP_MENU_TITLE_START, end = 12.dp, top = 8.dp, bottom = 8.dp)
+            .padding(horizontal = APP_MENU_TITLE_START, vertical = 8.dp)
             .testTag(APP_MENU_TITLE_TAG),
         style = MaterialTheme.typography.titleMedium,
+        textAlign = TextAlign.Center,
         maxLines = maxLines,
         overflow = TextOverflow.Ellipsis,
     )
@@ -50,4 +49,5 @@ fun AppMenuTitle(
 
 const val APP_MENU_TITLE_TAG = "app-menu-title"
 
+/** Поле заголовка меню: вместе с 8 dp окна меню даёт те же 24 dp, что у содержимого остальных окон. */
 internal val APP_MENU_TITLE_START = 16.dp

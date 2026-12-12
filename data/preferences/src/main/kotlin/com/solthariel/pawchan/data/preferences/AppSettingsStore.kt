@@ -45,9 +45,6 @@ internal fun Preferences.toAppSettings(): AppSettings {
         showDefaultName = this[DEFAULT_NAME] ?: defaults.showDefaultName,
         textSize =
             (this[TEXT_SIZE] ?: defaults.textSize).coerceIn(AppSettings.MIN_TEXT_SIZE, AppSettings.MAX_TEXT_SIZE),
-        collapseLines =
-            (this[COLLAPSE_LINES] ?: defaults.collapseLines)
-                .coerceIn(AppSettings.MIN_COLLAPSE_LINES, AppSettings.NO_COLLAPSE),
         behavior =
             AppBehavior(
                 postCountEnabled = this[POST_COUNT] ?: defaults.postCountEnabled,
@@ -79,7 +76,7 @@ internal fun MutablePreferences.write(settings: AppSettings) {
     this[POST_COUNT] = settings.postCountEnabled
     this[DEFAULT_NAME] = settings.showDefaultName
     this[TEXT_SIZE] = settings.textSize
-    this[COLLAPSE_LINES] = settings.collapseLines
+    remove(LEGACY_COLLAPSE_LINES)
     this[VIDEO_MUTED] = settings.behavior.videoStartMuted
     this[UPDATE_COPIES] = settings.behavior.updateSavedCopies
 }
@@ -90,7 +87,9 @@ private val POST_COUNT = booleanPreferencesKey("app_postcount_enabled")
 private val POST_MARKERS = booleanPreferencesKey("app_post_markers")
 private val DEFAULT_NAME = booleanPreferencesKey("app_show_default_name")
 private val TEXT_SIZE = intPreferencesKey("app_text_size")
-private val COLLAPSE_LINES = intPreferencesKey("app_collapse_lines")
+
+/** Бывший порог сворачивания: теперь он фиксирован, а сохранённое значение стирается при первой записи. */
+internal val LEGACY_COLLAPSE_LINES = intPreferencesKey("app_collapse_lines")
 private val VIDEO_MUTED = booleanPreferencesKey("app_video_start_muted")
 private val UPDATE_COPIES = booleanPreferencesKey("app_update_saved_copies")
 private val SHOW_HIDDEN_THREADS = booleanPreferencesKey("app_show_hidden_threads")

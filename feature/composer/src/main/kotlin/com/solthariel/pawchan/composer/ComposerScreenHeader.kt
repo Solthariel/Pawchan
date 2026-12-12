@@ -12,6 +12,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
+import coil3.ImageLoader
 import com.solthariel.pawchan.core.ui.APP_TOOLBAR_HORIZONTAL_INSET
 import com.solthariel.pawchan.core.ui.APP_TOP_BAR_HEIGHT
 import com.solthariel.pawchan.core.ui.UiIconKind
@@ -23,8 +24,8 @@ internal fun ComposerScreenHeader(
     title: String,
     state: ComposerScreenState,
     enabled: Boolean,
-    onClose: () -> Unit,
-    onChange: (ComposerDraftState) -> Unit,
+    actions: ComposerHeaderActions,
+    imageLoader: ImageLoader,
     fields: ComposerFieldsAccess? = null,
 ) {
     Row(
@@ -34,7 +35,7 @@ internal fun ComposerScreenHeader(
             .padding(horizontal = APP_TOOLBAR_HORIZONTAL_INSET),
         verticalAlignment = Alignment.CenterVertically,
     ) {
-        UiToolbarButton(UiIconKind.BACK, stringResource(R.string.board_dialog_close), onClick = onClose)
+        UiToolbarButton(UiIconKind.BACK, stringResource(R.string.board_dialog_close), onClick = actions.onClose)
         Text(
             title,
             Modifier.weight(1f).padding(start = 12.dp),
@@ -42,7 +43,7 @@ internal fun ComposerScreenHeader(
             overflow = TextOverflow.Ellipsis,
             style = MaterialTheme.typography.titleLarge,
         )
-        ComposerHeaderOptions(state, enabled, onChange)
+        ComposerHeaderOptions(state, enabled, actions.onChange, imageLoader)
         fields?.let { ComposerFieldsButton(it, enabled && !state.draft.inputBlocked) }
     }
 }
@@ -52,7 +53,8 @@ private fun ComposerHeaderOptions(
     state: ComposerScreenState,
     enabled: Boolean,
     onChange: (ComposerDraftState) -> Unit,
+    imageLoader: ImageLoader,
 ) {
-    ComposerIconSelector(state.draft, state.rules, enabled, onChange, compact = true)
+    ComposerIconSelector(state.draft, state.rules, enabled, onChange, imageLoader, compact = true)
     ComposerPostingOptions(state.draft, state.rules, enabled && !state.draft.inputBlocked, onChange)
 }

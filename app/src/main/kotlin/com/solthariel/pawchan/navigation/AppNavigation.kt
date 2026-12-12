@@ -1,5 +1,6 @@
 package com.solthariel.pawchan.navigation
 
+import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.key
 import androidx.compose.runtime.remember
@@ -11,6 +12,7 @@ import androidx.navigation.NavGraphBuilder
 import androidx.navigation.NavType
 import androidx.navigation.navArgument
 import androidx.navigation.navDeepLink
+import com.solthariel.pawchan.autoattach.ProvideThreadAutoAttach
 import com.solthariel.pawchan.catalog.CatalogRoute
 import com.solthariel.pawchan.domain.filter.ContentFilterStatisticsRepository
 import com.solthariel.pawchan.domain.model.BoardAddress
@@ -22,7 +24,10 @@ import com.solthariel.pawchan.navigation.chrome.AppBottomActions
 import com.solthariel.pawchan.settings.CacheNotice
 import com.solthariel.pawchan.settings.SettingsActions
 import com.solthariel.pawchan.settings.SettingsScreen
+import com.solthariel.pawchan.settings.SettingsSection
+import com.solthariel.pawchan.settings.SettingsSectionRequest
 import com.solthariel.pawchan.settings.SettingsViewModel
+import com.solthariel.pawchan.thread.LocalOpenAutohide
 import com.solthariel.pawchan.workspace.LocalWorkspace
 import com.solthariel.pawchan.workspace.openThread
 
@@ -47,7 +52,7 @@ internal fun NavGraphBuilder.appDestinations(
     )
     historyDestinations(navController, dependencies, bottomActions, catalogSession.archiveOwner)
     newThreadDestination(navController, dependencies)
-    threadDestination(navController, dependencies, bottomActions)
+    threadDestination(navController, dependencies, bottomActions, settings)
     challengeDestination(navController)
 }
 
@@ -124,6 +129,7 @@ private fun NavGraphBuilder.settingsDestination(
         error?.let { text ->
             CacheNotice(text) { settings.writeError.value = null }
         }
+        val requested by settings.sectionRequest.collectAsStateWithLifecycle()
         SettingsScreen(
             state = state,
             actions =
@@ -137,6 +143,7 @@ private fun NavGraphBuilder.settingsDestination(
                     onThemeColors = settings::setThemeColors,
                 ),
             bottomActions = bottomActions,
+            request = SettingsSectionRequest(requested) { settings.sectionRequest.value = null },
         )
     }
 }
@@ -243,6 +250,7 @@ private fun NavGraphBuilder.threadDestination(
     navController: NavController,
     dependencies: AppDependencies,
     bottomActions: AppBottomActions,
+    settings: SettingsViewModel,
 ) {
     appComposable(
         route = AppRoute.THREAD,
@@ -255,20 +263,31 @@ private fun NavGraphBuilder.threadDestination(
             entry.savedStateHandle
                 .getStateFlow(AppRoute.CHALLENGE_RETRY_TOKEN, 0L)
                 .collectAsStateWithLifecycle()
-        ThreadRoute(
-            address = address,
-            dependencies = dependencies,
-            back =
-                ThreadRouteBack(
-                    route = {
-                        if (!navController.popReading()) navController.navigate(AppRoute.catalog(address.board))
-                    },
-                    toBoard = { navController.navigateBoard(address.board) },
-                ),
-            onChallenge = { navController.navigate(AppRoute.challenge(it)) },
-            challengeRetryToken = retryToken,
-            bottomActions = bottomActions,
-        )
+        val openAutohide: () -> Unit =
+            remember(navController, settings) {
+                {
+                    settings.sectionRequest.value = SettingsSection.AUTOHIDE
+                    navController.navigateTab(AppRoute.SETTINGS)
+                }
+            }
+        ProvideThreadAutoAttach(address, dependencies.appSettings) {
+            CompositionLocalProvider(LocalOpenAutohide provides openAutohide) {
+                ThreadRoute(
+                    address = address,
+                    dependencies = dependencies,
+                    back =
+                        ThreadRouteBack(
+                            route = {
+                                if (!navController.popReading()) navController.navigate(AppRoute.catalog(address.board))
+                            },
+                            toBoard = { navController.navigateBoard(address.board) },
+                        ),
+                    onChallenge = { navController.navigate(AppRoute.challenge(it)) },
+                    challengeRetryToken = retryToken,
+                    bottomActions = bottomActions,
+                )
+            }
+        }
     }
 }
 

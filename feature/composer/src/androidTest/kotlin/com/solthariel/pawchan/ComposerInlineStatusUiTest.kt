@@ -8,9 +8,10 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.semantics.SemanticsActions
+import androidx.compose.ui.test.assertCountEquals
 import androidx.compose.ui.test.assertIsDisplayed
-import androidx.compose.ui.test.assertIsNotEnabled
 import androidx.compose.ui.test.junit4.v2.createComposeRule
+import androidx.compose.ui.test.onAllNodesWithContentDescription
 import androidx.compose.ui.test.onNodeWithContentDescription
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
@@ -93,7 +94,7 @@ class ComposerInlineStatusUiTest {
     }
 
     @Test
-    fun reloadStaysAvailableAfterFailureButNotDuringSendOrSuccess() {
+    fun reloadStaysAvailableAfterFailureButLeavesTheLineDuringSendOrSuccess() {
         var reloaded = 0
         val progress = mutableStateOf(ComposerProgressState())
         compose.setContent {
@@ -113,7 +114,7 @@ class ComposerInlineStatusUiTest {
         assertEquals(1, reloaded)
         for (next in listOf(ComposerProgressState(submitting = true), ComposerProgressState(sent = true))) {
             compose.runOnIdle { progress.value = next }
-            compose.onNodeWithContentDescription("Повторить загрузку капчи").assertIsNotEnabled()
+            compose.onAllNodesWithContentDescription("Повторить загрузку капчи").assertCountEquals(0)
         }
     }
 

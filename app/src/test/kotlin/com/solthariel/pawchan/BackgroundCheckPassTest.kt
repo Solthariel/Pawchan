@@ -1,5 +1,7 @@
 package com.solthariel.pawchan
 
+import com.solthariel.pawchan.archive.ArchiveServices
+import com.solthariel.pawchan.domain.archive.ArchiveState
 import com.solthariel.pawchan.domain.model.BoardPost
 import com.solthariel.pawchan.domain.model.DomainFailure
 import com.solthariel.pawchan.domain.model.DomainOutcome
@@ -21,6 +23,7 @@ import com.solthariel.pawchan.domain.watch.ThreadWatchRepository
 import com.solthariel.pawchan.domain.watch.ThreadWatchSubscription
 import com.solthariel.pawchan.domain.workspace.StoredPost
 import com.solthariel.pawchan.domain.workspace.StoredReply
+import com.solthariel.pawchan.domain.workspace.ThreadCopy
 import com.solthariel.pawchan.domain.workspace.WorkspaceRepository
 import com.solthariel.pawchan.domain.workspace.WorkspaceState
 import com.solthariel.pawchan.domain.workspace.markRead
@@ -30,9 +33,11 @@ import com.solthariel.pawchan.watch.ThreadWatchBackgroundRunner
 import com.solthariel.pawchan.watch.ThreadWatchEventSink
 import com.solthariel.pawchan.workspace.checkWorkspaceReplies
 import kotlinx.coroutines.test.runTest
+import okhttp3.OkHttpClient
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertTrue
 import org.junit.Test
+import java.nio.file.Files
 
 class BackgroundCheckPassTest {
     private val address = ThreadAddress(defaultBoardAddress(), requireNotNull(ThreadId.parse(42)))
@@ -83,6 +88,33 @@ class BackgroundCheckPassTest {
                     .post.address.post.value,
             )
             assertEquals(listOf("event", "checkpoint"), order)
+        }
+
+    @Test
+    fun openAppTickLoadsAThreadOnceForRepliesAndSavedCopies() =
+        runTest {
+            var requests = 0
+            val pass =
+                ThreadCheckPassRepository(
+                    object : ThreadRepository {
+                        override suspend fun loadThread(address: ThreadAddress): DomainOutcome<ThreadSnapshot> {
+                            requests++
+                            return DomainOutcome.Success(snapshot)
+                        }
+                    },
+                )
+            val copy = ThreadCopy(snapshot, 1, ArchiveState())
+            val workspace =
+                PassWorkspace(WorkspaceState(posts = listOf(StoredPost(own, null, own = true)), copies = listOf(copy)))
+            val directory = Files.createTempDirectory("archive-services").toFile()
+            try {
+                val services = ArchiveServices(directory, workspace, OkHttpClient(), pass)
+                assertTrue(checkWorkspaceReplies(workspace, pass))
+                services.synchronizerFor(pass).run()
+                assertEquals(1, requests)
+            } finally {
+                directory.deleteRecursively()
+            }
         }
 
     @Test

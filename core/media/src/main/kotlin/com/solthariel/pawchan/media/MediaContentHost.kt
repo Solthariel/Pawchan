@@ -9,6 +9,7 @@ import androidx.compose.runtime.saveable.rememberSaveableStateHolder
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.window.DialogProperties
 import com.solthariel.pawchan.core.ui.ModalScrimStrength
+import com.solthariel.pawchan.core.ui.UnscaledInterface
 import com.solthariel.pawchan.media.MediaViewerResources
 import com.solthariel.pawchan.media.video.VideoViewer
 import com.solthariel.pawchan.core.ui.FullScreenModalWindow as Dialog
@@ -134,7 +135,7 @@ internal fun MediaViewerWindow(
         onDismissRequest = onClose,
         properties = DialogProperties(usePlatformDefaultWidth = false, decorFitsSystemWindows = false),
         scrim = ModalScrimStrength.MEDIA,
-        content = content,
+        content = { UnscaledInterface(content) },
     )
 }
 

@@ -33,7 +33,6 @@
     <string name="gallery_copy_links">Kopioi linkit</string>
     <string name="gallery_favorite">Suosikkeihin</string>
     <string name="gallery_unfavorite">Poista</string>
-    <string name="gallery_links_copied">Linkit kopioitu</string>
     <string name="gallery_favorited">Lisätty suosikkeihin</string>
     <string name="gallery_open_file">Avaa tiedosto</string>
     <string name="media_refresh">Päivitä tiedosto</string>

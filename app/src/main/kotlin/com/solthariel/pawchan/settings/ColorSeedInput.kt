@@ -20,6 +20,7 @@ import androidx.compose.ui.text.input.ImeAction
 import androidx.compose.ui.text.input.KeyboardCapitalization
 import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.unit.dp
+import com.solthariel.pawchan.core.ui.sliderTrackOnEdges
 import com.solthariel.pawchan.domain.settings.DEFAULT_THEME_SEED
 import kotlin.math.roundToInt
 import com.solthariel.pawchan.R.string as L
@@ -80,7 +81,7 @@ private fun ColorChannelSlider(
             value = value.toFloat(),
             onValueChange = { onChange(it.roundToInt()) },
             valueRange = 0f..CHANNEL_MAX.toFloat(),
-            modifier = Modifier.fillMaxWidth().semantics { contentDescription = label },
+            modifier = Modifier.sliderTrackOnEdges().fillMaxWidth().semantics { contentDescription = label },
         )
     }
 }

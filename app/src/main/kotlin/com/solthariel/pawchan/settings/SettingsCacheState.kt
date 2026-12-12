@@ -40,8 +40,13 @@ internal class SettingsCacheState(
         size = null
         loaders?.thumbnailLoader?.clearCache()
         loaders?.imageLoader?.memoryCache?.clear()
-        withContext(Dispatchers.IO) { loaders?.imageLoader?.diskCache?.clear() }
+        val videosCleared =
+            withContext(Dispatchers.IO) {
+                loaders?.imageLoader?.diskCache?.clear()
+                loaders?.caches?.clear() ?: true
+            }
         refresh()
+        if (!videosCleared) throw java.io.IOException("Saved videos could not be removed")
     }
 }
 

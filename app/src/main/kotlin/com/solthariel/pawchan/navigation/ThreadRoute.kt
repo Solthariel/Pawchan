@@ -9,6 +9,7 @@ import androidx.compose.runtime.setValue
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.viewmodel.compose.LocalViewModelStoreOwner
 import androidx.lifecycle.viewmodel.compose.viewModel
+import com.solthariel.pawchan.autoattach.LocalAutoAttach
 import com.solthariel.pawchan.composer.BindComposerDraftLifecycle
 import com.solthariel.pawchan.composer.ComposerFieldActions
 import com.solthariel.pawchan.composer.ReplyActions
@@ -119,12 +120,16 @@ private fun rememberThreadReply(
     dependencies: AppDependencies,
     thread: ThreadSession,
 ): ReplyComposerController {
+    val autoAttach = LocalAutoAttach.current
     val factory =
         remember(address, dependencies, thread) {
             ReplyComposerViewModel.factory(
                 address,
                 dependencies.postingRepository,
-                thread::onPostSubmitted,
+                { post ->
+                    thread.onPostSubmitted(post)
+                    autoAttach?.sent(address)
+                },
                 dependencies.drafts,
             )
         }

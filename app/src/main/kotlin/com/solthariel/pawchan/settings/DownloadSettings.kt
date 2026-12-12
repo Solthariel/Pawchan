@@ -61,15 +61,14 @@ internal fun downloadGroups(
     )
 }
 
+/** Системный выбор папки загрузок: берёт постоянный доступ и сохраняет адрес, ошибку отдаёт наружу. */
 @Composable
-private fun DownloadDirectory(
-    app: AppSettings,
+internal fun rememberDownloadFolderPicker(
     update: ((AppSettings) -> AppSettings) -> Unit,
-) {
+    onError: (String) -> Unit,
+): () -> Unit {
     val res = LocalResources.current
-
     val context = LocalContext.current
-    var error by remember { mutableStateOf<String?>(null) }
     val launcher =
         rememberLauncherForActivityResult(ActivityResultContracts.OpenDocumentTree()) { uri ->
             if (uri != null) {
@@ -82,10 +81,22 @@ private fun DownloadDirectory(
                         current.withClient { it.copy(downloads = it.downloads.copy(treeUri = uri.toString())) }
                     }
                 } catch (_: SecurityException) {
-                    error = res.getString(L.ui_failed_to_save_folder_access)
+                    onError(res.getString(L.ui_failed_to_save_folder_access))
                 }
             }
         }
+    return { launcher.launch(null) }
+}
+
+@Composable
+internal fun DownloadDirectory(
+    app: AppSettings,
+    update: ((AppSettings) -> AppSettings) -> Unit,
+) {
+    val res = LocalResources.current
+
+    var error by remember { mutableStateOf<String?>(null) }
+    val pick = rememberDownloadFolderPicker(update) { error = it }
     SettingsItemRow(
         SettingsItem.Action(
             if (app.behavior.client.downloads.treeUri ==
@@ -99,7 +110,7 @@ private fun DownloadDirectory(
                 ?.let(::downloadDirectoryLabel) ?: res.getString(L.ui_not_selected),
             onClick = {
                 error = null
-                launcher.launch(null)
+                pick()
             },
         ),
     )

@@ -8,4 +8,5 @@
     <string name="shot_capture_missing">Пост ещё не отрисован. Выберите его снова.</string>
     <string name="shot_width_changed">Ширина экрана изменилась. Выберите посты заново.</string>
     <string name="shot_too_large">Слишком большой скриншот: выберите меньше постов</string>
+    <string name="ui_file_post_missing">Пост с этим файлом не найден</string>
 </resources>

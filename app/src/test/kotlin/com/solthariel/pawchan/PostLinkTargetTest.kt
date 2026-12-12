@@ -3,6 +3,7 @@ package com.solthariel.pawchan
 import com.solthariel.pawchan.domain.model.PostId
 import com.solthariel.pawchan.domain.model.PostLink
 import com.solthariel.pawchan.domain.model.RemoteUrl
+import com.solthariel.pawchan.domain.model.WebUrl
 import com.solthariel.pawchan.infrastructure.sites.DvachWebLinks
 import com.solthariel.pawchan.infrastructure.sites.ForumWebLink
 import com.solthariel.pawchan.infrastructure.thread.AppPostLinkResolver
@@ -26,6 +27,16 @@ class PostLinkTargetTest {
         assertEquals("https://2ch.su/b/res/123.html#456", target?.url)
         assertEquals(defaultThreadAddress(123L), target?.thread)
         assertNull(target?.attachment)
+    }
+
+    @Test
+    fun httpLinkIsOnlyAMenuTargetAndNeverARoutedThreadFileOrBoard() {
+        val web = requireNotNull(WebUrl.parse("http://2ch.hk/b/res/123.html"))
+        val target = resolver.resolve(PostLink.Web(web), defaultThreadAddress(1L))
+        assertEquals("http://2ch.hk/b/res/123.html", target?.url)
+        assertNull(target?.thread)
+        assertNull(target?.attachment)
+        assertNull(target?.board)
     }
 
     @Test

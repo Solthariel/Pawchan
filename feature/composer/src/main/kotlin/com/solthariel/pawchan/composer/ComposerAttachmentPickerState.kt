@@ -29,6 +29,7 @@ internal fun rememberComposerAttachmentPicker(
     val pickerHost = LocalComposerPickerHost.current
     DisposableEffect(pickerHost) { onDispose { pickerHost.cancel() } }
     val importer = rememberComposerMediaImporter(draft, rules, enabled, onChange, imageLoader)
+    ComposerAutoAttachEffect(draft, rules, enabled, importer.receiveAuto)
     var error by remember { mutableStateOf<String?>(null) }
     val readFailed = stringResource(R.string.attachment_read_failed)
     val busy = stringResource(R.string.attachment_busy)

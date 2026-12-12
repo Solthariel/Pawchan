@@ -65,7 +65,7 @@ private suspend fun readComposerAttachment(
     val input = requireNotNull(resolver.openInputStream(uri)) { "Не удалось открыть файл" }
     val bytes = input.use { it.readBounded(limit) }
     val source = ReplyAttachment(incomingComposerFileName(name, bytes), resolver.getType(uri), bytes)
-    val file = ComposerAttachment(source = source, sourceUri = uri.toString())
+    val file = ComposerAttachment(source = source)
     return if (file.video) {
         val details = videoDetails(context, uri)
         file.copy(preview = details.preview, dimensions = details.dimensions)

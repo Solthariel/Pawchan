@@ -5,6 +5,7 @@ import androidx.datastore.preferences.core.mutablePreferencesOf
 import androidx.datastore.preferences.core.stringPreferencesKey
 import com.solthariel.pawchan.domain.settings.AppSettings
 import com.solthariel.pawchan.domain.settings.AutomationPreferences
+import com.solthariel.pawchan.domain.settings.BackgroundPreferences
 import com.solthariel.pawchan.domain.settings.DownloadNaming
 import com.solthariel.pawchan.domain.settings.DownloadPreferences
 import com.solthariel.pawchan.domain.settings.NotificationPreferences
@@ -22,8 +23,13 @@ class AutomationPreferencesTest {
                 60,
                 false,
                 false,
-                180,
-                true,
+                BackgroundPreferences(
+                    enabled = false,
+                    minutes = 180,
+                    wifiOnly = true,
+                    liveMinutes = 30,
+                    copiesMinutes = 360,
+                ),
                 NotificationPreferences(false, false),
             )
         stored.writeAutomation(automation)
@@ -39,11 +45,21 @@ class AutomationPreferencesTest {
             mutablePreferencesOf(
                 intPreferencesKey("auto_open_seconds") to -1,
                 intPreferencesKey("auto_background_minutes") to 1,
+                intPreferencesKey("auto_live_minutes") to 0,
+                intPreferencesKey("auto_copies_minutes") to 7,
                 intPreferencesKey("storage_cache_mb") to Int.MAX_VALUE,
             )
         assertEquals(30, stored.readAutomation().openIntervalSeconds)
         assertEquals(15, stored.readAutomation().backgroundMinutes)
+        assertEquals(AutomationPreferences.DEFAULT_LIVE_MINUTES, stored.readAutomation().background.liveMinutes)
+        assertEquals(AutomationPreferences.COPIES_EVERY_CHECK, stored.readAutomation().background.copiesMinutes)
         assertEquals(StoragePreferences.DEFAULT_MB, stored.readStorage().cacheMb)
+    }
+
+    @Test fun settingsSavedBeforeTheBackgroundSwitchKeepChecksOnWithSlowOpenAppInterval() {
+        val stored = mutablePreferencesOf(intPreferencesKey("auto_background_minutes") to 60)
+        val background = stored.readAutomation().background
+        assertEquals(BackgroundPreferences(enabled = true, minutes = 60, wifiOnly = false, liveMinutes = 5), background)
     }
 
     @Test fun portableSettingsExcludeLocalGrantsAndUnknownSecrets() {

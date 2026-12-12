@@ -20,9 +20,9 @@ import com.solthariel.pawchan.domain.model.ThreadSnapshot
 import com.solthariel.pawchan.domain.thread.ThreadRepository
 import com.solthariel.pawchan.infrastructure.sites.DvachWebLinks
 import com.solthariel.pawchan.infrastructure.thread.AppPostLinkResolver
-import com.solthariel.pawchan.infrastructure.thread.FilePostLookup
 import com.solthariel.pawchan.infrastructure.thread.findFilePost
 import com.solthariel.pawchan.navigation.threadAddress
+import com.solthariel.pawchan.thread.FilePostLookup
 import kotlinx.coroutines.test.runTest
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertNotEquals

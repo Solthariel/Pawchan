@@ -46,4 +46,6 @@ internal data class ThreadContentFilterState(
     val samples: List<ContentFilterSample> = emptyList(),
     val hits: List<ContentFilterHit> = emptyList(),
     val omittedPosts: Map<Long, ThreadPostUi> = emptyMap(),
+    /** Posts shown with a piece cut out by a point rule. */
+    val pointCutPosts: Int = 0,
 )

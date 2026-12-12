@@ -22,6 +22,7 @@ import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import com.solthariel.pawchan.catalog.CatalogIconButton
+import com.solthariel.pawchan.core.ui.DialogTrailingIcons
 import com.solthariel.pawchan.core.ui.UiIconKind
 import com.solthariel.pawchan.core.ui.UiMenuIcon
 import com.solthariel.pawchan.core.ui.UiSpacing
@@ -65,7 +66,11 @@ internal fun ZipDocumentRow(
                 )
             }
         }
-        if (onMore != null) CatalogIconButton(UiIconKind.MORE, res.getString(L.ui_file_actions), onClick = onMore)
+        if (onMore != null) {
+            DialogTrailingIcons(lastIcon = UiIconKind.MORE) {
+                CatalogIconButton(UiIconKind.MORE, res.getString(L.ui_file_actions), onClick = onMore)
+            }
+        }
     }
 }
 

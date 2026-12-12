@@ -20,10 +20,10 @@ internal enum class SettingsSection(
     ABOUT(UiIconKind.INFO, "О программе", "Версия, обновления и статистика"),
 }
 
-/** Страница настроек: список разделов, раздел или экран прокси внутри «Сети». */
+/** Страница настроек: список разделов, раздел или его внутренняя страница ([SettingsSubpage]). */
 internal data class SettingsPage(
     val section: SettingsSection?,
-    val proxy: Boolean = false,
+    val subpage: SettingsSubpage? = null,
 )
 
 /** Строка настройки; [title] же участвует в поиске. */
@@ -34,14 +34,20 @@ internal sealed interface SettingsItem {
         override val title: String,
         val summary: String?,
         val checked: Boolean,
+        /** Ложь, пока выключена настройка, без которой эта не работает: строка серая и не нажимается. */
+        val enabled: Boolean = true,
         val onChange: (Boolean) -> Unit,
     ) : SettingsItem
 
-    /** Выбор из списка: текущее значение серым, варианты — в общем диалоге выбора. */
+    /**
+     * Выбор из списка: текущее значение серым, варианты — в общем диалоге выбора.
+     * [hint] — короткое пояснение над вариантами в окне выбора.
+     */
     data class Choice(
         override val title: String,
         val options: List<String>,
         val selected: Int,
+        val hint: String? = null,
         val onSelect: (Int) -> Unit,
     ) : SettingsItem
 
@@ -51,7 +57,6 @@ internal sealed interface SettingsItem {
         val range: IntRange,
         val unit: String,
         val preview: Boolean,
-        val endLabel: String? = null,
         val onChange: (Int) -> Unit,
     ) : SettingsItem
 
@@ -73,16 +78,3 @@ internal data class SettingsGroup(
     val title: String,
     val items: List<SettingsItem>,
 )
-
-/** Поиск по названиям настроек во всех разделах. */
-internal fun searchSettings(
-    query: String,
-    sections: Map<SettingsSection, List<SettingsGroup>>,
-): List<SettingsGroup> {
-    val needle = query.trim()
-    if (needle.isEmpty()) return emptyList()
-    return sections.mapNotNull { (section, groups) ->
-        val found = groups.flatMap { it.items }.filter { it.title.contains(needle, ignoreCase = true) }
-        found.takeIf { it.isNotEmpty() }?.let { SettingsGroup(section.title, it) }
-    }
-}

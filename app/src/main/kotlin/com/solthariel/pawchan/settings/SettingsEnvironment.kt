@@ -4,6 +4,7 @@ import android.content.res.Resources
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.platform.LocalResources
 import com.solthariel.pawchan.domain.settings.AppSettings
+import com.solthariel.pawchan.domain.settings.AutomationPreferences
 import com.solthariel.pawchan.R.string as L
 
 /** Что экран знает помимо сохранённых настроек: кэш и панель обновлений. */
@@ -36,7 +37,7 @@ internal fun settingsContent(
             automationGroups(state.app, update) +
             threadGroups(state.app, update),
         SettingsSection.MEDIA to mediaBehaviorGroups(state.app, update) + downloadGroups(state.app, update),
-        SettingsSection.POSTING to postingGroups(state.app, update),
+        SettingsSection.POSTING to postingGroups(state.app, update) + listOfNotNull(autoAttachGroup(state.app, update)),
         SettingsSection.AUTOHIDE to listOf(autohideGroup(res)),
         SettingsSection.NETWORK to connectionGroups(state.app, update) + proxyGroup(res, environment.openProxy),
         SettingsSection.STORAGE to storageGroups(state.app, update, environment) + backupGroup(res),
@@ -145,14 +146,36 @@ private fun threadGroups(
             listOf(
                 SettingsItem.Toggle(
                     "Обновлять сохранённые копии",
-                    "В фоне — раз в 15 минут",
+                    "В фоне и при открытом приложении",
                     app.behavior.updateSavedCopies,
                 ) { on ->
                     update { it.copy(behavior = it.behavior.copy(updateSavedCopies = on)) }
                 },
+                copiesIntervalChoice(app, update),
             ),
         ),
     )
+
+/** Копии можно обновлять реже ответов: они для архива и тратят трафик, а ответы нужны сразу. */
+private fun copiesIntervalChoice(
+    app: AppSettings,
+    update: ((AppSettings) -> AppSettings) -> Unit,
+): SettingsItem {
+    val intervals = AutomationPreferences.COPIES_INTERVALS
+    val current = app.behavior.client.automation.background.copiesMinutes
+    return SettingsItem.Choice(
+        "Как часто обновлять копии",
+        listOf("С каждой проверкой", "Раз в час", "Раз в 6 часов", "Раз в сутки"),
+        intervals.indexOf(current).coerceAtLeast(0),
+    ) { index ->
+        update { settings ->
+            settings.withClient { client ->
+                val background = client.automation.background.copy(copiesMinutes = intervals[index])
+                client.copy(automation = client.automation.copy(background = background))
+            }
+        }
+    }
+}
 
 internal fun aboutGroups(
     environment: SettingsEnvironment,
@@ -176,6 +199,7 @@ internal fun aboutGroups(
                 },
             ),
         ),
+        diagnosticsGroup(),
         SettingsGroup(
             "Техническая информация",
             listOf(

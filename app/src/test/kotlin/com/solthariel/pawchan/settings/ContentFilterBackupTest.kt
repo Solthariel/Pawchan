@@ -28,6 +28,14 @@ class ContentFilterBackupTest {
     }
 
     @Test
+    fun pointHidingRoundTripsAndStaysDistinctFromTheSameRuleThatHidesWholePosts() {
+        val point = base.copy(options = base.options.copy(pointHiding = true))
+        assertEquals(listOf(point), decodeContentFilterBackup(encodeContentFilterBackup(listOf(point))))
+        val incoming = point.copy(id = "point")
+        assertEquals(listOf(base, incoming), mergeContentFilterBackup(listOf(base), listOf(incoming)))
+    }
+
+    @Test
     fun everyNewModeRoundTripsWithoutSplittingItsLiteralValues() {
         ContentFilterMode.entries
             .filter {

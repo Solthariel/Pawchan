@@ -3,12 +3,22 @@ package com.solthariel.pawchan.navigation
 import androidx.navigation.NavController
 import com.solthariel.pawchan.domain.model.ThreadAddress
 
-internal fun NavController.navigateThread(address: ThreadAddress) {
+/**
+ * Тред уже открыт: без [reopen] ничего не происходит. С [reopen] (есть запрошенный пост) экран пересоздаётся, чтобы
+ * встать на этот пост; его ViewModel и кэш остаются, а в стеке нет второго такого же треда.
+ */
+internal fun NavController.navigateThread(
+    address: ThreadAddress,
+    reopen: Boolean = false,
+) {
     val current = currentBackStackEntry
     val sameThread =
         current?.destination?.route == AppRoute.THREAD &&
             current.arguments?.toThreadAddress() == address
-    if (sameThread) return
+    if (sameThread) {
+        if (!reopen) return
+        popBackStack()
+    }
     // Все треды используют один destination. SingleTop заменил бы верхнюю запись
     // даже при другом адресе: A -> B -> C должно возвращаться как C -> B -> A.
     navigate(AppRoute.thread(address))

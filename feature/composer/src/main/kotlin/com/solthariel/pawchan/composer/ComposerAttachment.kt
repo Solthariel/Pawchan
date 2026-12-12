@@ -8,7 +8,6 @@ import java.util.UUID
 
 data class ComposerAttachment(
     val source: ReplyAttachment,
-    val sourceUri: String? = null,
     val preview: ByteArray? = source.content,
     val options: AttachmentEditOptions = AttachmentEditOptions(),
     val id: String = UUID.randomUUID().toString(),

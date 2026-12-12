@@ -25,6 +25,7 @@ class ComposerHeaderGeometryRuntimeTest {
         var attachLabel = ""
         compose.setContent {
             MaterialTheme {
+                val loader = rememberTestImageLoader()
                 label = stringResource(R.string.composer_thread_author)
                 attachLabel = stringResource(R.string.attachment_add)
                 Box(Modifier.width(320.dp)) {
@@ -38,8 +39,8 @@ class ComposerHeaderGeometryRuntimeTest {
                             ComposerScreenStatus(ComposerProgressState(), ComposerFailureState(), false),
                         ),
                         true,
-                        {},
-                        { changes++ },
+                        ComposerHeaderActions({}, { changes++ }),
+                        loader,
                     )
                 }
             }

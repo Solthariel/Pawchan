@@ -132,4 +132,5 @@
     <string name="ui_format">Formato</string>
     <string name="ui_color">Colore %1$d</string>
     <string name="ui_spoiler_color">Colore spoiler</string>
+    <string name="monkey_insert">Inserisci @monkey</string>
 </resources>

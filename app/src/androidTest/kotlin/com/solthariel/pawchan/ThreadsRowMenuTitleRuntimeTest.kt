@@ -27,7 +27,7 @@ import org.junit.Test
 class ThreadsRowMenuTitleRuntimeTest {
     @get:Rule val compose = createComposeRule()
 
-    @Test fun threadTitleStartsAtTheLeftLikeTheFileMenuTitle() {
+    @Test fun threadTitleIsCenteredLikeTheFileMenuTitle() {
         compose.setContent {
             MaterialTheme {
                 ThreadsRowMenu(
@@ -43,7 +43,8 @@ class ThreadsRowMenuTitleRuntimeTest {
             assertTrue("Text layout must be available", it(layouts))
         }
         val layout = layouts.single()
-        assertEquals(0f, layout.getLineLeft(0), 2f)
+        val center = (layout.getLineLeft(0) + layout.getLineRight(0)) / 2
+        assertEquals(layout.size.width / 2f, center, 2f)
     }
 
     private fun actions() =

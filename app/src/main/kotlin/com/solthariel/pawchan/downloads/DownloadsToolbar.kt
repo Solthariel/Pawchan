@@ -54,7 +54,7 @@ private fun DownloadsMenu(
             ActionMenuItem(res.getString(L.ui_clear_history), {
                 open = false
                 onClear()
-            }, enabled = canClear)
+            }, enabled = canClear, icon = UiIconKind.DELETE)
         }
     }
 }

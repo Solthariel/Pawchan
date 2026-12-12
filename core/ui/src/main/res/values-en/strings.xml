@@ -21,7 +21,7 @@
     <string name="core_ui_archive_lost">Archiver: thread marked as lost</string>
     <string name="core_ui_archive_queued">Archiver: thread is awaiting processing</string>
     <string name="core_ui_archive_other">Another Archiver status</string>
-    <string name="core_ui_copied">Copied</string>
+    <string name="core_ui_copied">Copied to clipboard.</string>
     <string name="ui_enter_jpeg_quality">Enter JPEG quality</string>
     <string name="ui_value">Value</string>
     <string name="ui_quality">Quality</string>
@@ -33,4 +33,5 @@
     <string name="ui_expand">Expand</string>
     <string name="ui_collapsed">Collapsed</string>
     <string name="ui_removed">Removed</string>
+    <string name="core_ui_interface_scale">Interface scale: %1$d%%</string>
 </resources>

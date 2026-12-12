@@ -6,6 +6,8 @@
     <string name="refresh">Atualizar</string>
     <string name="watcher_error">A atualização automática está temporariamente indisponível</string>
     <string name="ui_nothing_is_hidden_in_this">Nada está oculto neste thread</string>
+    <string name="ui_autohide_in_this_thread">Ocultas automaticamente: %1$d, cortes pontuais: %2$d</string>
+    <string name="ui_open_autohide">Abrir ocultação automática</string>
     <string name="ui_return_to_reading_position">Voltar ao ponto de leitura</string>
     <string name="ui_appearance_0983">Aparência</string>
     <string name="ui_restore_from_archiver">Restaurar do Arquivador</string>
@@ -30,8 +32,9 @@
     <string name="ui_my_message">Minha mensagem</string>
     <string name="ui_back">Voltar</string>
     <string name="ui_dislike">Não gostei</string>
-    <string name="ui_do_not_collapse">Não recolher</string>
     <string name="ui_failed_to_show_hidden_post">Não foi possível mostrar a postagem oculta</string>
+    <string name="ui_posts_hidden">Postagens ocultadas: %d</string>
+    <string name="ui_failed_to_hide_posts">Não foi possível ocultar as postagens</string>
     <string name="ui_like">Curtir</string>
     <string name="ui_reply">Responder</string>
     <string name="ui_no_replies_yet">Ainda não há respostas</string>
@@ -44,6 +47,8 @@
     <string name="ui_send">Enviar</string>
     <string name="ui_sent">Enviado: %1$d</string>
     <string name="ui_being_sent">Sendo enviado…</string>
+    <string name="ui_sent_of_total">%1$d de %2$d enviadas</string>
+    <string name="ui_no_posts_to_report">Nenhum post para denunciar</string>
     <string name="ui_clear_old">Limpar antigos</string>
     <string name="ui_clear_deleted">Limpar excluídos</string>
     <string name="ui_reload">Recarregar</string>
@@ -53,26 +58,18 @@
     <string name="ui_search">Pesquisar</string>
     <string name="ui_search_in_thread">Pesquisar no tópico</string>
     <string name="ui_show">Mostrar</string>
-    <string name="ui_post_hidden_tap_to_show">Publicação #%1$d oculta  Toque para mostrar</string>
+    <string name="ui_post_hidden">Publicação oculta #%1$d</string>
     <string name="ui_post_is_missing_or_deleted">A postagem está ausente ou foi excluída</string>
     <string name="ui_posts">Postagens</string>
     <string name="ui_posts_with_the_same_name">Postagens com o mesmo nome</string>
     <string name="ui_similar_posts">Postagens semelhantes</string>
-    <string name="ui_rule">Regra</string>
     <string name="ui_previous_match">Correspondência anterior</string>
     <string name="ui_reason">Motivo</string>
     <string name="ui_file_sizes">Tamanhos dos arquivos</string>
     <string name="ui_markup">Marcação</string>
     <string name="ui_advanced_search">Pesquisa avançada</string>
-    <plurals name="ui_collapse_after_lines">
-        <item quantity="one">Recolher após %1$d linha</item>
-        <item quantity="many">Linhas antes de recolher: %1$d</item>
-        <item quantity="other">Recolher após %1$d linhas</item>
-    </plurals>
     <string name="ui_download_file">Baixar arquivo</string>
     <string name="ui_screenshot">Captura de tela</string>
-    <string name="ui_hidden_comments">Comentários ocultos: %1$d</string>
-    <string name="ui_hidden_by_filter_tap_to">Oculto pelo filtro: %1$s  Toque para mostrar</string>
     <string name="ui_hidden_posts">Postagens ocultas</string>
     <string name="ui_hide">Ocultar</string>
     <string name="ui_next_match">Próxima correspondência</string>
@@ -84,9 +81,10 @@
     <string name="ui_erase">Apagar</string>
     <string name="ui_text">Texto</string>
     <string name="ui_post_text_sp">Texto da publicação: %1$d sp</string>
-    <string name="ui_thread_matches_filter">Thread corresponde ao filtro: %1$s</string>
     <string name="ui_remove_from_favorites">Remover dos favoritos</string>
     <string name="ui_deleted">Excluído</string>
+    <string name="ui_hidden_posts_count">Postagens ocultas</string>
+    <string name="ui_point_cuts_count">Postagens parcialmente ocultas</string>
     <string name="ui_participants">Participantes</string>
     <string name="ui_files">Arquivos</string>
     <string name="ui_quote">Citar</string>
@@ -103,4 +101,9 @@
     <string name="ui_search_flag_edited">Editadas</string>
     <string name="ui_search_flag_new">Novas</string>
     <string name="ui_search_flag_author">Publicações do autor da thread</string>
+    <string name="ui_file_post_missing">Nenhuma postagem com este arquivo foi encontrada</string>
+    <string name="ui_enable_auto_attach">Ativar anexo automático</string>
+    <string name="ui_disable_auto_attach">Desativar anexo automático</string>
+    <string name="ui_auto_attach_board_folder">Packs de anexos automáticos do board</string>
+    <string name="ui_auto_attach_needs_downloads">Anexo automático: escolher a pasta de downloads</string>
 </resources>

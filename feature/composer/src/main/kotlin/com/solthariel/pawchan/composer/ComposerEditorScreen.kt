@@ -80,31 +80,27 @@ internal fun ComposerEditorScreen(
     val flow = rememberComposerSendFlow(state, actions.onSubmit)
     val fields = availableComposerFields(state.rules, newThread, LocalComposerPreferences.current.hiddenFields)
     var showFields by remember(state.draft.resetId) { mutableStateOf(false) }
-    val keyboard = LocalSoftwareKeyboardController.current
-    val focus = LocalFocusManager.current
     val density = LocalDensity.current
     var panelHeight by remember { mutableStateOf(72.dp) }
-    val send = {
-        focus.clearFocus()
-        keyboard?.hide()
-        when (flow.open(state, SystemClock.elapsedRealtime())) {
-            CaptchaSendAction.SEND -> if (flow.consume()) actions.onSubmit()
-            CaptchaSendAction.RELOAD -> actions.captcha.onReloadCaptcha()
-            else -> Unit
-        }
-    }
+    val send = rememberComposerSend(state, flow, actions)
     CompositionLocalProvider(
         LocalBottomOverlayInset provides panelHeight,
         LocalNoticeBottomInset provides Dp.Unspecified,
         LocalComposerImporting provides state.draft.filesLoading,
+        LocalComposerInsertion provides remember { ComposerInsertion() },
     ) {
-        Column(Modifier.fillMaxSize().statusBarsPadding().focusedWindowBottomPadding()) {
+        Column(
+            Modifier
+                .fillMaxSize()
+                .statusBarsPadding()
+                .focusedWindowBottomPadding(keyboardIgnored = showFields || flow.visible),
+        ) {
             ComposerScreenHeader(
                 title,
                 state,
                 enabled,
-                actions.onClose,
-                actions.fields.onChange,
+                remember(actions) { ComposerHeaderActions(actions.onClose, actions.fields.onChange) },
+                imageLoader,
                 fields =
                     fields.takeIf { it.isNotEmpty() }?.let {
                         ComposerFieldsAccess(filledComposerFieldCount(state.draft, it)) { showFields = true }
@@ -123,6 +119,26 @@ internal fun ComposerEditorScreen(
     }
     if (showFields) ComposerFieldsDialog(state, fields, actions.fields.onChange) { showFields = false }
     if (flow.visible) ComposerCaptchaDialog(state, flow, imageLoader, actions)
+}
+
+/** Отправка: прячет клавиатуру и фокус, затем идёт по капче или сразу отправляет. */
+@Composable
+private fun rememberComposerSend(
+    state: ComposerScreenState,
+    flow: ComposerSendFlow,
+    actions: ComposerScreenActions,
+): () -> Unit {
+    val keyboard = LocalSoftwareKeyboardController.current
+    val focus = LocalFocusManager.current
+    return {
+        focus.clearFocus()
+        keyboard?.hide()
+        when (flow.open(state, SystemClock.elapsedRealtime())) {
+            CaptchaSendAction.SEND -> if (flow.consume()) actions.onSubmit()
+            CaptchaSendAction.RELOAD -> actions.captcha.onReloadCaptcha()
+            else -> Unit
+        }
+    }
 }
 
 /**

@@ -82,10 +82,7 @@
     <string name="board_subjects_disabled">• Темы отключены</string>
     <string name="board_names_enabled">• Имена включены</string>
     <string name="board_names_disabled">• Имена отключены</string>
-    <string name="media_link_copied">Ссылка скопирована</string>
-    <string name="media_image_copied">Изображение скопировано</string>
     <string name="media_image_copy_failed">Не удалось скопировать изображение</string>
-    <string name="link_file_post_missing">Пост с этим файлом не найден</string>
     <string name="choose_board">Выбрать доску</string>
     <string name="write">Написать</string>
     <string name="language_group">Язык</string>

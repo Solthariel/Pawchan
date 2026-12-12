@@ -19,5 +19,3 @@ data class ThreadContentFilterTools(
     val edit: (String) -> Unit,
     val editor: @Composable (List<ContentFilterSample>) -> Unit,
 )
-
-internal val LocalEditContentFilter = staticCompositionLocalOf<((String) -> Unit)?> { null }

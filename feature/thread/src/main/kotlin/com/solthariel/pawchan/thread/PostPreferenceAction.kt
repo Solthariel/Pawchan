@@ -4,6 +4,12 @@ import com.solthariel.pawchan.domain.postpreferences.PostPreferences
 
 internal enum class PostPreferenceAction { OWN, HIDE, HIDE_TREE, HIDE_NAME, HIDE_SIMILAR, SHOW, SHOW_ALL }
 
+/** Одно действие сразу для нескольких постов: выделенные посты сохраняются одной записью. */
+internal fun PostPreferences.changedAll(
+    action: PostPreferenceAction,
+    posts: List<ThreadPostUi>,
+): PostPreferences = posts.fold(this) { current, post -> current.changed(action, post) }
+
 internal fun PostPreferences.changed(
     action: PostPreferenceAction,
     post: ThreadPostUi,

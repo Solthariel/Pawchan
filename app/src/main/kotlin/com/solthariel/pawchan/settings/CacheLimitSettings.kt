@@ -19,6 +19,7 @@ import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.semantics.stateDescription
 import androidx.compose.ui.unit.dp
 import com.solthariel.pawchan.core.ui.formatByteSizeForUi
+import com.solthariel.pawchan.core.ui.sliderTrackOnEdges
 import com.solthariel.pawchan.domain.settings.AppSettings
 import com.solthariel.pawchan.domain.settings.StoragePreferences
 import kotlin.math.roundToInt
@@ -42,7 +43,7 @@ private fun CacheLimitSetting(
     val res = LocalResources.current
 
     var value by remember(size) { mutableIntStateOf(size) }
-    Column(Modifier.padding(horizontal = 16.dp, vertical = 12.dp)) {
+    Column(Modifier.padding(horizontal = SETTINGS_ROW_EDGE, vertical = 12.dp)) {
         Row(Modifier.fillMaxWidth()) {
             Text(res.getString(L.ui_cache_limit), Modifier.weight(1f), style = MaterialTheme.typography.bodyLarge)
             Text(
@@ -53,7 +54,7 @@ private fun CacheLimitSetting(
         }
         Slider(
             modifier =
-                Modifier.semantics {
+                Modifier.sliderTrackOnEdges().semantics {
                     contentDescription = res.getString(L.ui_cache_limit)
                     stateDescription = formatByteSizeForUi(value.toLong() * BYTES_PER_MB)
                 },

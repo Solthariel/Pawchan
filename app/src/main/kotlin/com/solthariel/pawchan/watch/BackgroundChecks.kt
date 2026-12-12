@@ -4,12 +4,14 @@ import android.content.Context
 import com.solthariel.pawchan.data.database.RoomStorage
 import com.solthariel.pawchan.data.drafts.FileWorkspaceRepository
 import com.solthariel.pawchan.domain.boards.BoardDetailsRepository
+import com.solthariel.pawchan.domain.settings.AutoCloseTabs
 import com.solthariel.pawchan.domain.settings.AutomationPreferences
 import com.solthariel.pawchan.domain.thread.ThreadRepository
 import com.solthariel.pawchan.domain.watch.CheckWatchedThread
 import com.solthariel.pawchan.domain.watch.ThreadWatchSubscription
 import com.solthariel.pawchan.workspace.ReplyNotificationSync
 import com.solthariel.pawchan.workspace.checkWorkspaceReplies
+import com.solthariel.pawchan.workspace.favoriteAddresses
 import okhttp3.OkHttpClient
 import java.io.File
 
@@ -31,7 +33,7 @@ internal suspend fun runBackgroundChecks(
         )
     val archives =
         com.solthariel.pawchan.archive
-            .checkWorkspaceArchives(context, repository, client)
+            .checkWorkspaceArchives(context, repository, client, automation.background.copiesMinutes)
     val notifier = ThreadWatchNotifier(context, replies = true)
     val replies =
         !automation.replies ||
@@ -56,13 +58,18 @@ internal suspend fun runBackgroundChecks(
         }
     val favorites = !automation.favorites || refreshBackgroundFavorites(context, storage.library, repository, rollover)
     val watched = !automation.favorites || runner.run() == BackgroundWatchRunResult.SUCCESS
-    return archives && replies && favorites && watched
+    val deadTabs =
+        sources.deadTabs?.let { found ->
+            runDeadTabScan(context, found, System.currentTimeMillis()) { storage.library.favoriteAddresses() }
+        }
+    return archives && replies && favorites && watched && deadTabs != false
 }
 
 /** Что проверять в фоне: автоматика и автоперекат избранного. */
 internal data class BackgroundCheckSettings(
     val automation: AutomationPreferences,
     val followRollovers: Boolean = false,
+    val autoCloseTabs: AutoCloseTabs = AutoCloseTabs.OFF,
 )
 
 /** Сеть фоновой проверки: треды и сведения о досках (бамп-лимит для автопереката). */
@@ -70,4 +77,5 @@ internal data class BackgroundSources(
     val threads: ThreadRepository,
     val boards: BoardDetailsRepository,
     val settings: com.solthariel.pawchan.domain.settings.AppSettingsRepository,
+    val deadTabs: DeadTabSources? = null,
 )

@@ -21,5 +21,6 @@
     <string name="core_ui_archive_lost">Архивач: тред помечен как потерянный</string>
     <string name="core_ui_archive_queued">Архивач: тред ожидает обработки</string>
     <string name="core_ui_archive_other">Другой статус Архивача</string>
-    <string name="core_ui_copied">Скопировано</string>
+    <string name="core_ui_copied">Скопировано в буфер обмена.</string>
+    <string name="core_ui_interface_scale">Масштаб интерфейса: %1$d%%</string>
 </resources>

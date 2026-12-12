@@ -10,6 +10,7 @@ enum class UsageMetric {
     IMAGES_OPENED,
     VIDEOS_OPENED,
     FILES_DOWNLOADED,
+    REPORTS_SENT,
     TIME_IN_APP,
 }
 

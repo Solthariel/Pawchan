@@ -64,8 +64,9 @@ internal fun NotificationSettings(
         SettingsItemRow(
             SettingsItem.Toggle(
                 res.getString(L.ui_reply_notifications),
-                null,
+                if (value.replies) null else res.getString(L.ui_notify_needs_check),
                 enabled && value.notifications.replies,
+                enabled = value.replies,
             ) { on ->
                 change { it.copy(notifications = it.notifications.copy(replies = on)) }
                 if (on && !enabled) allow()

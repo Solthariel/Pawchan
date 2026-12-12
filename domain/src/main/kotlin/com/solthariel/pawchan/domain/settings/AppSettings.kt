@@ -13,8 +13,6 @@ data class AppSettings(
     val hideStickers: Boolean = false,
     val showDefaultName: Boolean = false,
     val textSize: Int = DEFAULT_TEXT_SIZE,
-    /** Длинный OP сворачивается после стольких строк; 31 означает «не сворачивать». */
-    val collapseLines: Int = DEFAULT_COLLAPSE_LINES,
     val behavior: AppBehavior = AppBehavior(),
     val hideMonkeyReplies: Boolean = false,
 ) {
@@ -28,9 +26,6 @@ data class AppSettings(
         const val DEFAULT_TEXT_SIZE = 12
         const val MIN_TEXT_SIZE = 6
         const val MAX_TEXT_SIZE = 18
-        const val DEFAULT_COLLAPSE_LINES = 20
-        const val MIN_COLLAPSE_LINES = 10
-        const val NO_COLLAPSE = 31
     }
 }
 

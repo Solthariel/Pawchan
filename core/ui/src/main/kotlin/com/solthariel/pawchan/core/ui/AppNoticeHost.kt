@@ -6,10 +6,12 @@ import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.WindowInsets
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.imePadding
+import androidx.compose.foundation.layout.navigationBars
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.systemBarsPadding
 import androidx.compose.foundation.layout.widthIn
@@ -32,10 +34,12 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalAccessibilityManager
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.semantics.LiveRegionMode
 import androidx.compose.ui.semantics.liveRegion
 import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
@@ -52,6 +56,8 @@ fun AppNoticeHost(content: @Composable () -> Unit) {
         Box(Modifier.fillMaxSize()) {
             content()
             state.current?.let { notice ->
+                val navigation = navigationBarInset()
+                val bottom = notice.screenOffset?.let { noticeHostBottom(it, navigation) } ?: notice.bottomInset
                 BoxWithConstraints(
                     Modifier
                         .fillMaxSize()
@@ -59,7 +65,7 @@ fun AppNoticeHost(content: @Composable () -> Unit) {
                         .systemBarsPadding()
                         .padding(
                             top = APP_TOP_BAR_HEIGHT + 8.dp,
-                            bottom = notice.bottomInset,
+                            bottom = bottom,
                         ),
                     contentAlignment = Alignment.BottomCenter,
                 ) {
@@ -94,6 +100,12 @@ fun TransientNotice(
     DisposableEffect(state, notice) {
         onDispose { if (notice != null) state?.dismiss(notice) }
     }
+}
+
+@Composable
+private fun navigationBarInset(): Dp {
+    val density = LocalDensity.current
+    return with(density) { WindowInsets.navigationBars.getBottom(density).toDp() }
 }
 
 /** Нижний отступ плашки над системной навигацией: уровень экрана, а без него 12dp над его нижней панелью. */
@@ -150,6 +162,7 @@ private fun AppNoticePill(
     modifier: Modifier,
     dismiss: () -> Unit,
 ) {
+    val pillShape = if (notice.screenOffset != null) NOTICE_PILL_SHAPE else PILL_SHAPE
     val surfaceModifier =
         modifier
             .widthIn(max = 480.dp)
@@ -159,7 +172,7 @@ private fun AppNoticePill(
         if (notice.compactAction) {
             CompactNoticeContent(notice, dismiss)
         } else {
-            Column(Modifier.verticalScroll(rememberScrollState()).padding(horizontal = 18.dp, vertical = 12.dp)) {
+            Column(Modifier.verticalScroll(rememberScrollState()).padding(horizontal = 16.dp, vertical = 12.dp)) {
                 Text(modelLabel(notice.message), style = MaterialTheme.typography.bodyMedium)
                 notice.action?.let { action ->
                     TextButton(onClick = {
@@ -175,7 +188,7 @@ private fun AppNoticePill(
     if (notice.actionOnly) {
         Surface(
             modifier = surfaceModifier,
-            shape = PILL_SHAPE,
+            shape = pillShape,
             color = MaterialTheme.colorScheme.surfaceContainerHighest,
             shadowElevation = 6.dp,
             content = content,
@@ -187,7 +200,7 @@ private fun AppNoticePill(
                 if (notice.compactAction) notice.action?.onClick?.invoke()
             },
             modifier = surfaceModifier,
-            shape = if (notice.compactAction) PILL_SHAPE else RoundedCornerShape(24.dp),
+            shape = if (notice.compactAction) pillShape else RoundedCornerShape(24.dp),
             color = MaterialTheme.colorScheme.surfaceContainerHighest,
             shadowElevation = 6.dp,
             content = content,
@@ -201,13 +214,16 @@ private fun CompactNoticeContent(
     dismiss: () -> Unit,
 ) {
     Row(
-        Modifier.heightIn(min = PILL_HEIGHT).padding(horizontal = 18.dp, vertical = 8.dp),
+        Modifier
+            .heightIn(min = if (notice.screenOffset != null) NOTICE_PILL_HEIGHT else PILL_HEIGHT)
+            .padding(horizontal = 16.dp, vertical = 8.dp),
         verticalAlignment = Alignment.CenterVertically,
     ) {
         Text(
             modelLabel(notice.message),
             Modifier.weight(1f, fill = false),
             style = MaterialTheme.typography.bodyMedium,
+            textAlign = TextAlign.Center,
             maxLines = NOTICE_MAX_LINES,
             overflow = TextOverflow.Ellipsis,
         )
@@ -247,14 +263,14 @@ class CompactNotifier internal constructor(
 @Composable
 fun rememberCompactNotifier(): CompactNotifier {
     val state = LocalAppNotices.current
-    val inset = noticeBottomInset()
+    val offset = noticeScreenOffset(LocalBottomOverlayInset.current)
     val context = LocalContext.current
-    return remember(state, inset, context) {
+    return remember(state, offset, context) {
         CompactNotifier { message, action ->
             if (state == null) {
                 Toast.makeText(context, message, Toast.LENGTH_SHORT).show()
             } else {
-                state.show(compactNotice(message, action, inset))
+                state.show(compactNotice(message, action, offset))
             }
         }
     }
@@ -263,11 +279,12 @@ fun rememberCompactNotifier(): CompactNotifier {
 private fun compactNotice(
     message: String,
     action: NoticeAction?,
-    inset: Dp,
+    offset: Dp,
 ): AppNotice =
-    AppNotice(message, action, inset, compactAction = true, onDismiss = {}).apply {
+    AppNotice(message, action, 0.dp, compactAction = true, onDismiss = {}).apply {
         timeoutMillis = if (action == null) COMPACT_STATUS_TIMEOUT_MILLIS else COMPACT_ACTION_TIMEOUT_MILLIS
         actionOnly = true
+        screenOffset = offset
     }
 
 private const val COMPACT_STATUS_TIMEOUT_MILLIS = 3_500L
@@ -279,3 +296,6 @@ private val PILL_HEIGHT = PULL_REFRESH_RADIUS * 2
 
 /** Капсула на одну строку; длинный текст переносится, а не режется многоточием, и углы остаются круглыми. */
 private val PILL_SHAPE = RoundedCornerShape(PILL_HEIGHT / 2)
+
+/** Плашка подтверждения выше на 4dp, чем плашка статуса: как системная, углы круглые при её высоте. */
+private val NOTICE_PILL_SHAPE = RoundedCornerShape(NOTICE_PILL_HEIGHT / 2)

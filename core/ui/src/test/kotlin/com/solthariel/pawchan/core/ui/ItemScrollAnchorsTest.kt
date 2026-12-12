@@ -36,6 +36,32 @@ class ItemScrollAnchorsTest {
         assertEquals(FastScrollTarget(99, 1600), anchors.target(1f))
     }
 
+    @Test fun thumbMovesInsideATallPostAndMeetsTheNextPostStart() {
+        val anchors = ItemScrollAnchors(FastScrollTarget(99, 1600))
+        var previous = -1f
+        for (offset in 0..1200 step 100) {
+            val progress = anchors.progress(40, offset, 1200)
+            assertTrue("offset $offset", progress > previous)
+            previous = progress
+        }
+        assertEquals(anchors.progress(41, 0, 300), anchors.progress(40, 1200, 1200), 1e-6f)
+        assertEquals(anchors.progress(40, 0), anchors.progress(40, 0, 1200), 0f)
+        assertEquals(anchors.progress(40, 0), anchors.progress(40, 500, 0), 0f)
+    }
+
+    @Test fun thumbIsContinuousWhereTheLastPostStartsTheTail() {
+        val anchors = ItemScrollAnchors(FastScrollTarget(99, 1600))
+        assertEquals(anchors.progress(99, 0, 2000), anchors.progress(98, 500, 500), 1e-6f)
+        assertEquals(1f, anchors.progress(99, 1600, 2000), 0f)
+    }
+
+    @Test fun postStartsKeepTheExactInverseWithTheFraction() {
+        val anchors = ItemScrollAnchors(FastScrollTarget(17, 42))
+        for (index in 0 until 17) {
+            assertEquals(FastScrollTarget(index, 0), anchors.target(anchors.progress(index, 0, 300)))
+        }
+    }
+
     @Test fun emptyNonScrollableAndInvalidInputsAreSafe() {
         val anchors = ItemScrollAnchors(FastScrollTarget(0, 0))
         for (progress in listOf(0f, 0.5f, 1f, Float.NaN)) assertEquals(FastScrollTarget(0, 0), anchors.target(progress))

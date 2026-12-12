@@ -24,6 +24,10 @@ data class OpenThread(
     val title: String?,
     val postId: Long? = null,
     val offset: Int = 0,
+    /** Когда вкладку открывали в последний раз (мс); 0 — неизвестно. */
+    val visitedAt: Long = 0L,
+    /** Чем кончился тред по проверкам; null — жив или ещё не проверяли. */
+    val ending: ThreadEnding? = null,
 )
 
 data class ThreadCopy(

@@ -16,9 +16,12 @@ import androidx.lifecycle.viewmodel.viewModelFactory
 import com.solthariel.pawchan.boards.BoardLookupPanel
 import com.solthariel.pawchan.boards.BoardLookupViewModel
 import com.solthariel.pawchan.boards.BoardRepositories
+import com.solthariel.pawchan.boards.LocalForumLayout
+import com.solthariel.pawchan.boards.visibleForums
 import com.solthariel.pawchan.catalog.CatalogBoardLookupBindings
 import com.solthariel.pawchan.domain.model.BoardAddress
 import com.solthariel.pawchan.domain.model.SiteId
+import com.solthariel.pawchan.infrastructure.sites.ForumBoardSource
 
 @Composable
 internal fun rememberCatalogBoardLookup(
@@ -33,6 +36,7 @@ internal fun rememberCatalogBoardLookup(
     val keyboard = LocalSoftwareKeyboardController.current
     val focus = LocalFocusManager.current
     val sharedSelection = LocalSelectedForum.current
+    val forums = visibleForumSources(dependencies.repositories.boards)
     val site = resolveLookupSite(dependencies, sharedSelection?.value, board.site)
     val model = rememberBoardLookupModel(board, site, dependencies)
     val boardSiteModel = rememberBoardLookupModel(board, board.site, dependencies)
@@ -55,7 +59,7 @@ internal fun rememberCatalogBoardLookup(
         },
         dismiss,
         { direction ->
-            boardSiteModel.selectAdjacentForum(board, direction) { adjacent ->
+            boardSiteModel.selectAdjacentForum(board, direction, forums) { adjacent ->
                 sharedSelection?.value = adjacent.site.value
                 onSelected(adjacent)
             }
@@ -112,6 +116,13 @@ private fun rememberBoardLookupModel(
             }
         }
     return viewModel(key = "board-lookup:${site.value}:${board.saveableKey}", factory = factory)
+}
+
+/** Форумы переключателя без спрятанных в «Настроить форумы». */
+@Composable
+private fun visibleForumSources(boards: BoardRepositories): List<ForumBoardSource> {
+    val layout = LocalForumLayout.current
+    return boards.sources.visibleForums(layout)
 }
 
 private fun BoardRepositories.lookupTags(

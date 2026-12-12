@@ -160,6 +160,15 @@ jobs:
           retention-days: 14
           compression-level: 0
 
+      - name: Keep R8 mapping to read crash reports
+        if: steps.publication.outputs.mode == 'build'
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: Pawchan-mapping-${{ github.run_number }}
+          path: dist/mapping/
+          if-no-files-found: warn
+          retention-days: 90
+
       - name: Publish APK and update feed on master
         env:
           GH_TOKEN: ${{ github.token }}

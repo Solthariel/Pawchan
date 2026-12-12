@@ -5,13 +5,20 @@ import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.heightIn
+import androidx.compose.foundation.layout.offset
+import androidx.compose.foundation.selection.toggleable
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalResources
 import androidx.compose.ui.platform.testTag
+import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.unit.dp
+import com.solthariel.pawchan.core.ui.CompactSwitch
+import com.solthariel.pawchan.core.ui.SWITCH_TRACK_FIELD
 import com.solthariel.pawchan.core.ui.UiChoiceSegments
 import com.solthariel.pawchan.core.ui.modelLabel
 import com.solthariel.pawchan.domain.filter.ContentFilterMode
@@ -50,7 +57,32 @@ internal fun FilterEditorFields(draft: ContentFilterDraft) {
             res.getString(L.ui_separate_exceptions_with_commas_or),
             style = MaterialTheme.typography.bodySmall,
         )
+        FilterPointHiding(draft)
     }
+}
+
+/** Внизу редактора: правило не скрывает пост, а вырезает из него найденное; «Все условия» для этого не годится. */
+@Composable
+private fun FilterPointHiding(draft: ContentFilterDraft) {
+    val res = LocalResources.current
+
+    Row(
+        Modifier
+            .fillMaxWidth()
+            .heightIn(min = 48.dp)
+            .testTag("filter-point-hiding")
+            .toggleable(draft.pointHiding, role = Role.Switch) { draft.pointHiding = it },
+        horizontalArrangement = Arrangement.SpaceBetween,
+        verticalAlignment = Alignment.CenterVertically,
+    ) {
+        Text(res.getString(L.ui_point_hiding), Modifier.weight(1f), style = MaterialTheme.typography.bodyLarge)
+        CompactSwitch(
+            checked = draft.pointHiding,
+            modifier = Modifier.offset(x = SWITCH_TRACK_FIELD),
+            onCheckedChange = { draft.pointHiding = it },
+        )
+    }
+    Text(res.getString(L.ui_point_hiding_hint), style = MaterialTheme.typography.bodySmall)
 }
 
 /** Отдельной строкой под тремя обычными режимами: четыре подписи в один ряд не помещаются. */

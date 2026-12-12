@@ -3,4 +3,7 @@
     <cache-path
         name="media_clipboard"
         path="media_clipboard/" />
+    <files-path
+        name="crash_reports"
+        path="crash-reports/" />
 </paths>

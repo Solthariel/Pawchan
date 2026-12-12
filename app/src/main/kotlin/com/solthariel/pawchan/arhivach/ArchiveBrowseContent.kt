@@ -235,10 +235,8 @@ internal fun ArchivePostBody(
 ) {
     val preferences = LocalPostDisplayPreferences.current
     var expanded by rememberSaveable(card.ordinal, card.post.number) { mutableStateOf(false) }
-    var limited by rememberSaveable(card.ordinal, card.post.number, preferences.collapseLines) {
-        mutableStateOf(false)
-    }
-    val maxLines = postCollapseMaxLines(card.ordinal == 1, expanded, preferences.collapseLines)
+    var limited by rememberSaveable(card.ordinal, card.post.number) { mutableStateOf(false) }
+    val maxLines = postCollapseMaxLines(card.ordinal == 1, expanded)
     if (card.subject != null || card.document.plainText.isNotBlank()) {
         PostTextContent(card.subject, null, preferences.textSize) {
             if (card.document.plainText.isNotBlank()) {

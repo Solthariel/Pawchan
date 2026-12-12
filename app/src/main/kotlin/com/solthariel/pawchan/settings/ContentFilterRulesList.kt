@@ -13,8 +13,10 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.unit.dp
 import com.solthariel.pawchan.core.ui.FAST_SCROLL_CONTENT_INSET
 import com.solthariel.pawchan.core.ui.LocalBottomOverlayInset
+import com.solthariel.pawchan.core.ui.UiSpacing
 import com.solthariel.pawchan.domain.filter.ContentFilterRule
 import com.solthariel.pawchan.domain.filter.ContentFilterStatistics
+import com.solthariel.pawchan.library.RowPicker
 
 @Composable
 internal fun ContentFilterRulesList(
@@ -22,9 +24,10 @@ internal fun ContentFilterRulesList(
     statistics: ContentFilterStatistics,
     emptyMessage: String,
     modifier: Modifier,
-    setEnabled: ((String, Boolean) -> Unit)? = null,
+    controls: ContentFilterRowControls = ContentFilterRowControls(),
     edit: (String) -> Unit,
 ) {
+    val picker = controls.picker
     Column(
         modifier
             .fillMaxWidth()
@@ -34,7 +37,7 @@ internal fun ContentFilterRulesList(
                 bottom = LocalBottomOverlayInset.current + 8.dp,
             ),
     ) {
-        SettingsGroupFrame(horizontalInset = FAST_SCROLL_CONTENT_INSET) {
+        SettingsGroupFrame(Modifier.padding(top = UiSpacing.medium), horizontalInset = FAST_SCROLL_CONTENT_INSET) {
             if (rules.isEmpty()) {
                 Text(
                     emptyMessage,
@@ -46,9 +49,18 @@ internal fun ContentFilterRulesList(
                 if (index > 0) HorizontalDivider(Modifier.padding(horizontal = 16.dp))
                 val count =
                     statistics.rules[rule.id].orZeroWhenAvailable(statistics.available && !statistics.storageFailure)
-                val toggle = setEnabled?.let { change -> { enabled: Boolean -> change(rule.id, enabled) } }
-                ContentFilterRuleRow(rule, count, toggle) { edit(rule.id) }
+                val toggle = controls.setEnabled?.let { change -> { enabled: Boolean -> change(rule.id, enabled) } }
+                val selected = picker?.let { rule.id in it.keys }
+                ContentFilterRuleRow(rule, count, toggle, selected) {
+                    if (picker != null) picker.toggle(rule.id) else edit(rule.id)
+                }
             }
         }
     }
 }
+
+/** Что строкам доступно кроме открытия: флажок включения и режим «Выделить» ([picker] не null). */
+internal data class ContentFilterRowControls(
+    val setEnabled: ((String, Boolean) -> Unit)? = null,
+    val picker: RowPicker<String>? = null,
+)

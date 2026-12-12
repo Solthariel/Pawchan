@@ -54,7 +54,6 @@ internal fun ThreadScreen(
         ) {
             CompositionLocalProvider(
                 LocalAddContentFilter provides host.contentFilterTools?.add,
-                LocalEditContentFilter provides host.contentFilterTools?.edit,
                 LocalThreadUnreadIndicator provides host.unread,
                 LocalThreadArchive provides host.archive,
                 LocalVocarooPlayer provides vocaroo,

@@ -19,10 +19,12 @@ import com.solthariel.pawchan.data.preferences.DataStoreSettingsRepository
 import com.solthariel.pawchan.data.preferences.PreferencesRecentBoardsRepository
 import com.solthariel.pawchan.domain.filter.ContentFilterStatisticsRepository
 import com.solthariel.pawchan.domain.library.ThreadLibraryRepository
+import com.solthariel.pawchan.domain.model.ThreadAddress
 import com.solthariel.pawchan.domain.postpreferences.PostPreferencesRepository
 import com.solthariel.pawchan.domain.watch.ThreadWatchRepository
 import com.solthariel.pawchan.workspace.ReplyNotificationSync
 import com.solthariel.pawchan.workspace.WorkspaceController
+import com.solthariel.pawchan.workspace.favoriteAddresses
 import java.io.File
 
 internal class AppStorageViewModel private constructor(
@@ -42,6 +44,9 @@ internal class AppStorageViewModel private constructor(
         )
     private val archiveDirectory = requireNotNull(draftsDirectory.parentFile)
     private var archiveController: ArchiveController? = null
+
+    /** Избранные адреса; null, если библиотека не прочиталась. */
+    suspend fun favoriteAddresses(): Set<ThreadAddress>? = library.favoriteAddresses()
 
     fun archives(loaders: MediaLoaders): ArchiveController =
         archiveController ?: ArchiveController(

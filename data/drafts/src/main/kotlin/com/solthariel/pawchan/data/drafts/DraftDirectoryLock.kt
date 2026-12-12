@@ -35,8 +35,13 @@ private suspend fun acquireDraftLock(channel: FileChannel): FileLock {
         if (lock != null) return lock
         delay(LOCK_RETRY_MILLIS)
     }
-    throw IOException("Draft cache is busy; try again", contention)
+    throw DraftLockBusyException(contention)
 }
+
+/** Каталог занят другим владельцем дольше одной попытки захвата. */
+internal class DraftLockBusyException(
+    cause: Throwable?,
+) : IOException("Draft cache is busy; try again", cause)
 
 private const val LOCK_ATTEMPTS = 80
 private const val LOCK_RETRY_MILLIS = 25L

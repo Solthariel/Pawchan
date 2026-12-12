@@ -203,7 +203,7 @@ class ReplyComposerController internal constructor(
             automaticSageOnly = false
             mutableState.value =
                 current.copy(
-                    draft = ComposerDraftState(resetId = current.draft.resetId + 1),
+                    draft = current.draft.cleared(),
                     failure = rateLimit.activeFailure() ?: submission.activeFailure() ?: ComposerFailureState(),
                 )
             uploadPreparation.update(emptyList())
@@ -329,6 +329,12 @@ class ReplyComposerController internal constructor(
             loadCaptcha(error, reason)
         }
     }
+}
+
+/** Чистая форма, но отметка «автоприкрепление уже предлагало» остаётся: стёртое не возвращается само. */
+private fun ComposerDraftState.cleared(): ComposerDraftState {
+    val fresh = ComposerDraftState(resetId = resetId + 1)
+    return if (autoAttachOffered) fresh.withAutoAttachOffered() else fresh
 }
 
 private fun ComposerDraftState.forReplyStorage(automaticSageOnly: Boolean): ComposerDraftState {

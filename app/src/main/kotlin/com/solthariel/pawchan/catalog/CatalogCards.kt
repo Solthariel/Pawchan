@@ -135,12 +135,7 @@ internal fun CatalogThreadUi.toThreadListCardUi(
         status = ThreadListStatusUi(pinned, closed, endless),
         ageText = age.text,
         showEmptyPreview = true,
-        hiddenText =
-            if (hidden) {
-                flags.autoHide?.let { "Автоскрытие: ${it.label}" } ?: "Скрытый тред #$id"
-            } else {
-                null
-            },
+        hiddenText = if (hidden) "Скрытый тред #$id" else null,
     )
 
 private const val CATALOG_CARD_GAP = 6

@@ -18,6 +18,7 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import com.solthariel.pawchan.core.ui.AppDialogStyle
 import com.solthariel.pawchan.core.ui.DialogActions
@@ -47,7 +48,12 @@ internal fun AttachmentRenameDialog(
                 Modifier.padding(AppDialogStyle.contentPadding),
                 horizontalAlignment = Alignment.CenterHorizontally,
             ) {
-                Text(stringResource(R.string.attachment_filename_title), style = MaterialTheme.typography.titleLarge)
+                Text(
+                    stringResource(R.string.attachment_filename_title),
+                    Modifier.fillMaxWidth(),
+                    textAlign = TextAlign.Center,
+                    style = MaterialTheme.typography.titleLarge,
+                )
                 Spacer(Modifier.height(AppDialogStyle.titleBottomSpacing))
                 AttachmentRenameControls(draft, enabled, onDone = save) { draft = it }
                 DialogActions(

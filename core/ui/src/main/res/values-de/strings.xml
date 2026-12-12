@@ -21,7 +21,7 @@
     <string name="core_ui_archive_lost">Archiver: Thread als verloren markiert</string>
     <string name="core_ui_archive_queued">Archiver: Thread wartet auf Verarbeitung</string>
     <string name="core_ui_archive_other">Ein anderer Archiver-Status</string>
-    <string name="core_ui_copied">Kopiert</string>
+    <string name="core_ui_copied">In die Zwischenablage kopiert.</string>
     <string name="ui_enter_jpeg_quality">JPEG-Qualität eingeben</string>
     <string name="ui_value">Wert</string>
     <string name="ui_quality">Qualität</string>
@@ -33,4 +33,5 @@
     <string name="ui_expand">Ausklappen</string>
     <string name="ui_collapsed">Eingeklappt</string>
     <string name="ui_removed">Entfernt</string>
+    <string name="core_ui_interface_scale">Anzeigegröße: %1$d%%</string>
 </resources>

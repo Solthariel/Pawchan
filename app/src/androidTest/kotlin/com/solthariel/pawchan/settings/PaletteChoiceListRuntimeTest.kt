@@ -11,13 +11,11 @@ import androidx.compose.ui.test.assertIsSelected
 import androidx.compose.ui.test.isSelectable
 import androidx.compose.ui.test.isSelected
 import androidx.compose.ui.test.junit4.v2.createComposeRule
-import androidx.compose.ui.test.onAllNodesWithTag
 import androidx.compose.ui.test.performClick
 import androidx.compose.ui.test.performScrollTo
 import com.solthariel.pawchan.domain.settings.ThemeColors
 import com.solthariel.pawchan.domain.settings.ThemePalette
 import org.junit.Assert.assertEquals
-import org.junit.Assert.assertTrue
 import org.junit.Rule
 import org.junit.Test
 
@@ -48,15 +46,12 @@ class PaletteChoiceListRuntimeTest {
         compose.onAllNodes(isSelectable())[available.indexOf(ThemePalette.BURGUNDY)].assertIsSelected()
     }
 
-    @Test fun everyPairOfPalettesIsSeparatedByAHorizontalDivider() {
+    @Test fun thePalettesAreNotSeparatedByDividers() {
         show(ThemePalette.TEAL)
-        val dividers = compose.onAllNodesWithTag(PALETTE_DIVIDER_TAG)
-        dividers.assertCountEquals(available.size - 1)
         val firstRow = compose.onAllNodes(isSelectable())[0].fetchSemanticsNode().boundsInRoot
         val secondRow = compose.onAllNodes(isSelectable())[1].fetchSemanticsNode().boundsInRoot
-        val firstDivider = dividers[0].fetchSemanticsNode().boundsInRoot
-        assertTrue(firstDivider.top >= firstRow.bottom - 1f)
-        assertTrue(firstDivider.bottom <= secondRow.top + 1f)
+        // Строки идут вплотную: линии между ними (она занимала бы целый dp) нет.
+        assertEquals(firstRow.bottom, secondRow.top, 1f)
     }
 
     private fun show(palette: ThemePalette) {

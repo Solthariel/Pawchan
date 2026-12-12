@@ -125,6 +125,79 @@ class ThreadCompactDialogsUiTest {
     }
 
     @Test
+    fun failedPreviewKeepsOpenThreadBesideRetry() {
+        val address = defaultThreadAddress(10)
+        var opened: Pair<ThreadAddress, Long>? = null
+        var retried = 0
+        compose.setContent {
+            ThreadTestTheme(ThemePreference.DARK) {
+                PostPreviewWindow(
+                    PostPreviewState(failure = "Ошибка загрузки"),
+                    PostPreviewTarget(address, 11),
+                    rememberPreviewPresentation(),
+                    PostPreviewBindings({}, {}, {}, {}, {}, onOpenThread = { thread, post -> opened = thread to post }),
+                    { retried++ },
+                    {},
+                )
+            }
+        }
+        compose.onNodeWithText("Повторить").assertIsDisplayed()
+        compose.onNodeWithText("Открыть тред").performClick()
+        compose.runOnIdle {
+            assertEquals(address to 11L, opened)
+            assertEquals(0, retried)
+        }
+    }
+
+    @Test
+    fun failedPreviewOfALocalPostHasNoOpenThread() {
+        compose.setContent {
+            ThreadTestTheme(ThemePreference.DARK) {
+                PostPreviewWindow(
+                    PostPreviewState(failure = "Ошибка загрузки"),
+                    PostPreviewTarget(null, 1),
+                    rememberPreviewPresentation(),
+                    PostPreviewBindings({}, {}, {}, {}, {}),
+                    {},
+                    {},
+                )
+            }
+        }
+        compose.onNodeWithText("Повторить").assertIsDisplayed()
+        compose.onNodeWithText("Открыть тред").assertDoesNotExist()
+    }
+
+    @Test
+    fun deletedPostPreviewOffersTheThreadItBelongedTo() {
+        val address = defaultThreadAddress(10)
+        val content =
+            ThreadUiState
+                .Content(
+                    10,
+                    null,
+                    emptyList(),
+                    ThreadContentFlags(false),
+                    ThreadContentPresentation(false),
+                    ThreadContentStatistics(),
+                ).withPostNavigation()
+        var opened = 0
+        compose.setContent {
+            ThreadTestTheme(ThemePreference.DARK) {
+                PostPreviewWindow(
+                    PostPreviewState(content, emptyList()),
+                    PostPreviewTarget(address, 11),
+                    rememberPreviewPresentation(),
+                    PostPreviewBindings({}, {}, {}, {}, {}, onOpenThread = { _, _ -> opened++ }),
+                    {},
+                    {},
+                )
+            }
+        }
+        compose.onNodeWithText("Открыть тред").performClick()
+        compose.runOnIdle { assertEquals(1, opened) }
+    }
+
+    @Test
     fun actualFlatPreviewHasDividersOnlyBetweenPosts() {
         val first = previewPost(2, "Первый ответ")
         val second = previewPost(3, "Второй ответ")

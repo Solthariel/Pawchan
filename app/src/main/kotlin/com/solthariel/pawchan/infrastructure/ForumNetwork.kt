@@ -9,8 +9,10 @@ import com.solthariel.pawchan.data.network.DvachThreadApi
 import com.solthariel.pawchan.data.network.FourChanReadApi
 import com.solthariel.pawchan.data.network.proxy.proxyRouter
 import com.solthariel.pawchan.domain.model.SiteId
+import com.solthariel.pawchan.domain.search.ThreadTextIndex
 import com.solthariel.pawchan.domain.thread.MissingAwareThreadRepository
 import com.solthariel.pawchan.domain.thread.ThreadDeletionStore
+import com.solthariel.pawchan.domain.thread.ThreadRepository
 import com.solthariel.pawchan.infrastructure.sites.CachedBoardDirectory
 import com.solthariel.pawchan.infrastructure.sites.ForumBoardSource
 import com.solthariel.pawchan.infrastructure.sites.ForumCapabilities
@@ -19,6 +21,9 @@ import com.solthariel.pawchan.infrastructure.sites.SiteBoardDetailsRouter
 import com.solthariel.pawchan.infrastructure.sites.SiteBoardDirectory
 import com.solthariel.pawchan.infrastructure.sites.SiteCatalogRouter
 import com.solthariel.pawchan.infrastructure.sites.SiteThreadRouter
+import kotlinx.coroutines.CoroutineScope
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.SupervisorJob
 import okhttp3.OkHttpClient
 import java.io.File
 
@@ -35,6 +40,7 @@ internal class ForumNetwork(
             cookies: AndroidCookieJar,
             deleted: ThreadDeletionStore,
             directoryCache: File,
+            index: ThreadTextIndex,
         ): ForumNetwork {
             val primary = requireNotNull(SiteId.parse("dvach"))
             val secondary = requireNotNull(SiteId.parse("4chan"))
@@ -82,11 +88,7 @@ internal class ForumNetwork(
                         SiteCatalogRouter(
                             mapOf(primary to DvachCatalogApi.create(client, directory), secondary to fourChan),
                         ),
-                    thread =
-                        MissingAwareThreadRepository(
-                            SiteThreadRouter(mapOf(primary to thread, secondary to fourChan)),
-                            deleted,
-                        ),
+                    thread = indexedThreads(mapOf(primary to thread, secondary to fourChan), deleted, index),
                     posting = DvachPostingApi.create(client),
                     votes = thread,
                 )
@@ -94,3 +96,15 @@ internal class ForumNetwork(
         }
     }
 }
+
+/** Threads of every site, with the "gone for good" memory and the offline text index on top. */
+private fun indexedThreads(
+    routes: Map<SiteId, ThreadRepository>,
+    deleted: ThreadDeletionStore,
+    index: ThreadTextIndex,
+): ThreadRepository =
+    IndexingThreadRepository(
+        MissingAwareThreadRepository(SiteThreadRouter(routes), deleted),
+        index,
+        CoroutineScope(SupervisorJob() + Dispatchers.IO),
+    )

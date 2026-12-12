@@ -20,6 +20,23 @@ class SettingsStandardTest {
         assertFalse(items.any { it.title == "Ограничения Android" })
     }
 
+    @Test fun everyCheckIsAdjustableAndOneSettingDoesNotOverwriteAnother() {
+        var saved = AppSettings()
+        val items = automationGroups(saved) { transform -> saved = transform(saved) }.flatMap { it.items }
+        val master = items.filterIsInstance<SettingsItem.Toggle>().single { it.title == "Проверять в фоне" }
+        val live = items.filterIsInstance<SettingsItem.Choice>().single { it.title == "Проверять ответы и копии" }
+        val interval = items.filterIsInstance<SettingsItem.Choice>().single { it.title == "Интервал проверки" }
+        assertTrue(master.checked)
+        assertEquals(listOf("5 минут", "15 минут", "30 минут", "60 минут"), live.options)
+        master.onChange(false)
+        live.onSelect(3)
+        interval.onSelect(2)
+        val background = saved.behavior.client.automation.background
+        assertEquals(false, background.enabled)
+        assertEquals(60, background.liveMinutes)
+        assertEquals(60, background.minutes)
+    }
+
     @Test fun notificationRecoveryUsesTheAvailableSystemAction() {
         assertEquals(NotificationAccessAction.NONE, notificationAccessAction(33, true, true, false))
         assertEquals(NotificationAccessAction.REQUEST, notificationAccessAction(33, false, false, true))

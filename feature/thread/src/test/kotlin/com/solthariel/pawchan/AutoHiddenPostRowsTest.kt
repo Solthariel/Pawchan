@@ -16,6 +16,7 @@ import com.solthariel.pawchan.thread.ThreadUiState
 import com.solthariel.pawchan.thread.filteredContent
 import com.solthariel.pawchan.thread.localPostPreview
 import com.solthariel.pawchan.thread.retainPreview
+import com.solthariel.pawchan.thread.threadMenuStatistics
 import com.solthariel.pawchan.thread.withPreviewFilters
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
@@ -129,6 +130,23 @@ class AutoHiddenPostRowsTest {
         assertEquals(listOf(false, false, true), revealed.posts.map { it.metadata.hidden })
         assertTrue(rules.single().enabled)
     }
+
+    @Test
+    fun hiddenPostsRowIsAlwaysPresentAndCountsManualAndAutomaticHidesOnce() {
+        assertEquals("0", threadMenuStatistics(content(reply(2, "оставить"))).hidden)
+        val raw = content(reply(2, "скрыть"), manuallyHidden(reply(3, "оставить")))
+        // Автоматически скрытый пост убран из ленты (omitted), ручной остаётся карточкой.
+        assertEquals("2", threadMenuStatistics(raw.rows(false)).hidden)
+        // Автоматически скрытый пост показан карточкой: один пост не считается дважды.
+        assertEquals("2", threadMenuStatistics(raw.rows(true)).hidden)
+        // Пост, скрытый вручную и совпавший с правилом, остаётся одним скрытым постом.
+        val both = content(manuallyHidden(reply(4, "скрыть")))
+        assertEquals("1", threadMenuStatistics(both.rows(false)).hidden)
+        assertEquals("1", threadMenuStatistics(both.rows(true)).hidden)
+    }
+
+    private fun manuallyHidden(post: ThreadPostUi): ThreadPostUi =
+        post.copy(metadata = post.metadata.copy(visibility = ThreadPostVisibility(true)))
 
     private fun ThreadUiState.Content.rows(show: Boolean): ThreadUiState.Content =
         filteredContent(rules, showHiddenPosts = show) as ThreadUiState.Content

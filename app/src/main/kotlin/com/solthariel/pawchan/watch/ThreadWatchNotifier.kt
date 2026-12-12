@@ -2,7 +2,6 @@ package com.solthariel.pawchan.watch
 
 import android.Manifest
 import android.app.Notification
-import android.app.NotificationChannel
 import android.app.NotificationManager
 import android.app.PendingIntent
 import android.content.Context
@@ -65,6 +64,7 @@ internal class ThreadWatchNotifier(
                     },
                 ).setGroup(GROUP_KEY)
                 .setAutoCancel(!replies)
+                .setOnlyAlertOnce(true)
                 .setContentIntent(threadPendingIntent(subscription))
                 .build()
         NotificationManagerCompat
@@ -155,29 +155,10 @@ internal class ThreadWatchNotifier(
     }
 
     companion object {
-        private const val REPLIES_CHANNEL = "thread-replies"
-        private const val CHANNEL_ID = "thread-watch"
+        private const val REPLIES_CHANNEL = ThreadWatchChannels.REPLIES
+        private const val CHANNEL_ID = ThreadWatchChannels.POSTS
         private const val GROUP_KEY = "thread-watch"
 
-        fun createChannel(context: Context) {
-            val channel =
-                NotificationChannel(
-                    CHANNEL_ID,
-                    context.getString(R.string.watcher_channel_name),
-                    NotificationManager.IMPORTANCE_DEFAULT,
-                ).apply {
-                    description = context.getString(R.string.watcher_channel_description)
-                }
-            context.getSystemService<NotificationManager>()?.apply {
-                createNotificationChannel(channel)
-                createNotificationChannel(
-                    NotificationChannel(
-                        REPLIES_CHANNEL,
-                        context.getString(PlatformStrings.platform_replies_to_your_posts),
-                        NotificationManager.IMPORTANCE_DEFAULT,
-                    ),
-                )
-            }
-        }
+        fun createChannel(context: Context) = ThreadWatchChannels.create(context)
     }
 }

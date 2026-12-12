@@ -49,6 +49,7 @@ internal fun decodePostingRules(
                     sage = metadata.flag("enable_sage") ?: true,
                     tags = metadata.containsKey("tags"),
                     attachmentSpoilers = true,
+                    monkey = board.board.value == MONKEY_FREE_BOARD,
                 ),
             extensions = extensions + if ("jpg" in extensions) setOf("jpeg") else emptySet(),
         ),
@@ -56,3 +57,6 @@ internal fun decodePostingRules(
 }
 
 private const val BYTES_PER_KIBIBYTE = 1024
+
+/** Бот @monkey на 2ch бесплатен только в /b/; на остальных досках он требует пасскод. */
+private const val MONKEY_FREE_BOARD = "b"

@@ -2,6 +2,7 @@ package com.solthariel.pawchan.data.preferences
 
 import androidx.datastore.preferences.core.PreferenceDataStoreFactory
 import androidx.datastore.preferences.core.booleanPreferencesKey
+import androidx.datastore.preferences.core.intPreferencesKey
 import androidx.datastore.preferences.core.mutablePreferencesOf
 import com.solthariel.pawchan.domain.filter.ContentFilterConditionSpec
 import com.solthariel.pawchan.domain.filter.ContentFilterRule
@@ -31,6 +32,14 @@ class AppSettingsStoreTest {
         assertEquals(false, behavior.showHiddenThreads)
         assertEquals(true, behavior.showHiddenPosts)
         assertEquals(false, behavior.hideSagePosts)
+    }
+
+    @Test
+    fun theRemovedCollapseKeyIsErasedOnTheNextWrite() {
+        val old = mutablePreferencesOf(intPreferencesKey("app_collapse_lines") to 25)
+        assertEquals(true, old.contains(LEGACY_COLLAPSE_LINES))
+        old.write(old.toAppSettings())
+        assertEquals(false, old.contains(LEGACY_COLLAPSE_LINES))
     }
 
     @Test
@@ -73,7 +82,6 @@ class AppSettingsStoreTest {
                 AppSettings(
                     hideStickers = true,
                     hideMonkeyReplies = true,
-                    collapseLines = AppSettings.NO_COLLAPSE,
                     behavior =
                         AppBehavior(
                             postCountEnabled = false,

@@ -17,7 +17,7 @@ fun CompactSlider(
     label: String? = null,
 ) {
     Slider(
-        modifier = Modifier.semantics { if (label != null) contentDescription = label },
+        modifier = Modifier.sliderTrackOnEdges().semantics { if (label != null) contentDescription = label },
         value = value,
         onValueChange = onValueChange,
         valueRange = valueRange,

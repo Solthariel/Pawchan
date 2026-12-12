@@ -28,6 +28,7 @@ internal class ContentFilterDraft(
     )
     var exceptions by mutableStateOf(rule.options.exceptions.joinToString("\n"))
     var postScope by mutableStateOf(rule.targets.postScope())
+    var pointHiding by mutableStateOf(rule.options.pointHiding)
 
     fun rule(base: ContentFilterRule): ContentFilterRule =
         base.copy(
@@ -44,10 +45,11 @@ internal class ContentFilterDraft(
                 ContentFilterOptions(
                     exceptions = exceptions.lines().map(String::trim).filter(String::isNotEmpty),
                     textMatch = FilterTextMatch(FilterBoundary.valueOf(boundary)),
+                    pointHiding = pointHiding,
                 ),
         )
 
-    fun snapshot(): List<Any> = listOf(enabled, mode, text, boards, threadIds, boundary, exceptions, postScope)
+    fun snapshot() = listOf<Any>(enabled, mode, text, boards, threadIds, boundary, exceptions, postScope, pointHiding)
 
     fun inputError(): String? =
         when {
@@ -87,6 +89,7 @@ internal class ContentFilterDraft(
                         it.boundary,
                         it.exceptions,
                         it.postScope,
+                        it.pointHiding,
                     )
                 },
                 restore = { values ->
@@ -103,6 +106,7 @@ internal class ContentFilterDraft(
                             boundary = fields.next() as String
                             exceptions = fields.next() as String
                             postScope = fields.next() as String
+                            pointHiding = fields.next() as Boolean
                         }
                     }
                 },
@@ -110,4 +114,4 @@ internal class ContentFilterDraft(
     }
 }
 
-private const val DRAFT_STATE_FIELDS = 9
+private const val DRAFT_STATE_FIELDS = 10

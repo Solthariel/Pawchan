@@ -2,11 +2,9 @@ package com.solthariel.pawchan.composer
 
 import androidx.compose.foundation.gestures.detectTapGestures
 import androidx.compose.foundation.layout.Box
-import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
-import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.statusBarsPadding
 import androidx.compose.foundation.layout.widthIn
@@ -15,7 +13,6 @@ import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
 import androidx.compose.runtime.Composable
-import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.platform.testTag
@@ -24,7 +21,8 @@ import androidx.compose.ui.window.DialogProperties
 import com.solthariel.pawchan.core.ui.AppDialogStyle
 import com.solthariel.pawchan.core.ui.KeepWindowBounds
 import com.solthariel.pawchan.core.ui.ModalWindow
-import com.solthariel.pawchan.core.ui.focusedWindowBottomPadding
+import com.solthariel.pawchan.core.ui.focusedWindowKeyboardInset
+import com.solthariel.pawchan.core.ui.focusedWindowNavigationPadding
 import com.solthariel.pawchan.core.ui.modalLayerSurface
 
 @Composable
@@ -39,19 +37,18 @@ internal fun ComposerModal(
         KeepWindowBounds()
         Box(Modifier.fillMaxSize()) {
             Box(Modifier.matchParentSize().pointerInput(onDismiss) { detectTapGestures { onDismiss() } })
-            BoxWithConstraints(
+            Box(
                 Modifier
                     .fillMaxSize()
                     .statusBarsPadding()
-                    .focusedWindowBottomPadding()
-                    .padding(16.dp),
-                contentAlignment = Alignment.Center,
+                    .focusedWindowNavigationPadding()
+                    .padding(AppDialogStyle.screenPadding),
             ) {
                 Surface(
                     Modifier
-                        .widthIn(max = 480.dp)
+                        .centeredAboveKeyboard(focusedWindowKeyboardInset())
+                        .widthIn(max = AppDialogStyle.maxWidth)
                         .fillMaxWidth()
-                        .heightIn(max = maxHeight)
                         .testTag("composer-modal-surface")
                         .modalLayerSurface(AppDialogStyle.shape),
                     shape = AppDialogStyle.shape,

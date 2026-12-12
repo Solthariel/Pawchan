@@ -14,6 +14,7 @@ internal suspend fun checkWorkspaceArchives(
     context: Context,
     live: ThreadRepository,
     client: OkHttpClient,
+    everyMinutes: Int = 0,
 ): Boolean {
     val workspace = FileWorkspaceRepository(File(context.filesDir, "workspace"))
     val external =
@@ -26,9 +27,14 @@ internal suspend fun checkWorkspaceArchives(
                 .build(),
         )
     return try {
+        val now = System.currentTimeMillis()
+        val due = copiesDue(now, ArchiveUpdatePreference.lastChecked(context), everyMinutes)
+        // Не пора: копии не трогаем, проход считается успешным, ответы и избранное проверяются как обычно.
         val success =
-            !ArchiveUpdatePreference.enabled(context) ||
-                ArchiveSynchronizer(workspace, live, external, System::currentTimeMillis).run()
+            !ArchiveUpdatePreference.enabled(context) || !due ||
+                ArchiveSynchronizer(workspace, live, external, System::currentTimeMillis).run().also { done ->
+                    if (done) ArchiveUpdatePreference.markChecked(context, now)
+                }
         ArchiveWorkScheduler.enqueue(context)
         success
     } catch (_: IOException) {

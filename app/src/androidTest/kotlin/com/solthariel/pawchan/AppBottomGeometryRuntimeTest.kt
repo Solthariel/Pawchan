@@ -57,9 +57,10 @@ class AppBottomGeometryRuntimeTest(
         }
         val original = targetBounds()
         val parent = compose.onNodeWithTag("workspace").fetchSemanticsNode().boundsInRoot
-        val usableWidth = parent.width - edgeWidth
+        // The five buttons are centred on the screen: the scrollbar edge is reserved on both sides of the row.
+        val usableWidth = parent.width - 2 * edgeWidth
         original.forEachIndexed { index, bounds ->
-            assertEquals(parent.left + usableWidth * (index + 0.5f) / 5f, bounds.center.x, 1f)
+            assertEquals(parent.left + edgeWidth + usableWidth * (index + 0.5f) / 5f, bounds.center.x, 1f)
         }
         listOf(
             AppBottomDestination.THREADS,

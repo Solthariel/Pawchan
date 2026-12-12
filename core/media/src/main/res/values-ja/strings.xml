@@ -33,7 +33,6 @@
     <string name="gallery_copy_links">リンクをコピー</string>
     <string name="gallery_favorite">お気に入りへ</string>
     <string name="gallery_unfavorite">削除</string>
-    <string name="gallery_links_copied">リンクをコピーしました</string>
     <string name="gallery_favorited">お気に入りに追加しました</string>
     <string name="gallery_open_file">ファイルを開く</string>
     <string name="media_refresh">ファイルを更新</string>

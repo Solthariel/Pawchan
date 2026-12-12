@@ -21,7 +21,7 @@
     <string name="core_ui_archive_lost">Archiwizator: wątek oznaczono jako utracony</string>
     <string name="core_ui_archive_queued">Archiwizator: wątek oczekuje na przetworzenie</string>
     <string name="core_ui_archive_other">Inny status Archiwizatora</string>
-    <string name="core_ui_copied">Skopiowano</string>
+    <string name="core_ui_copied">Skopiowano do schowka.</string>
     <string name="ui_enter_jpeg_quality">Wpisz jakość JPEG</string>
     <string name="ui_value">Wartość</string>
     <string name="ui_quality">Jakość</string>
@@ -33,4 +33,5 @@
     <string name="ui_expand">Rozwiń</string>
     <string name="ui_collapsed">Zwinięte</string>
     <string name="ui_removed">Usunięto</string>
+    <string name="core_ui_interface_scale">Skala interfejsu: %1$d%%</string>
 </resources>

@@ -1,6 +1,7 @@
 package com.solthariel.pawchan.infrastructure.vocaroo
 
 import android.util.Log
+import com.solthariel.pawchan.diagnostics.DiagnosticMask
 import com.solthariel.pawchan.thread.vocaroo.VocarooRequest
 import okhttp3.Call
 import okhttp3.Connection
@@ -30,7 +31,8 @@ internal class VocarooEventLog(
             stageStarted = System.nanoTime()
         }
 
-    override fun callStart(call: Call) = info("$label start ${call.request().url}")
+    // Только сайт: полный адрес записи в журнал не пишется (журналом можно поделиться из настроек).
+    override fun callStart(call: Call) = info("$label start ${call.request().url.host}")
 
     override fun dnsStart(
         call: Call,
@@ -93,7 +95,7 @@ internal class VocarooEventLog(
         ioe: IOException,
     ) {
         val address = server?.address?.hostAddress
-        val reason = "${ioe.javaClass.simpleName}: ${ioe.message}"
+        val reason = "${ioe.javaClass.simpleName}: ${DiagnosticMask.message(ioe.message)}"
         warn("$label failed at $stage after ${elapsedMillis(started)}ms server=$address: $reason")
     }
 

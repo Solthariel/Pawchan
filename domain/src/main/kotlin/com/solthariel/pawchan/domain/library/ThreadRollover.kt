@@ -58,6 +58,7 @@ private fun BoardPost.rolloverTargetsIncludingOlder(current: ThreadAddress): Set
             when (val link = run.link) {
                 is PostLink.Reference -> link.thread
                 is PostLink.External -> externalThread(link.url.value, current)
+                is PostLink.Web -> null
                 null -> null
             }
         }.filter { it.board == current.board }

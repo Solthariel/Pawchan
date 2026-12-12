@@ -15,23 +15,24 @@ import org.junit.Test
 class AppMenuTitleRuntimeTest {
     @get:Rule val compose = createComposeRule()
 
-    @Test fun titleStartsAtTheLeftLikeTheMenuIcons() {
+    @Test fun titleIsCenteredBetweenEqualFields() {
         show("ММА #1942")
         val layout = layout()
         assertEquals(1, layout.lineCount)
-        assertEquals("Text must start at the left edge", 0f, layout.getLineLeft(0), TOLERANCE)
+        assertCentered(layout, 0)
         val button = compose.onNode(hasClickAction()).fetchSemanticsNode().boundsInRoot
         val title = compose.onNodeWithTag(APP_MENU_TITLE_TAG).fetchSemanticsNode().boundsInRoot
         val expected = with(compose.density) { APP_MENU_TITLE_START.toPx() }
         assertEquals(expected, title.left - button.left, TOLERANCE)
+        assertEquals(expected, button.right - title.right, TOLERANCE)
     }
 
-    @Test fun longTitleWrapsToTwoLeftAlignedLinesAndThenEllipsizes() {
+    @Test fun longTitleWrapsToTwoCenteredLinesAndThenEllipsizes() {
         show(LONG_TITLE)
         val layout = layout()
         assertEquals(2, layout.lineCount)
         assertTrue("Last line must be shortened", layout.isLineEllipsized(1))
-        repeat(layout.lineCount) { assertEquals(0f, layout.getLineLeft(it), TOLERANCE) }
+        repeat(layout.lineCount) { assertCentered(layout, it) }
     }
 
     @Test fun fileNameKeepsToOneLineWhenAskedTo() {
@@ -53,6 +54,14 @@ class AppMenuTitleRuntimeTest {
                 }
             }
         }
+    }
+
+    private fun assertCentered(
+        layout: TextLayoutResult,
+        line: Int,
+    ) {
+        val middle = (layout.getLineLeft(line) + layout.getLineRight(line)) / 2f
+        assertEquals("Title line $line must be centered", layout.size.width / 2f, middle, TOLERANCE)
     }
 
     private fun layout(): TextLayoutResult {

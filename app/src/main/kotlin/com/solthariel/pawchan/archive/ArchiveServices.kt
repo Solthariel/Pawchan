@@ -13,7 +13,7 @@ import java.io.File
 
 internal class ArchiveServices(
     directory: File,
-    repository: WorkspaceRepository,
+    private val repository: WorkspaceRepository,
     contentClient: OkHttpClient,
     threadRepository: ThreadRepository,
 ) {
@@ -32,8 +32,7 @@ internal class ArchiveServices(
                 .followSslRedirects(false)
                 .build(),
         )
-    val synchronizer =
-        ArchiveSynchronizer(repository, threadRepository, external, System::currentTimeMillis)
+    val synchronizer = synchronizerFor(threadRepository)
     val media =
         ArchiveMediaStore(
             File(directory, "archive-media"),
@@ -44,4 +43,8 @@ internal class ArchiveServices(
                 .build(),
         )
     val zip = ArchiveZipWriter(media)
+
+    /** Синхронизатор, читающий треды из [live]: один проход проверок делит с остальными один запрос на тред. */
+    fun synchronizerFor(live: ThreadRepository): ArchiveSynchronizer =
+        ArchiveSynchronizer(repository, live, external, System::currentTimeMillis)
 }

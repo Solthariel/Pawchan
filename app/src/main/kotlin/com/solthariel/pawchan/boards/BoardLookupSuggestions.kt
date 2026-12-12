@@ -41,23 +41,7 @@ internal fun BoardLookupSuggestions(
                 .heightIn(max = BOARD_LOOKUP_ROW_HEIGHT * BOARD_LOOKUP_MAX_ROWS)
                 .testTag("board-lookup-results"),
         ) {
-            items(tags, key = { "tag:$it" }) { tag ->
-                Row(
-                    Modifier
-                        .fillMaxWidth()
-                        .height(BOARD_LOOKUP_ROW_HEIGHT)
-                        .clickable(enabled = content.interactive) { selectTag(tag) }
-                        .padding(horizontal = 16.dp),
-                    verticalAlignment = Alignment.CenterVertically,
-                ) {
-                    Text(
-                        tag,
-                        maxLines = 1,
-                        overflow = TextOverflow.Ellipsis,
-                        style = MaterialTheme.typography.bodyMedium,
-                    )
-                }
-            }
+            // Сначала доски, потом теги: ищут обычно доску, тег вторичен.
             items(boards, key = { it.key }) { board ->
                 Row(
                     Modifier
@@ -69,6 +53,23 @@ internal fun BoardLookupSuggestions(
                 ) {
                     Text(
                         board.description,
+                        maxLines = 1,
+                        overflow = TextOverflow.Ellipsis,
+                        style = MaterialTheme.typography.bodyMedium,
+                    )
+                }
+            }
+            items(tags, key = { "tag:$it" }) { tag ->
+                Row(
+                    Modifier
+                        .fillMaxWidth()
+                        .height(BOARD_LOOKUP_ROW_HEIGHT)
+                        .clickable(enabled = content.interactive) { selectTag(tag) }
+                        .padding(horizontal = 16.dp),
+                    verticalAlignment = Alignment.CenterVertically,
+                ) {
+                    Text(
+                        tag,
                         maxLines = 1,
                         overflow = TextOverflow.Ellipsis,
                         style = MaterialTheme.typography.bodyMedium,

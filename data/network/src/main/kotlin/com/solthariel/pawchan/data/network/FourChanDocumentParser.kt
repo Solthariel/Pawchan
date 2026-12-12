@@ -7,7 +7,6 @@ import com.solthariel.pawchan.domain.model.PostId
 import com.solthariel.pawchan.domain.model.PostLink
 import com.solthariel.pawchan.domain.model.PostTextRun
 import com.solthariel.pawchan.domain.model.PostTextStyle
-import com.solthariel.pawchan.domain.model.RemoteUrl
 import com.solthariel.pawchan.domain.model.ThreadAddress
 import com.solthariel.pawchan.domain.model.ThreadId
 import org.jsoup.Jsoup
@@ -17,7 +16,8 @@ import org.jsoup.nodes.TextNode
 
 internal fun parseFourChanDocument(html: String): PostDocument {
     val runs = mutableListOf<PostTextRun>()
-    Jsoup.parseBodyFragment(html).body().childNodes().forEach { node ->
+    // Сервер вставляет <wbr> внутрь длинных адресов: без этого текст рвётся и ссылка не находится.
+    Jsoup.parseBodyFragment(WORD_BREAK.replace(html, "")).body().childNodes().forEach { node ->
         appendFourChanNode(node, emptySet(), null, runs)
     }
     return PostDocument(runs)
@@ -31,7 +31,11 @@ private fun appendFourChanNode(
 ) {
     when (node) {
         is TextNode -> {
-            out += PostTextRun(node.wholeText, styles, link)
+            if (link != null) {
+                out += PostTextRun(node.wholeText, styles, link)
+            } else {
+                PostAutoLinks.append(node.wholeText, styles, out, AutoLinkMode.REQUIRE_BOUNDARY)
+            }
         }
 
         is Element -> {
@@ -77,7 +81,7 @@ private fun fourChanLink(element: Element): PostLink? {
         PostLink.Reference(local)
     } else {
         val normalized = if (href.startsWith("//")) "https:$href" else href
-        crossThreadLink(href) ?: RemoteUrl.parse(normalized)?.let(PostLink::External)
+        crossThreadLink(href) ?: PostAutoLinks.link(normalized)
     }
 }
 
@@ -110,6 +114,7 @@ private fun crossThreadLink(href: String): PostLink.Reference? {
     }
 }
 
+private val WORD_BREAK = Regex("<wbr\\s*/?>", RegexOption.IGNORE_CASE)
 private val FOUR_CHAN_LOCAL = Regex("#p(?<post>[0-9]+)")
 private val FOUR_CHAN_THREAD =
     Regex("(?:https://boards\\.4chan(?:nel)?\\.org)?/(?<board>[a-z0-9]+)/thread/(?<thread>[0-9]+)#p(?<post>[0-9]+)")

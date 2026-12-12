@@ -18,7 +18,8 @@ import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.unit.dp
-import com.solthariel.pawchan.core.ui.AppAlertDialog
+import com.solthariel.pawchan.core.ui.AppAlertDialogWithNeutral
+import com.solthariel.pawchan.core.ui.DialogNeutralButton
 import com.solthariel.pawchan.core.ui.UiIcon
 import com.solthariel.pawchan.core.ui.UiIconKind
 import com.solthariel.pawchan.domain.settings.AppSettings
@@ -83,12 +84,12 @@ internal fun ThreadsTabsDialog(
 ) {
     val res = LocalResources.current
     var draft by remember(layout) { mutableStateOf(layout.normalized()) }
-    AppAlertDialog(
+    AppAlertDialogWithNeutral(
         onDismissRequest = onDismiss,
         title = { Text(res.getString(L.ui_list_display)) },
         text = { ThreadsTabsOrder(draft) { draft = it } },
-        dismissButton = {
-            TextButton(onClick = { draft = NavigationLayout(draft.bottomBar) }) { Text(res.getString(L.ui_reset)) }
+        neutralButton = {
+            DialogNeutralButton({ draft = NavigationLayout(draft.bottomBar) }) { Text(res.getString(L.ui_reset)) }
         },
         confirmButton = {
             TextButton(onClick = {
@@ -128,7 +129,7 @@ private fun ThreadsTabsOrder(
 }
 
 @Composable
-private fun TabVisibility(
+internal fun TabVisibility(
     title: String,
     shown: Boolean,
     enabled: Boolean,

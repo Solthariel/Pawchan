@@ -15,7 +15,6 @@ internal val modelLabels6 =
         "Ссылка" to R.string.msg_046e475e5a,
         "Старое или некорректное правило" to R.string.msg_cd64980dda,
         "Стрелка" to R.string.msg_78fc844e34,
-        "Строк до сворачивания" to R.string.msg_ad4dd6b358,
         "ТБ" to R.string.msg_d87632b1f9,
         "Тег нового треда" to R.string.msg_31d15ed6fa,
         "Текст постов остаётся" to R.string.msg_12c95ead2a,

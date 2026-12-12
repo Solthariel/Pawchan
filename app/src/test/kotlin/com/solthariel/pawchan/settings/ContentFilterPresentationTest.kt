@@ -22,7 +22,7 @@ class ContentFilterPresentationTest {
         assertTrue(current.behavior.showHiddenThreads)
         assertEquals(original.behavior.copy(showHiddenThreads = true), current.behavior)
         val found = searchSettings("Выводить скрытые", mapOf(SettingsSection.INTERFACE to listOf(group)))
-        assertEquals("Интерфейс", found.single().title)
+        assertEquals("Отображение", found.single().title)
         assertEquals(2, found.single().items.size)
         val posts = found.single().items.single { it.title == "Выводить скрытые посты" } as SettingsItem.Toggle
         assertTrue(posts.checked)
@@ -32,7 +32,7 @@ class ContentFilterPresentationTest {
 
     @Test
     fun displayGroupsIndependentSwitchesBeforeTextControls() {
-        var current = AppSettings(textSize = 15, collapseLines = 17)
+        var current = AppSettings(textSize = 15)
         val original = current
         val group = displaySettingsGroup(current) { change -> current = change(current) }
         val switches = group.items.filterIsInstance<SettingsItem.Toggle>()
@@ -47,8 +47,10 @@ class ContentFilterPresentationTest {
             ),
             switches.map { it.title },
         )
-        assertEquals(listOf("Размер текста", "Строк до сворачивания"), scales.map { it.title })
-        assertEquals(switches + scales, group.items)
+        assertEquals(listOf("Размер текста"), scales.map { it.title })
+        assertEquals(switches + scales, group.items.filterNot { it is SettingsItem.Custom })
+        assertEquals(listOf("Масштаб интерфейса"), group.items.filterIsInstance<SettingsItem.Custom>().map { it.title })
+        assertEquals("Масштаб интерфейса", group.items.last().title)
         assertEquals(listOf(false, false, false, false, true), switches.map { it.checked })
         switches.first().onChange(true)
         switches[1].onChange(true)
@@ -57,8 +59,7 @@ class ContentFilterPresentationTest {
         assertTrue(current.behavior.hideSagePosts)
         val beforeText = current
         scales[0].onChange(16)
-        scales[1].onChange(AppSettings.NO_COLLAPSE)
-        assertEquals(beforeText.copy(textSize = 16, collapseLines = AppSettings.NO_COLLAPSE), current)
+        assertEquals(beforeText.copy(textSize = 16), current)
     }
 
     @Test

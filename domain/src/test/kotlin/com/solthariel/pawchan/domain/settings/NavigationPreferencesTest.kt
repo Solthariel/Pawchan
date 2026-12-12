@@ -26,11 +26,21 @@ class NavigationPreferencesTest {
     @Test
     fun swipeAndPreviewDefaultsAndExplicitChoicesSurviveNormalization() {
         assertFalse(NavigationPreferences().forumSwipe)
+        assertEquals(KeyboardPreferences(false, false, false), NavigationPreferences().keyboard)
         assertTrue(NavigationPreferences().threadPreviews)
         for (choice in listOf(false, true)) {
             val navigation = NavigationPreferences(forumSwipe = choice, threadPreviews = choice).normalized()
             assertEquals(choice, navigation.forumSwipe)
             assertEquals(choice, navigation.threadPreviews)
         }
+    }
+
+    @Test fun forumOrderDropsBlanksAndRepeatsAndHiddenForumsDropBlanks() {
+        val order = listOf("4chan", "", "dvach", "4chan")
+        val layout = NavigationLayout(forums = order, hiddenForums = setOf("", "dvach"))
+        val normalized = NavigationPreferences(layout = layout).normalized().layout
+        assertEquals(listOf("4chan", "dvach"), normalized.forums)
+        assertEquals(setOf("dvach"), normalized.hiddenForums)
+        assertEquals(emptyList<String>(), NavigationPreferences().layout.forums)
     }
 }

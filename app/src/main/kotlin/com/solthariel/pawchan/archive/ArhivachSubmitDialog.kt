@@ -38,6 +38,7 @@ import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.platform.LocalResources
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import com.solthariel.pawchan.core.ui.AppDialog
 import com.solthariel.pawchan.core.ui.AppDialogStyle
@@ -169,7 +170,12 @@ private fun ArhivachSubmitHeader(
     val res = LocalResources.current
 
     Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
-        Text(res.getString(L.ui_save_to), Modifier.weight(1f), style = MaterialTheme.typography.titleLarge)
+        Text(
+            res.getString(L.ui_save_to),
+            Modifier.weight(1f),
+            textAlign = TextAlign.Center,
+            style = MaterialTheme.typography.titleLarge,
+        )
         IconButton(
             onClick = onRefresh,
             enabled = enabled,

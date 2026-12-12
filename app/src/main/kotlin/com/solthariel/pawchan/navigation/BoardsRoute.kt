@@ -7,6 +7,7 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.key
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.saveable.rememberSaveableStateHolder
 import androidx.compose.runtime.setValue
@@ -15,6 +16,7 @@ import androidx.compose.ui.platform.LocalResources
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.viewmodel.compose.viewModel
 import com.solthariel.pawchan.boards.ARCHIVE_SOURCE_ID
+import com.solthariel.pawchan.boards.BoardSourcePicker
 import com.solthariel.pawchan.boards.BoardSwipeDirection
 import com.solthariel.pawchan.boards.BoardsAddressBindings
 import com.solthariel.pawchan.boards.BoardsAddressTarget
@@ -23,11 +25,16 @@ import com.solthariel.pawchan.boards.BoardsNavigation
 import com.solthariel.pawchan.boards.BoardsPresentationCache
 import com.solthariel.pawchan.boards.BoardsScreen
 import com.solthariel.pawchan.boards.BoardsViewModel
+import com.solthariel.pawchan.boards.ForumLayout
+import com.solthariel.pawchan.boards.LocalForumLayout
 import com.solthariel.pawchan.boards.adjacentBoardSourceTab
 import com.solthariel.pawchan.boards.forumSwipeGesture
+import com.solthariel.pawchan.boards.visibleForums
 import com.solthariel.pawchan.catalog.BoardsActions
 import com.solthariel.pawchan.domain.boards.BoardDirectoryRepository
 import com.solthariel.pawchan.domain.model.BoardAddress
+import com.solthariel.pawchan.domain.model.SiteId
+import com.solthariel.pawchan.infrastructure.sites.ForumBoardSource
 import com.solthariel.pawchan.infrastructure.sites.ForumWebLink
 import com.solthariel.pawchan.infrastructure.sites.LocalForumMirror
 import com.solthariel.pawchan.infrastructure.sites.appForumWebLinks
@@ -35,8 +42,11 @@ import com.solthariel.pawchan.infrastructure.thread.AppPostLinkResolver
 import com.solthariel.pawchan.navigation.chrome.AppBottomActions
 import com.solthariel.pawchan.navigation.chrome.AppBottomDestination
 import com.solthariel.pawchan.navigation.chrome.AppNavigationWorkspace
+import com.solthariel.pawchan.settings.ForumsDialog
+import com.solthariel.pawchan.settings.withForums
 import com.solthariel.pawchan.workspace.LocalWorkspace
 import com.solthariel.pawchan.workspace.openThread
+import kotlinx.coroutines.launch
 import com.solthariel.pawchan.R.string as L
 
 @Composable
@@ -48,7 +58,10 @@ internal fun BoardsRoute(
     owner: androidx.lifecycle.ViewModelStoreOwner,
     boardLists: MutableMap<String, BoardsListUi>,
 ) {
-    val sources = dependencies.repositories.boards.sources
+    val forumLayout = LocalForumLayout.current
+    val allSources = dependencies.repositories.boards.sources
+    val sources = allSources.visibleForums(forumLayout)
+    var forumsOpen by rememberSaveable { mutableStateOf(false) }
     val presentationCache = remember(boardLists) { BoardsPresentationCache(boardLists) }
     val screenStates = rememberSaveableStateHolder()
     val sharedSelection = LocalSelectedForum.current
@@ -76,16 +89,7 @@ internal fun BoardsRoute(
         selected = AppBottomDestination.BOARDS,
         floatingTop = true,
     ) {
-        val picker: @Composable (Modifier) -> Unit = { modifier ->
-            com.solthariel.pawchan.boards.BoardSourcePicker(
-                sources,
-                site,
-                modifier,
-                archiveSelected,
-            ) {
-                selectSource(it.value)
-            }
-        }
+        val picker = boardSourcePicker(sources, site, archiveSelected) { selectSource(it.value) }
         if (archiveSelected) {
             ArchiveDirectoryPlaceholder(picker, bottomActions.onCatalogClick, onForumSwipe)
         } else {
@@ -94,7 +98,13 @@ internal fun BoardsRoute(
                     val state by model.state.collectAsStateWithLifecycle()
                     BoardsScreen(
                         state = state,
-                        navigation = BoardsNavigation(onBoardSelected, bottomActions.onCatalogClick, onForumSwipe),
+                        navigation =
+                            BoardsNavigation(
+                                onBoardSelected,
+                                bottomActions.onCatalogClick,
+                                onForumSwipe,
+                                onForums = { forumsOpen = true },
+                            ),
                         actions = BoardsActions(model::setFavorite, model::setCategoryExpanded, model::refresh),
                         address = address,
                         presentationCache = presentationCache,
@@ -104,7 +114,35 @@ internal fun BoardsRoute(
             }
         }
     }
+    if (forumsOpen) ForumsDialogHost(dependencies, forumLayout) { forumsOpen = false }
 }
+
+@Composable
+private fun ForumsDialogHost(
+    dependencies: AppDependencies,
+    layout: ForumLayout,
+    onDismiss: () -> Unit,
+) {
+    val scope = rememberCoroutineScope()
+    ForumsDialog(
+        dependencies.repositories.boards.sources,
+        layout,
+        onConfirm = { chosen ->
+            scope.launch { dependencies.appSettings?.updateAppSettings { it.withForums(chosen) } }
+        },
+        onDismiss = onDismiss,
+    )
+}
+
+private fun boardSourcePicker(
+    sources: List<ForumBoardSource>,
+    site: SiteId,
+    archiveSelected: Boolean,
+    onSelect: (SiteId) -> Unit,
+): @Composable (Modifier) -> Unit =
+    { modifier ->
+        BoardSourcePicker(sources, site, modifier, archiveSelected, onSelect)
+    }
 
 @Composable
 private fun ArchiveDirectoryPlaceholder(

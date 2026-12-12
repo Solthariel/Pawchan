@@ -1,5 +1,7 @@
 package com.solthariel.pawchan.thread
 
+import androidx.compose.foundation.Indication
+import androidx.compose.foundation.LocalIndication
 import androidx.compose.foundation.combinedClickable
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
@@ -38,9 +40,11 @@ internal fun ThreadPostCard(
     options: ThreadPostOptions = ThreadPostOptions(),
 ) {
     val shape = postContainerShape()
+    // В режиме выделения пост подсвечивает только цвет карточки, без волны нажатия поверх.
+    val indication = if (options.selecting) null else LocalIndication.current
     var expanded by rememberSaveable(post.id) { mutableStateOf(false) }
     val hideMonkey = post.richText.hasMonkeyReply && LocalPostDisplayPreferences.current.hideMonkeyReplies
-    var limited by rememberSaveable(post.id, options.appearance.maxLines, hideMonkey) { mutableStateOf(false) }
+    var limited by rememberSaveable(post.id, hideMonkey) { mutableStateOf(false) }
     PostCardSurface(
         modifier =
             Modifier
@@ -54,15 +58,11 @@ internal fun ThreadPostCard(
                     options.changes,
                     ownColor = OWN_POST_MARKER_COLOR,
                     replyColor = REPLY_TO_ME_MARKER_COLOR,
-                ).postCardModifier(options, shape),
+                ).postCardModifier(options, shape, indication),
     ) {
         ThreadPostPrimaryContent(post, thumbnailLoading, attachmentActions, options)
         ThreadPostBody(post, options, expanded, onPostReference) { limited = it }
-        ThreadPostBottomBar(
-            options,
-            limited && post.openingPost &&
-                options.appearance.maxLines != com.solthariel.pawchan.core.ui.NO_POST_COLLAPSE,
-        ) {
+        ThreadPostBottomBar(options, limited && post.openingPost) {
             expanded = true
             limited = false
         }
@@ -80,11 +80,14 @@ private fun postCardColor(options: ThreadPostOptions) =
 private fun Modifier.postCardModifier(
     options: ThreadPostOptions,
     shape: Shape,
+    indication: Indication?,
 ): Modifier =
     this
         .fillMaxWidth()
         .clip(shape)
         .combinedClickable(
+            interactionSource = null,
+            indication = indication,
             onClick = { if (options.selecting) options.interactions.onSelect() },
             onLongClick = {
                 if (options.selecting) {
@@ -102,7 +105,7 @@ private fun ThreadPostPrimaryContent(
     attachmentActions: ThreadAttachmentActions,
     options: ThreadPostOptions,
 ) {
-    ThreadPostHeader(post, thumbnailLoading)
+    ThreadPostHeader(post, thumbnailLoading, options.selecting)
     PostAttachments(
         post.mediaDisplay,
         thumbnailLoading,
@@ -115,6 +118,7 @@ private fun ThreadPostPrimaryContent(
         { attachment ->
             if (options.selecting) options.interactions.onSelect() else attachmentActions.longPress(attachment)
         },
+        options.selecting,
     )
 }
 
@@ -144,7 +148,7 @@ private fun ThreadPostComment(
     onLimitedChange: (Boolean) -> Unit,
 ) {
     if (post.document.plainText.isBlank()) return
-    val maxLines = postCollapseMaxLines(post.openingPost, expanded, options.appearance.maxLines)
+    val maxLines = postCollapseMaxLines(post.openingPost, expanded)
     RichPostText(
         post.richText,
         onPostReference,

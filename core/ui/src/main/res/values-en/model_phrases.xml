@@ -14,6 +14,7 @@
     <string name="model_usage_images_opened">Images opened</string>
     <string name="model_usage_videos_opened">Videos opened</string>
     <string name="model_usage_files_downloaded">Files downloaded</string>
+    <string name="model_usage_reports_sent">Reports sent</string>
     <string name="model_usage_time_in_app">Time in app</string>
     <string name="model_gallery_all">All</string>
     <string name="model_gallery_images">Images</string>
@@ -41,4 +42,14 @@
         <item quantity="one">%1$d deleted</item>
         <item quantity="other">%1$d deleted</item>
     </plurals>
+    <string name="model_check_in_background">Check in background</string>
+    <string name="model_check_in_background_hint">Even when the app is closed</string>
+    <string name="model_check_while_open_group">App is open</string>
+    <string name="model_check_while_open">Check replies and copies</string>
+    <string name="model_copies_update_hint">In the background and while the app is open</string>
+    <string name="model_probe_will_cut">Will be cut: %1$s</string>
+    <string name="model_probe_left">What stays: %1$s</string>
+    <string name="model_probe_nothing_cut">Nothing will be cut</string>
+    <string name="model_probe_nothing_left">Nothing will be left: the post will have no text</string>
+    <string name="model_probe_hidden_found">Post will be hidden. Found: %1$s</string>
 </resources>

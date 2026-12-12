@@ -13,25 +13,22 @@ data class PostDisplayPreferences(
     val hideStickers: Boolean = false,
     /** Показывать имя по умолчанию («Аноним»). */
     val showDefaultName: Boolean = false,
-    /** Размер текста и порог сворачивания для вновь открытых тредов (в треде их можно поменять). */
+    /** Размер текста для вновь открытых тредов (в треде его можно поменять). */
     val textSize: Int = DEFAULT_POST_TEXT_SIZE,
-    val collapseLines: Int = DEFAULT_POST_COLLAPSE_LINES,
     val hideMonkeyReplies: Boolean = false,
 )
 
 const val MONKEY_REPLY_LABEL = "Ответ @monkey"
 
 const val DEFAULT_POST_TEXT_SIZE = 12
-const val DEFAULT_POST_COLLAPSE_LINES = 20
 
-/** Позиция ползунка после 30 строк означает отсутствие ограничения. */
-const val NO_POST_COLLAPSE = 31
+/** Длинный первый пост сворачивается после стольких строк; порог один для всех и не настраивается. */
+const val POST_COLLAPSE_LINES = 20
 
 fun postCollapseMaxLines(
     isOpeningPost: Boolean,
     expanded: Boolean,
-    configuredLines: Int,
-): Int = if (isOpeningPost && !expanded && configuredLines != NO_POST_COLLAPSE) configuredLines else Int.MAX_VALUE
+): Int = if (isOpeningPost && !expanded) POST_COLLAPSE_LINES else Int.MAX_VALUE
 
 val LocalPostDisplayPreferences = staticCompositionLocalOf { PostDisplayPreferences() }
 

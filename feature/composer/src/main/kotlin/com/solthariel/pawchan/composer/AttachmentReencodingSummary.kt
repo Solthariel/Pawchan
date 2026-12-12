@@ -13,15 +13,17 @@ import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.SideEffect
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.produceState
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
-import com.solthariel.pawchan.core.ui.formatByteSizeForUi
 import com.solthariel.pawchan.feature.composer.R
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
@@ -43,9 +45,12 @@ internal fun AttachmentReencodingSummary(
         }
     val resolution =
         dimensions?.let { "${it.width}×${it.height}" }
+            ?: file.dimensions
             ?: stringResource(R.string.attachment_result_resolution_unknown)
     val result by rememberReencodingSize(pending)
-    val size = if (result.calculating) "…" else result.bytes?.let(::formatByteSizeForUi) ?: "?"
+    var lastKnown by remember(file.id) { mutableStateOf(file.displaySize) }
+    val shown = shownReencodingSize(result.calculating, result.bytes, lastKnown)
+    SideEffect { if (shown.settled && shown.text != "?") lastKnown = shown.text }
     Row(
         Modifier
             .fillMaxWidth()
@@ -72,9 +77,9 @@ internal fun AttachmentReencodingSummary(
         )
         SummaryDot()
         Text(
-            size,
+            shown.text,
             style = MaterialTheme.typography.bodySmall,
-            color = MaterialTheme.colorScheme.onSurfaceVariant,
+            color = MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = if (shown.settled) 1f else STAND_IN_ALPHA),
             maxLines = 1,
         )
     }
@@ -100,3 +105,5 @@ internal fun readReencodingSource(content: ByteArray): ReencodingSource? {
         null
     }
 }
+
+private const val STAND_IN_ALPHA = 0.6f

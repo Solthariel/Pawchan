@@ -24,13 +24,8 @@ internal fun NavController.openIncomingLink(
                     link.postId
                 }
             workspace?.requestPost(link.thread, post)
-            val current = currentBackStackEntry
-            val reopen =
-                current?.destination?.route == AppRoute.THREAD &&
-                    current.arguments?.toThreadAddress() == link.thread && post != null
             // Recreate the screen's reading anchor, but retain its existing thread ViewModel/cache.
-            if (reopen) popBackStack()
-            navigateThread(link.thread)
+            navigateThread(link.thread, reopen = post != null)
         }
 
         is ForumWebLink.Media -> {}

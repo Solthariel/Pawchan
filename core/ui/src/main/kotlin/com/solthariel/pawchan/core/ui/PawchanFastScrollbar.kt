@@ -154,8 +154,17 @@ private fun rememberFastScrollProgress(
                     }
 
                     else -> {
-                        items.anchors?.progress(state.firstVisibleItemIndex, state.firstVisibleItemScrollOffset)
-                            ?: itemScrollProgress(state.firstVisibleItemIndex, geometry.value.totalItems, true, true)
+                        val index = state.firstVisibleItemIndex
+                        val offset = state.firstVisibleItemScrollOffset
+                        val size = state.firstVisibleItemSize()
+                        items.anchors?.progress(index, offset, size)
+                            ?: itemScrollProgress(
+                                index,
+                                geometry.value.totalItems,
+                                true,
+                                true,
+                                itemFraction(offset, size),
+                            )
                     }
                 }
             } else {

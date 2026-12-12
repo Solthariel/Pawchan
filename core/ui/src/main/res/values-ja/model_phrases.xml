@@ -14,6 +14,7 @@
     <string name="model_usage_images_opened">開いた画像</string>
     <string name="model_usage_videos_opened">開いた動画</string>
     <string name="model_usage_files_downloaded">ダウンロードしたファイル</string>
+    <string name="model_usage_reports_sent">送信した報告</string>
     <string name="model_usage_time_in_app">アプリ使用時間</string>
     <string name="model_gallery_all">すべて</string>
     <string name="model_gallery_images">画像</string>
@@ -36,4 +37,14 @@
     <plurals name="model_deleted_posts">
         <item quantity="other">削除%1$d件</item>
     </plurals>
+    <string name="model_check_in_background">バックグラウンドで確認</string>
+    <string name="model_check_in_background_hint">アプリを閉じていても</string>
+    <string name="model_check_while_open_group">アプリ起動中</string>
+    <string name="model_check_while_open">返信とコピーを確認</string>
+    <string name="model_copies_update_hint">バックグラウンドとアプリ起動中</string>
+    <string name="model_probe_will_cut">切り取られます: %1$s</string>
+    <string name="model_probe_left">残る部分: %1$s</string>
+    <string name="model_probe_nothing_cut">切り取られる部分はありません</string>
+    <string name="model_probe_nothing_left">何も残りません: 投稿は本文なしで表示されます</string>
+    <string name="model_probe_hidden_found">投稿は非表示になります。検出: %1$s</string>
 </resources>

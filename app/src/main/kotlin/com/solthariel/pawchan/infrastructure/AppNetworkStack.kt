@@ -2,6 +2,7 @@ package com.solthariel.pawchan.infrastructure
 
 import android.content.Context
 import coil3.ImageLoader
+import com.solthariel.pawchan.data.database.SqliteThreadTextIndex
 import com.solthariel.pawchan.data.network.DvachHttpClient
 import com.solthariel.pawchan.data.network.proxy.viaProxyRouter
 import com.solthariel.pawchan.domain.boards.BoardDetailsRepository
@@ -16,6 +17,7 @@ import com.solthariel.pawchan.infrastructure.media.MediaDownloadQueue
 import com.solthariel.pawchan.infrastructure.vocaroo.VocarooNetwork
 import com.solthariel.pawchan.media.MediaViewerResources
 import com.solthariel.pawchan.media.thumbnail.ThumbnailLoader
+import com.solthariel.pawchan.media.video.VideoFileCache
 import com.solthariel.pawchan.thread.PostVoteSession
 import okhttp3.OkHttpClient
 import java.io.File
@@ -116,6 +118,7 @@ internal class AppNetworkStack private constructor(
                     com.solthariel.pawchan.data.drafts
                         .FileThreadDeletionStore(File(context.filesDir, "missing-threads")),
                     File(context.filesDir, "board-directories"),
+                    SqliteThreadTextIndex.get(context),
                 )
             return AppNetworkStack(
                 httpClient = httpClient,
@@ -144,20 +147,27 @@ private fun createMediaLoaders(
     contentClient: OkHttpClient,
     totalBytes: Long,
     threadRepository: ThreadRepository,
-): MediaLoaders =
-    MediaLoaders(
-        imageLoader = createAppImageLoader(context, contentClient, totalBytes - totalBytes / THUMBNAIL_CACHE_SHARE),
+): MediaLoaders {
+    val thumbnailBytes = totalBytes / THUMBNAIL_CACHE_SHARE
+    val videoBytes = totalBytes / VIDEO_CACHE_SHARE
+    return MediaLoaders(
+        imageLoader = createAppImageLoader(context, contentClient, totalBytes - thumbnailBytes - videoBytes),
         thumbnailLoader =
             ThumbnailLoader(
                 context.applicationContext,
                 contentClient,
-                totalBytes / THUMBNAIL_CACHE_SHARE,
+                thumbnailBytes,
             ),
         mediaDownloadQueue = MediaDownloadQueue(context, settings),
         contentClient = contentClient,
         threadRepository = threadRepository,
         vocaroo = VocarooNetwork(contentClient),
+        caches =
+            AppMediaCaches(
+                videos = VideoFileCache(context.cacheDir.resolve(VIDEO_CACHE_DIRECTORY), videoBytes),
+            ),
     )
+}
 
 internal data class NetworkRepositories(
     val boardDirectory: BoardDirectoryRepository,
@@ -177,9 +187,15 @@ internal data class MediaLoaders(
     val threadRepository: ThreadRepository? = null,
     /** Записи Vocaroo: свой диспетчер и журнал; null — обычный клиент медиа (тесты, превью). */
     val vocaroo: VocarooNetwork? = null,
+    /** Превью ОП и скачанные видео: живут столько же, сколько кэш миниатюр, и чистятся вместе с ним. */
+    val caches: AppMediaCaches = AppMediaCaches(),
 ) {
-    val viewer = MediaViewerResources(imageLoader, contentClient)
+    val viewer = MediaViewerResources(imageLoader, contentClient, caches.videos)
 }
 
 private const val THUMBNAIL_CACHE_SHARE = 4L
+
+/** Четверть размера кэша отдана скачанным видео, четверть миниатюрам, остальное изображениям. */
+private const val VIDEO_CACHE_SHARE = 4L
+internal const val VIDEO_CACHE_DIRECTORY = "video_cache"
 private const val BYTES_PER_MB = 1_000_000L

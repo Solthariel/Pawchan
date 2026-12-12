@@ -28,7 +28,6 @@ import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import com.solthariel.pawchan.catalog.CatalogIconButton
 import com.solthariel.pawchan.core.ui.APP_TOOLBAR_BUTTON_SIZE
-import com.solthariel.pawchan.core.ui.APP_TOOLBAR_HORIZONTAL_INSET
 import com.solthariel.pawchan.core.ui.UiIconKind
 import com.solthariel.pawchan.core.ui.modelLabel
 import com.solthariel.pawchan.R.string as L
@@ -95,9 +94,7 @@ private fun ThreadCounterColumn(
         Modifier.width(maxOf(THREADS_TRAILING_WIDTH, cell)),
         contentAlignment = Alignment.CenterEnd,
     ) {
-        Box(Modifier.width(THREADS_TRAILING_WIDTH), contentAlignment = Alignment.Center) {
-            ThreadCounterCell(counter, reply, cell)
-        }
+        ThreadCounterCell(counter, reply, cell)
     }
 }
 
@@ -172,9 +169,19 @@ private val THREADS_ROW_HEIGHT = 48.dp
 /** Край плашки вкладок: по нему выровнены линии между строками. */
 internal val THREADS_EDGE = 16.dp
 
-/** Превью и счётчики стоят чуть внутри плашки, а не заподлицо с её скруглёнными краями. */
-internal val THREADS_ROW_START = THREADS_EDGE + 4.dp
-private val THREADS_ROW_END = APP_TOOLBAR_HORIZONTAL_INSET + 4.dp
+/** Превью стоит заподлицо с левым краем плашки вкладок, как строки истории. */
+internal val THREADS_ROW_START = THREADS_EDGE
+
+/** Ячейка слева от названия: значок сайта или превью ОП; название начинается сразу за ней. */
+internal val THREADS_LEADING_WIDTH = 40.dp
+internal val THREADS_ICON_SIZE = 24.dp
+
+/** Линии между строками начинаются под названием, а не под превью: так строки читаются как список с картинками. */
+internal val THREADS_TITLE_START = THREADS_ROW_START + THREADS_LEADING_WIDTH
+internal val HISTORY_TITLE_START = THREADS_EDGE + THREADS_LEADING_WIDTH
+
+/** Счётчик заканчивается ровно на правом краю плашки и линий между строками, при любой ширине числа. */
+private val THREADS_ROW_END = THREADS_EDGE
 private val COUNTER_HEIGHT = 26.dp
 private val COUNTER_MIN_WIDTH = 26.dp
 private val COUNTER_HORIZONTAL_PADDING = 6.dp

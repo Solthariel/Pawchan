@@ -28,6 +28,15 @@ class ManagedCacheFilesTest {
     }
 
     @Test
+    fun savedVideosAreClearedWithTheRestOfTheManagedCache() {
+        val root = temporary.newFolder("cache2")
+        val videos = File(root, "video_cache").apply { mkdirs() }
+        File(videos, "clip.media").writeText("video")
+        assertTrue(clearClosedSessionCache(root))
+        assertFalse(videos.exists())
+    }
+
+    @Test
     fun absentCacheIsAlreadyClean() {
         assertTrue(clearClosedSessionCache(File(temporary.root, "missing")))
     }

@@ -24,6 +24,7 @@ private val USAGE_LABELS =
         UsageMetric.IMAGES_OPENED to "Открыто изображений",
         UsageMetric.VIDEOS_OPENED to "Открыто видео",
         UsageMetric.FILES_DOWNLOADED to "Скачано файлов",
+        UsageMetric.REPORTS_SENT to "Отправлено жалоб",
         UsageMetric.TIME_IN_APP to "Время в приложении",
     )
 

@@ -20,6 +20,10 @@ import com.solthariel.pawchan.PawchanApplication
 import com.solthariel.pawchan.archive.ArchiveController
 import com.solthariel.pawchan.archive.ArchiveUpdatePreference
 import com.solthariel.pawchan.archive.BindArchiveNotices
+import com.solthariel.pawchan.autoattach.LocalAutoAttach
+import com.solthariel.pawchan.autoattach.rememberAutoAttach
+import com.solthariel.pawchan.boards.ForumLayout
+import com.solthariel.pawchan.boards.LocalForumLayout
 import com.solthariel.pawchan.boards.LocalForumSwipe
 import com.solthariel.pawchan.composer.ComposerDraftNotices
 import com.solthariel.pawchan.composer.LocalComposerPreferences
@@ -30,6 +34,7 @@ import com.solthariel.pawchan.core.ui.LocalComposerAutoOpenKeyboard
 import com.solthariel.pawchan.core.ui.LocalPostDisplayPreferences
 import com.solthariel.pawchan.core.ui.LocalTopBarTransparency
 import com.solthariel.pawchan.data.preferences.DataStoreSettingsRepository
+import com.solthariel.pawchan.diagnostics.CrashReportsNotice
 import com.solthariel.pawchan.domain.settings.AppSettings
 import com.solthariel.pawchan.domain.settings.NavigationPreferences
 import com.solthariel.pawchan.infrastructure.AppNetworkStack
@@ -144,6 +149,7 @@ private fun LoadedPawchanApp(
             appSettings.behavior.client.reading
     }
     BindWorkspaceLifecycle(storage.workspace)
+    BindDeadTabSweep(storage, loadedSettings?.let { it.behavior.client.reading.resume.autoCloseTabs })
     BindUsageTime(storage.workspace)
     BindArchiveNotices(archives)
 
@@ -172,6 +178,7 @@ private fun ProvideNavigationChrome(
         LocalBoardAutoOpenKeyboard provides navigation.keyboard.board,
         LocalComposerAutoOpenKeyboard provides navigation.keyboard.composer,
         LocalForumSwipe provides navigation.forumSwipe,
+        LocalForumLayout provides ForumLayout(navigation.layout.forums, navigation.layout.hiddenForums),
         content = content,
     )
 }
@@ -187,8 +194,9 @@ private fun AppSessionSurface(
 ) {
     val theme by settings.theme.collectAsStateWithLifecycle()
     val home by settings.homeBoard.collectAsStateWithLifecycle()
-    val workspaceReady by storage.workspace.ready.collectAsStateWithLifecycle()
+    val workspaceReady by storage.workspace.shown.collectAsStateWithLifecycle()
     val colors by settings.themeColors.collectAsStateWithLifecycle()
+    val autoAttach = rememberAutoAttach(appSettings.behavior.client.downloads.treeUri)
     com.solthariel.pawchan.core.ui.ModalLayerHost {
         PawchanTheme(preference = theme, colors = colors, typography = appSettings.behavior.client.reading.typography) {
             Surface(
@@ -202,6 +210,7 @@ private fun AppSessionSurface(
                                 com.solthariel.pawchan.infrastructure.LocalGithubNetwork provides github,
                                 LocalPostDisplayPreferences provides rememberPhonePostDisplay(appSettings),
                                 LocalComposerPreferences provides appSettings.behavior.client.composer,
+                                LocalAutoAttach provides autoAttach,
                                 LocalMediaPreferences provides appSettings.behavior.client.media,
                                 LocalMediaVideoRuntime provides
                                     (LocalContext.current.applicationContext as PawchanApplication)
@@ -229,6 +238,7 @@ private fun AppSessionSurface(
                         }
                     }
                     ComposerDraftNotices(storage.drafts)
+                    CrashReportsNotice()
                 }
             }
         }
@@ -262,9 +272,8 @@ private fun BindAppSettingsEffects(
         archives.updatesEnabled = appSettings.behavior.updateSavedCopies
         ArchiveUpdatePreference.set(context, appSettings.behavior.updateSavedCopies)
     }
-    LaunchedEffect(appSettings.behavior.client.automation) {
-        ThreadWatchScheduler
-            .schedule(context, appSettings.behavior.client.automation)
+    LaunchedEffect(appSettings.behavior.client.automation, appSettings.behavior.updateSavedCopies) {
+        ThreadWatchScheduler.schedule(context, appSettings)
     }
 }
 

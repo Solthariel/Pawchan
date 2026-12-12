@@ -4,6 +4,7 @@ import androidx.compose.material3.DropdownMenuItem
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.key
 import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
@@ -14,7 +15,6 @@ import com.solthariel.pawchan.core.ui.UiBackwardIndicator
 import com.solthariel.pawchan.core.ui.UiIconKind
 import com.solthariel.pawchan.core.ui.UiMenuIcon
 import com.solthariel.pawchan.core.ui.UiSubmenuIndicator
-import com.solthariel.pawchan.domain.library.followsRollovers
 import kotlinx.coroutines.CoroutineScope
 import com.solthariel.pawchan.core.ui.ModalDropdownMenu as DropdownMenu
 import com.solthariel.pawchan.feature.thread.R.string as L
@@ -27,19 +27,21 @@ internal fun ThreadOverflowMenu(
     compact: Boolean = false,
 ) {
     val scope = rememberCoroutineScope()
-    DropdownMenu(expanded = tools.menu, onDismissRequest = { tools.closeMenu() }) {
-        when {
-            tools.advanced -> {
-                ThreadSearchFlagItems(tools)
-            }
+    key(tools.menuEpoch) {
+        DropdownMenu(expanded = tools.menu, onDismissRequest = { tools.closeMenu() }) {
+            when {
+                tools.advanced -> {
+                    ThreadSearchFlagItems(tools)
+                }
 
-            tools.contents -> {
-                ThreadContentsItems(tools, content, actions)
-            }
+                tools.contents -> {
+                    ThreadContentsItems(tools, content, actions)
+                }
 
-            else -> {
-                if (compact) ThreadCompactMenuItems(tools, content, actions)
-                ThreadMainMenuItems(tools, content, actions, scope)
+                else -> {
+                    if (compact) ThreadCompactMenuItems(tools, content, actions)
+                    ThreadMainMenuItems(tools, content, actions, scope)
+                }
             }
         }
     }
@@ -74,16 +76,7 @@ private fun ThreadMainMenuItems(
         res.getString(L.ui_appearance_0983),
         icon = UiIconKind.PALETTE,
     ) { tools.openDialog(ThreadDialog.APPEARANCE) }
-    val rollover = actions?.rollover
-    if (rollover != null && showsRolloverItem(content?.address?.board?.followsRollovers() == true, rollover)) {
-        ThreadMenuItem(
-            res.getString(if (rollover.enabled) L.ui_disable_rollover else L.ui_enable_rollover),
-            icon = UiIconKind.INFINITY,
-        ) {
-            tools.closeMenu()
-            rollover.toggle()
-        }
-    }
+    ThreadExtraMenuItems(tools, content, actions)
     HorizontalDivider()
     ThreadMenuItem(
         res.getString(L.ui_save_copy_cac8),
@@ -119,17 +112,17 @@ private fun ThreadContentsItems(
     val history = actions?.history
     ThreadMenuItem(res.getString(L.ui_back), navigation = MenuNavigation.BACK) { tools.contents = false }
     ThreadMenuItem(res.getString(L.ui_reload), icon = UiIconKind.REFRESH) {
-        tools.closeMenu()
+        tools.closeMenuAtOnce()
         actions?.onRefresh?.invoke()
     }
     if (history != null) {
         ThreadMenuItem(res.getString(L.ui_erase), icon = UiIconKind.DELETE) {
-            tools.closeMenu()
+            tools.closeMenuAtOnce()
             history.erase()
         }
         if (content?.hasOldDeletedPosts() == true) {
             ThreadMenuItem(res.getString(L.ui_clear_old), icon = UiIconKind.DELETE) {
-                tools.closeMenu()
+                tools.closeMenuAtOnce()
                 history.clearOld()
             }
         }
@@ -138,7 +131,7 @@ private fun ThreadContentsItems(
             icon = UiIconKind.DELETE,
             enabled = content?.posts?.any { it.metadata.changes.deleted } == true,
         ) {
-            tools.closeMenu()
+            tools.closeMenuAtOnce()
             history.clearDeleted()
         }
     }
@@ -184,8 +177,15 @@ internal fun ThreadToolsState.closeMenu() {
     contents = false
 }
 
-internal fun ThreadToolsState.openDialog(value: ThreadDialog) {
+/** Закрывает меню в тот же кадр, без затухания: окно меню снимается и открывается заново с начала. */
+internal fun ThreadToolsState.closeMenuAtOnce() {
     closeMenu()
+    menuEpoch++
+}
+
+/** Из подменю окно открывается без затухания: иначе на миг мелькает главное меню. */
+internal fun ThreadToolsState.openDialog(value: ThreadDialog) {
+    if (advanced || contents) closeMenuAtOnce() else closeMenu()
     dialog = value
 }
 

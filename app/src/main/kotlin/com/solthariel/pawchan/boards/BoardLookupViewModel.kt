@@ -51,10 +51,11 @@ internal class BoardLookupViewModel(
     fun selectAdjacentForum(
         current: BoardAddress,
         direction: BoardSwipeDirection,
+        forums: List<ForumBoardSource> = forumSources,
         onSelected: (BoardAddress) -> Unit,
     ) {
         viewModelScope.launch {
-            val target = adjacentForumSource(current.site, forumSources, direction) ?: return@launch
+            val target = adjacentForumSource(current.site, forums, direction) ?: return@launch
             val boards =
                 (
                     if (target.directory === directory) {

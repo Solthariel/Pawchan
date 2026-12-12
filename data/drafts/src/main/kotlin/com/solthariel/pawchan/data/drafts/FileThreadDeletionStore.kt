@@ -35,7 +35,33 @@ class FileThreadDeletionStore(
         }
     }
 
-    private fun file(address: ThreadAddress): File = File(directory, deletionKey(address) + ".deleted")
+    override suspend fun clear(address: ThreadAddress) {
+        withContext(Dispatchers.IO) {
+            try {
+                file(address).delete()
+            } catch (_: SecurityException) {
+                // No storage access: the marker simply stays until the next pass.
+            }
+        }
+    }
+
+    override suspend fun prune(
+        keep: Set<ThreadAddress>,
+        olderThanMillis: Long,
+    ) {
+        withContext(Dispatchers.IO) {
+            try {
+                val kept = keep.mapTo(HashSet()) { file(it).name }
+                directory.listFiles { file -> file.name.endsWith(MARKER_SUFFIX) }?.forEach { marker ->
+                    if (marker.name !in kept && marker.lastModified() < olderThanMillis) marker.delete()
+                }
+            } catch (_: SecurityException) {
+                // No storage access: old markers are harmless and are retried on the next pass.
+            }
+        }
+    }
+
+    private fun file(address: ThreadAddress): File = File(directory, deletionKey(address) + MARKER_SUFFIX)
 
     private fun deletionKey(address: ThreadAddress): String {
         val value = "${address.board.site.value}\n${address.board.board.value}\n${address.thread.value}"
@@ -44,3 +70,4 @@ class FileThreadDeletionStore(
 }
 
 private const val MARKER = "deleted\n"
+private const val MARKER_SUFFIX = ".deleted"

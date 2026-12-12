@@ -1,13 +1,12 @@
 package com.solthariel.pawchan.thread
 
-import android.content.ClipData
-import android.content.ClipboardManager
 import android.content.Context
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.geometry.Rect
 import androidx.compose.ui.platform.TextToolbar
 import androidx.compose.ui.text.AnnotatedString
 import androidx.compose.ui.text.TextRange
+import com.solthariel.pawchan.core.ui.copyTextToClipboard
 import com.solthariel.pawchan.domain.model.PostLink
 
 internal data class RichTextTapActions(
@@ -53,8 +52,7 @@ internal fun showParagraphToolbar(
     onCopied: () -> Unit,
 ) {
     toolbar.showMenu(bounds, onCopyRequested = {
-        val clipboard = context.getSystemService(Context.CLIPBOARD_SERVICE) as ClipboardManager
-        clipboard.setPrimaryClip(ClipData.newPlainText("Пост", selected))
+        copyTextToClipboard(context, "Пост", selected)
         toolbar.hide()
         onCopied()
     })

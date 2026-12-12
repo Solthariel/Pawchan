@@ -48,6 +48,7 @@ private fun ThreadUiState.Content.withContentFilters(
                         notice = threadRule?.label,
                         hits = filtered.hits,
                         omittedPosts = filtered.omitted,
+                        pointCutPosts = filtered.pointCuts,
                         filteredComments = filtered.matchedCount,
                         samples =
                             posts.map { post ->

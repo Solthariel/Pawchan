@@ -1,9 +1,6 @@
 package com.solthariel.pawchan.media
 
-import android.content.ClipData
-import android.content.ClipboardManager
 import android.content.Context
-import android.widget.Toast
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
@@ -29,12 +26,12 @@ import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.unit.dp
-import androidx.core.content.getSystemService
 import com.solthariel.pawchan.core.media.R
 import com.solthariel.pawchan.core.ui.APP_TOOLBAR_HORIZONTAL_INSET
 import com.solthariel.pawchan.core.ui.APP_TOP_BAR_HEIGHT
 import com.solthariel.pawchan.core.ui.UiIcon
 import com.solthariel.pawchan.core.ui.UiIconKind
+import com.solthariel.pawchan.core.ui.copyTextToClipboard
 
 /** Кружок выбора, как в галерее Samsung: пустой белый контур или серая заливка с галочкой. */
 @Composable
@@ -115,8 +112,7 @@ internal fun copyGalleryLinks(
     attachments: List<MediaAttachmentUi>,
 ) {
     val text = attachments.joinToString("\n") { it.originalUrl }
-    context.getSystemService<ClipboardManager>()?.setPrimaryClip(ClipData.newPlainText("links", text))
-    Toast.makeText(context, context.getString(R.string.gallery_links_copied), Toast.LENGTH_SHORT).show()
+    copyTextToClipboard(context, "links", text)
 }
 
 private const val SELECTED_FILL_ARGB = 0x99505050

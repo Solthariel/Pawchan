@@ -16,6 +16,7 @@ import com.solthariel.pawchan.domain.model.RemoteUrl
 import com.solthariel.pawchan.domain.model.SiteId
 import com.solthariel.pawchan.domain.model.ThreadAddress
 import com.solthariel.pawchan.domain.model.ThreadId
+import com.solthariel.pawchan.domain.model.WebUrl
 import kotlinx.serialization.json.JsonArray
 import kotlinx.serialization.json.JsonNull
 import kotlinx.serialization.json.JsonObject
@@ -51,6 +52,10 @@ internal fun BoardPost.encodePost(): JsonObject =
 
                             is PostLink.External -> {
                                 put("url", link.url.value)
+                            }
+
+                            is PostLink.Web -> {
+                                put("web", link.url.value)
                             }
 
                             null -> {}
@@ -95,6 +100,11 @@ internal fun JsonObject.decodePost(): BoardPost {
 
                     run["url"] != null -> {
                         PostLink.External(requireNotNull(RemoteUrl.parse(run.workspaceString("url"))))
+                    }
+
+                    // Неразборчивый адрес не должен ломать загрузку сохранённого поста: остаётся обычным текстом.
+                    run["web"] != null -> {
+                        WebUrl.parse(run.workspaceString("web"))?.let(PostLink::Web)
                     }
 
                     else -> {

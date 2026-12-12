@@ -106,6 +106,20 @@ class PortableSettingsTest {
         }
 
     @Test
+    fun backupOfAnOlderVersionIsRestoredWithoutTheRemovedCollapseSetting() =
+        runBlocking {
+            val store = memoryStore()
+            val portable = DataStorePortableSettings(store) {}
+            val backup = mapOf("app_collapse_lines" to "25", "navigation_top_bar_transparency_percent" to "40")
+            portable.validate(backup, emptyMap())
+            portable.replace(backup, null)
+            val saved = store.data.first()
+            assertEquals(40, saved[intPreferencesKey("navigation_top_bar_transparency_percent")])
+            assertFalse(saved.asMap().keys.any { it.name == "app_collapse_lines" })
+            assertFalse(portable.export().containsKey("app_collapse_lines"))
+        }
+
+    @Test
     fun backupOfAnOlderVersionIsRestoredWithoutTheRemovedRowLimits() =
         runBlocking {
             val limits =

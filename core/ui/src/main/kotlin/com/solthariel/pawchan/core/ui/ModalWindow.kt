@@ -61,6 +61,7 @@ private fun ManagedModalWindow(
         LocalModalLayers provides state,
         LocalModalToken provides token,
         LocalBottomOverlayInset provides 0.dp,
+        LocalBottomOverlayStripLift provides 0.dp,
         LocalNoticeBottomInset provides Dp.Unspecified,
     ) {
         Dialog(onDismissRequest, properties = properties) {

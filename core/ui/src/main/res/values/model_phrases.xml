@@ -14,6 +14,7 @@
     <string name="model_usage_images_opened">Открыто изображений</string>
     <string name="model_usage_videos_opened">Открыто видео</string>
     <string name="model_usage_files_downloaded">Скачано файлов</string>
+    <string name="model_usage_reports_sent">Отправлено жалоб</string>
     <string name="model_usage_time_in_app">Время в приложении</string>
     <string name="model_gallery_all">Все</string>
     <string name="model_gallery_images">Изображения</string>
@@ -51,4 +52,14 @@
         <item quantity="many">%1$d удалено</item>
         <item quantity="other">%1$d удалено</item>
     </plurals>
+    <string name="model_check_in_background">Проверять в фоне</string>
+    <string name="model_check_in_background_hint">Даже когда приложение закрыто</string>
+    <string name="model_check_while_open_group">Приложение открыто</string>
+    <string name="model_check_while_open">Проверять ответы и копии</string>
+    <string name="model_copies_update_hint">В фоне и при открытом приложении</string>
+    <string name="model_probe_will_cut">Будет вырезано: %1$s</string>
+    <string name="model_probe_left">Останется: %1$s</string>
+    <string name="model_probe_nothing_cut">Ничего не будет вырезано</string>
+    <string name="model_probe_nothing_left">Ничего не останется: пост будет без текста</string>
+    <string name="model_probe_hidden_found">Пост будет скрыт. Найдено: %1$s</string>
 </resources>

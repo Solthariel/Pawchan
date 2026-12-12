@@ -15,9 +15,20 @@ class SettingsSectionsTest {
 
     @Test fun proxyIsAPageInsideTheNetworkSection() {
         val network = SettingsPage(SettingsSection.NETWORK)
-        assertEquals(network, SettingsPage(SettingsSection.NETWORK, proxy = false))
-        assertNotEquals(network, SettingsPage(SettingsSection.NETWORK, proxy = true))
+        assertEquals(network, SettingsPage(SettingsSection.NETWORK, subpage = null))
+        assertNotEquals(network, SettingsPage(SettingsSection.NETWORK, SettingsSubpage.PROXY))
         assertNotEquals(SettingsPage(null), network)
+    }
+
+    @Test fun rolloverThreadsIsAPageInsideTheThreadsSection() {
+        assertEquals(SettingsSection.NETWORK, SettingsSubpage.PROXY.section)
+        assertEquals(SettingsSection.THREADS, SettingsSubpage.ROLLOVER.section)
+        val threads = SettingsPage(SettingsSection.THREADS)
+        assertNotEquals(threads, SettingsPage(SettingsSection.THREADS, SettingsSubpage.ROLLOVER))
+        assertNotEquals(
+            SettingsPage(SettingsSection.THREADS, SettingsSubpage.ROLLOVER),
+            SettingsPage(SettingsSection.NETWORK, SettingsSubpage.PROXY),
+        )
     }
 }
 

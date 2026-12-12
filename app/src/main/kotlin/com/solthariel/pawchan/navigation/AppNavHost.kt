@@ -30,6 +30,7 @@ import com.solthariel.pawchan.infrastructure.thread.AppPostLinkHost
 import com.solthariel.pawchan.navigation.chrome.AppBottomActions
 import com.solthariel.pawchan.navigation.chrome.AppBottomBar
 import com.solthariel.pawchan.navigation.chrome.AppBottomDestination
+import com.solthariel.pawchan.navigation.chrome.LocalQuickThreads
 import com.solthariel.pawchan.navigation.chrome.LocalSharedThreadsBar
 import com.solthariel.pawchan.settings.SettingsViewModel
 import com.solthariel.pawchan.thread.ThreadPostVoteHost
@@ -48,18 +49,7 @@ internal fun PawchanNavHost(
     homeBoard: BoardAddress,
 ) {
     val workspace = LocalWorkspace.current
-    val restored =
-        remember {
-            initialWorkspaceRestore(
-                workspace?.controller,
-                settings.loaded.value
-                    ?.behavior
-                    ?.client
-                    ?.reading
-                    ?.resume
-                    ?.restoreLastScreen == true,
-            )
-        }
+    val restored = remember { initialWorkspaceRestore(workspace?.controller, settings) }
     val baseRoute =
         rememberSaveable { AppRoute.catalog(restoredBaseBoard(restored.route, homeBoard, restored.base)) }
     val navController = rememberNavController(remember { InstantNavigator() })
@@ -77,8 +67,13 @@ internal fun PawchanNavHost(
     BindWorkspaceRoute(navController, workspace?.controller)
     workspace?.let { BindWorkspaceReplyChecks(it) }
     val threadSessions = rememberThreadSessionStores(workspace?.controller)
+    val bound =
+        remember(workspace, navController) {
+            workspace?.copy(navigate = { address -> navController.navigateThread(address) })
+        }
     CompositionLocalProvider(
-        LocalWorkspace provides workspace?.copy(navigate = { address -> navController.navigateThread(address) }),
+        LocalWorkspace provides bound,
+        LocalQuickThreads provides rememberQuickThreads(dependencies, bound, backStackEntry),
         LocalThreadSessionStores provides threadSessions,
         LocalSelectedForum provides selectedForum,
         LocalSharedThreadsBar provides (destinationRoute in THREAD_WORKSPACE_ROUTES),
@@ -270,9 +265,16 @@ private data class RestoredScreen(
 
 private fun initialWorkspaceRestore(
     workspace: com.solthariel.pawchan.workspace.WorkspaceController?,
-    restore: Boolean,
+    settings: SettingsViewModel,
 ): RestoredScreen {
     val state = workspace?.state?.value
+    val restore =
+        settings.loaded.value
+            ?.behavior
+            ?.client
+            ?.reading
+            ?.resume
+            ?.restoreLastScreen == true
     return if (restore && state != null) {
         RestoredScreen(
             state.lastRoute.validRestorableRoute(),

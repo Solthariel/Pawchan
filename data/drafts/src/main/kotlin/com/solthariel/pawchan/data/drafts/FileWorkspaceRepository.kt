@@ -4,48 +4,51 @@ import com.solthariel.pawchan.data.maintenance.MaintenanceGate
 import com.solthariel.pawchan.domain.workspace.WorkspaceRepository
 import com.solthariel.pawchan.domain.workspace.WorkspaceState
 import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.delay
+import kotlinx.coroutines.sync.Mutex
+import kotlinx.coroutines.sync.withLock
 import kotlinx.coroutines.withContext
 import java.io.File
-import java.io.IOException
 
-/** Same-process and cross-process writers use the existing directory lock and atomic replacement. */
-class FileWorkspaceRepository(
+/**
+ * Снимок workspace.json и журнал изменений рядом с ним (см. [WorkspaceJournal]). Экземпляры в одном и в разных
+ * процессах работают под общим замком каталога и догоняют чужие записи перед своей; занятый замок ждут,
+ * а не теряют изменение.
+ */
+class FileWorkspaceRepository internal constructor(
     private val directory: File,
+    limits: WorkspaceLimits,
 ) : WorkspaceRepository {
-    private val gate = MaintenanceGate(File(directory.parentFile, "backup-maintenance"))
-    private val index = File(directory, "workspace.json")
+    constructor(directory: File) : this(directory, WorkspaceLimits())
 
-    override suspend fun load(): WorkspaceState =
-        withContext(Dispatchers.IO) {
-            gate.access { withDraftDirectoryLock(directory) { read() } }
-        }
+    private val gate = MaintenanceGate(File(directory.parentFile, "backup-maintenance"))
+    private val journal = WorkspaceJournal(directory, limits)
+    private val mutex = Mutex()
+
+    override suspend fun load(): WorkspaceState = locked { journal.current() }
 
     override suspend fun update(transform: (WorkspaceState) -> WorkspaceState): WorkspaceState =
-        withContext(Dispatchers.IO) {
-            gate.access {
-                withDraftDirectoryLock(directory) {
-                    val updated = transform(read())
-                    val bytes = encodeWorkspace(updated).toByteArray()
-                    if (bytes.size >
-                        MAX_WORKSPACE_BYTES
-                    ) {
-                        throw IOException("Workspace exceeds 64 MiB; remove unused copies")
-                    }
-                    atomicWrite(index, bytes)
-                    updated
-                }
-            }
+        locked {
+            journal.update(transform)
         }
 
-    private fun read(): WorkspaceState {
-        if (!index.exists()) return WorkspaceState()
-        if (index.length() > MAX_WORKSPACE_BYTES) throw IOException("Workspace exceeds safety limit")
-        return try {
-            decodeWorkspace(index.readText())
-        } catch (failure: IllegalArgumentException) {
-            throw IOException("Saved workspace is damaged; original file was not overwritten", failure)
+    private suspend fun <T> locked(block: suspend () -> T): T =
+        withContext(Dispatchers.IO) {
+            gate.access { mutex.withLock { retryWhenBusy { withDraftDirectoryLock(directory, block) } } }
         }
-    }
 }
 
-private const val MAX_WORKSPACE_BYTES = 64 * 1024 * 1024
+/** Замок каталога держат дольше одной попытки: ждём ещё, а не отдаём ошибку и не теряем изменение. */
+internal suspend fun <T> retryWhenBusy(block: suspend () -> T): T {
+    repeat(BUSY_ROUNDS - 1) {
+        try {
+            return block()
+        } catch (_: DraftLockBusyException) {
+            delay(BUSY_PAUSE_MILLIS)
+        }
+    }
+    return block()
+}
+
+private const val BUSY_ROUNDS = 8
+private const val BUSY_PAUSE_MILLIS = 500L

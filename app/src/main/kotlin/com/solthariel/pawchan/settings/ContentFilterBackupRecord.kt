@@ -36,6 +36,7 @@ internal fun writeBackupRule(
     fields.put("boundary", rule.options.textMatch.boundary.name)
     fields.put("caseSensitive", rule.options.textMatch.caseSensitive)
     fields.put("wholeWords", rule.options.wholeWords)
+    if (rule.options.pointHiding) fields.put("pointHiding", true)
     rule.options.maxGap?.let { fields.put("gap", it) }
     fields.putList("exceptions", rule.options.exceptions)
     rule.options.expiresAtMillis?.let { fields.put("expires", it) }
@@ -62,6 +63,7 @@ internal fun readBackupRule(fields: BackupFields): ContentFilterRule {
                         FilterBoundary.valueOf(fields.text("boundary")),
                         fields.boolean("caseSensitive"),
                     ),
+                    pointHiding = fields.optional("pointHiding")?.toBooleanStrict() ?: false,
                 ),
         )
     require(rule.id.isNotBlank() && SiteId.parse(rule.site)?.value == rule.site) { "Некорректный адрес правила" }

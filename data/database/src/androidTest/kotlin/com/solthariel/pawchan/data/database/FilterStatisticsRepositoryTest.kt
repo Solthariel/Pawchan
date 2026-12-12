@@ -94,4 +94,22 @@ class FilterStatisticsRepositoryTest {
                 reopened.close()
             }
         }
+
+    @Test
+    fun theLatestNumbersAreKnownWithoutWaitingForTheFlow() =
+        runBlocking {
+            val repository = SqliteFilterStatisticsRepository(context)
+            try {
+                assertTrue(repository.reset() is DomainOutcome.Success)
+                repository.record(listOf(hit))
+                repository.statistics.first()
+                assertEquals(1L, repository.latest?.total)
+                repository.reset()
+                assertEquals(0L, repository.statistics.first().total)
+                assertEquals(0L, repository.latest?.total)
+            } finally {
+                repository.reset()
+                repository.close()
+            }
+        }
 }

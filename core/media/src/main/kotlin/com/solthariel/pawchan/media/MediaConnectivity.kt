@@ -14,8 +14,11 @@ import androidx.core.content.getSystemService
 import com.solthariel.pawchan.domain.settings.ImagePreload
 
 @Composable
-internal fun neighborOriginalsAllowed(): Boolean {
-    val policy = LocalMediaPreferences.current.images.preload
+internal fun neighborOriginalsAllowed(): Boolean = preloadAllowed(LocalMediaPreferences.current.images.preload)
+
+/** Можно ли сейчас предзагружать по правилу «выкл / только Wi-Fi / любая сеть» с учётом текущей сети. */
+@Composable
+internal fun preloadAllowed(policy: ImagePreload): Boolean {
     val manager = LocalContext.current.getSystemService<ConnectivityManager>()
 
     fun wifi(): Boolean =

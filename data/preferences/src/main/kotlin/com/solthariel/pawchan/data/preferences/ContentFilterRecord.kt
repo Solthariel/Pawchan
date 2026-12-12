@@ -10,11 +10,15 @@ import com.solthariel.pawchan.domain.filter.FilterTextMatch
 import com.solthariel.pawchan.domain.filter.contentFilterRecordValidationError
 import java.util.Base64
 
-/** Version six is a clean break: old records are discarded, not converted or kept dormant. */
+/**
+ * Version six is a clean break: old records are discarded, not converted or kept dormant. The trailing point-hiding
+ * flag was added later: a record without it is a valid version-six rule that hides whole posts.
+ */
 internal fun decodeContentFilterRecord(line: String): ContentFilterRule? =
     try {
         val fields = line.split('\t').map { String(Base64.getDecoder().decode(it), Charsets.UTF_8) }
-        if (fields.size != BUILDER_RECORD_FIELDS || fields[FIELD_VERSION] != "6") null else fields.builderRule()
+        val known = fields.size == BUILDER_RECORD_FIELDS || fields.size == BUILDER_RECORD_FIELDS + 1
+        if (!known || fields[FIELD_VERSION] != "6") null else fields.builderRule()
     } catch (_: IllegalArgumentException) {
         null
     }
@@ -57,6 +61,7 @@ private fun List<String>.builderRule(): ContentFilterRule? {
                             FilterBoundary.valueOf(this[FIELD_BOUNDARY]),
                             this[FIELD_CASE_SENSITIVE].toBooleanStrict(),
                         ),
+                    pointHiding = getOrNull(FIELD_POINT_HIDING)?.toBooleanStrict() ?: false,
                 ),
         )
     return rule.takeIf { contentFilterRecordValidationError(it) == null }
@@ -89,3 +94,4 @@ private const val FIELD_THREAD = 16
 private const val FIELD_THREAD_IDS = 17
 private const val FIELD_BOUNDARY = 18
 private const val FIELD_CASE_SENSITIVE = 19
+private const val FIELD_POINT_HIDING = 20

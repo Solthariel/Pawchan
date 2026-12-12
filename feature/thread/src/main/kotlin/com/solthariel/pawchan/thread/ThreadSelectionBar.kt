@@ -58,6 +58,12 @@ internal fun ThreadSelectionBar(
             tools.selected.isNotEmpty() && actions.quote != null,
             { actions.quote?.invoke() },
         )
+        ThreadToolbarButton(
+            UiIconKind.HIDE,
+            res.getString(L.ui_hide),
+            enabled = tools.selected.isNotEmpty() && actions.hide != null,
+            onClick = { actions.hide?.invoke() },
+        )
         SelectionActionIcon(
             R.drawable.ic_thread_report,
             res.getString(L.ui_report),

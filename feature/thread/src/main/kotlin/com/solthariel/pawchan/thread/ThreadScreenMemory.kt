@@ -25,7 +25,6 @@ internal class ThreadScreenMemory(
     val tools: ThreadToolsState,
     private val scope: CoroutineScope,
     private val bodySize: MutableIntState,
-    private val maxLines: MutableIntState,
     val gallery: com.solthariel.pawchan.media.MediaGallerySession,
 ) {
     private var searchScroll: Job? = null
@@ -71,11 +70,10 @@ internal class ThreadScreenMemory(
 
     var mediaMenu by mutableStateOf<com.solthariel.pawchan.media.MediaMenuRequest?>(null)
     var onShowHidden: (ThreadPostUi) -> Unit = {}
-    val appearance: ThreadAppearance get() = ThreadAppearance(bodySize.intValue, maxLines.intValue)
+    val appearance: ThreadAppearance get() = ThreadAppearance(bodySize.intValue)
 
     fun updateAppearance(value: ThreadAppearance) {
         bodySize.intValue = value.textSize
-        maxLines.intValue = value.maxLines
     }
 
     /** «Перейти к посту» из меню файла: закрыть просмотрщик, галерею и превью, прокрутить к посту. */
@@ -127,7 +125,6 @@ internal fun rememberThreadScreenMemory(
     // Значения из глобальных настроек — только начальные: в треде их меняют через «Вид».
     val defaults = com.solthariel.pawchan.core.ui.LocalPostDisplayPreferences.current
     val body = rememberSaveable { mutableIntStateOf(defaults.textSize) }
-    val maxLines = rememberSaveable { mutableIntStateOf(defaults.collapseLines) }
     val syncPosition = com.solthariel.pawchan.media.LocalMediaPreferences.current.syncThreadPosition
     val search = rememberSaveable(address, saver = threadSearchSaver) { mutableStateOf(ThreadSearchMemory()) }
     val memory =
@@ -135,11 +132,10 @@ internal fun rememberThreadScreenMemory(
             list,
             scope,
             body,
-            maxLines,
             gallery,
         ) {
             val tools = ThreadToolsState(scope).apply { restoreSearch(search.value) }
-            ThreadScreenMemory(list, tools, scope, body, maxLines, gallery)
+            ThreadScreenMemory(list, tools, scope, body, gallery)
         }
     androidx.compose.runtime.SideEffect { memory.syncThreadPosition = syncPosition }
     LaunchedEffect(memory.tools) {

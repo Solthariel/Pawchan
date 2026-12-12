@@ -14,12 +14,24 @@ internal data class ItemScrollAnchors(
         return if (step >= lastStep) end else FastScrollTarget(step, 0)
     }
 
+    /**
+     * Положение ползунка: номер первого видимого поста плюс прочитанная доля этого поста ([offset] из [size]).
+     * Без доли ползунок стоял на месте внутри длинного поста и прыгал на следующем, поэтому на длинных тредах
+     * он дёргался при обычной прокрутке. Начала постов дают те же значения, что и раньше, так что [target]
+     * остаётся обратной функцией.
+     */
     fun progress(
         index: Int,
         offset: Int,
+        size: Int = 0,
     ): Float {
         if (lastStep <= 0) return 0f
-        val step = index + if (index == end.index && end.offset > 0) offset.toFloat() / end.offset else 0f
-        return (step / lastStep).coerceIn(0f, 1f)
+        val inside =
+            when {
+                index != end.index -> itemFraction(offset, size)
+                end.offset > 0 -> offset.toFloat() / end.offset
+                else -> 0f
+            }
+        return ((index + inside) / lastStep).coerceIn(0f, 1f)
     }
 }

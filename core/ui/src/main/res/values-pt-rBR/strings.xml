@@ -21,7 +21,7 @@
     <string name="core_ui_archive_lost">Arquivador: o thread foi marcado como perdido</string>
     <string name="core_ui_archive_queued">Arquivador: o thread aguarda processamento</string>
     <string name="core_ui_archive_other">Outro status do Arquivador</string>
-    <string name="core_ui_copied">Copiado</string>
+    <string name="core_ui_copied">Copiado para a área de transferência.</string>
     <string name="ui_enter_jpeg_quality">Digite a qualidade JPEG</string>
     <string name="ui_value">Valor</string>
     <string name="ui_quality">Qualidade</string>
@@ -33,4 +33,5 @@
     <string name="ui_expand">Expandir</string>
     <string name="ui_collapsed">Recolhido</string>
     <string name="ui_removed">Removido</string>
+    <string name="core_ui_interface_scale">Escala da interface: %1$d%%</string>
 </resources>

@@ -32,10 +32,8 @@ class ImageEncodingSettingsTest {
         assertEquals(ImageEncodingDefaults(ReencodeFormat.PNG, 85, 2), value.reencoding)
     }
 
-    @Test fun collapseSettingUsesTheGenitiveAfterItsLabel() {
-        assertEquals("21 строки", settingsScaleLabel(21, "строк"))
-        assertEquals("22 строк", settingsScaleLabel(22, "строк"))
-        assertEquals("11 строк", settingsScaleLabel(11, "строк"))
+    @Test fun scaleLabelPutsTheUnitAfterTheValue() {
         assertEquals("16 sp", settingsScaleLabel(16, "sp"))
+        assertEquals("20 sp", settingsScaleLabel(20, "sp"))
     }
 }

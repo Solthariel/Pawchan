@@ -41,10 +41,10 @@ internal fun CaptchaSelectedSteps(
     ) {
         images.forEach { image ->
             AsyncImage(
-                image,
-                null,
-                loader,
-                Modifier.size(24.dp).background(Color.White, RoundedCornerShape(4.dp)).padding(2.dp),
+                model = image,
+                contentDescription = null,
+                imageLoader = loader,
+                modifier = Modifier.size(24.dp).background(Color.White, RoundedCornerShape(4.dp)).padding(2.dp),
                 contentScale = ContentScale.Fit,
             )
         }

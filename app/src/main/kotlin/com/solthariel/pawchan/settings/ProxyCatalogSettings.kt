@@ -30,6 +30,7 @@ import com.solthariel.pawchan.core.ui.FloatingTopChrome
 import com.solthariel.pawchan.core.ui.LocalBottomOverlayInset
 import com.solthariel.pawchan.core.ui.LocalTopOverlayInset
 import com.solthariel.pawchan.core.ui.UiIconKind
+import com.solthariel.pawchan.core.ui.UiSpacing
 import com.solthariel.pawchan.core.ui.UiToolbarButton
 import com.solthariel.pawchan.data.network.proxy.ProxyCatalogRuntime
 import com.solthariel.pawchan.data.network.proxy.ProxyCatalogState
@@ -120,7 +121,7 @@ private fun ProxyCatalogBody(
             bottom = LocalBottomOverlayInset.current + 8.dp,
         ),
     ) {
-        SettingsGroupFrame(Modifier.padding(bottom = 8.dp)) {
+        SettingsGroupFrame(Modifier.padding(top = UiSpacing.medium, bottom = 8.dp)) {
             SettingsRow(res.getString(L.ui_cookies), res.getString(L.ui_cookies_summary), onClick = actions.cookies)
         }
         if (state.needsReset) {

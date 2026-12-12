@@ -56,7 +56,7 @@ private fun ThemePaletteDialog(
     } else {
         AppAlertDialog(
             onDismissRequest = onDismiss,
-            title = { RadioDialogTitle(res.getString(L.ui_color_palette)) },
+            title = { CenteredDialogTitle(res.getString(L.ui_color_palette)) },
             text = {
                 PaletteChoiceList(state) { palette ->
                     if (palette == ThemePalette.CUSTOM) {

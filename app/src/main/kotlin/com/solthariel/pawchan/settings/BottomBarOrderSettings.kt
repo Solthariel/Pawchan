@@ -19,7 +19,8 @@ import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.unit.dp
 import com.solthariel.pawchan.R
-import com.solthariel.pawchan.core.ui.AppAlertDialog
+import com.solthariel.pawchan.core.ui.AppAlertDialogWithNeutral
+import com.solthariel.pawchan.core.ui.DialogNeutralButton
 import com.solthariel.pawchan.domain.settings.AppSettings
 import com.solthariel.pawchan.domain.settings.BottomBarButton
 import com.solthariel.pawchan.domain.settings.NavigationPreferences
@@ -27,24 +28,24 @@ import com.solthariel.pawchan.domain.settings.normalizedBottomBarOrder
 import com.solthariel.pawchan.R.string as L
 import com.solthariel.pawchan.core.ui.R as CoreUiR
 
-/** «Интерфейс → Нижняя панель»: порядок пяти кнопок; по умолчанию — прежний. */
+/** «Интерфейс → Нижняя панель»: порядок пяти кнопок (по умолчанию прежний) и полоска быстрых вкладок. */
 @Composable
 internal fun bottomBarOrderGroup(
     app: AppSettings,
     update: ((AppSettings) -> AppSettings) -> Unit,
 ): SettingsGroup {
     val res = LocalResources.current
-    val order =
+    val navigation =
         app.behavior.client.reading.navigation
             .normalized()
-            .bottomBarOrder
+    val order = navigation.bottomBarOrder
     return SettingsGroup(
         res.getString(L.ui_bottom_bar_group),
         listOf(
             SettingsItem.Custom(res.getString(L.ui_button_order)) {
                 BottomBarOrderRow(order) { chosen -> update { it.withBottomBarOrder(chosen) } }
             },
-        ),
+        ) + quickThreadsItems(navigation.layout.quickThreads, update),
     )
 }
 
@@ -71,7 +72,7 @@ internal fun BottomBarOrderDialog(
 ) {
     val res = LocalResources.current
     var draft by remember(order) { mutableStateOf(normalizedBottomBarOrder(order)) }
-    AppAlertDialog(
+    AppAlertDialogWithNeutral(
         onDismissRequest = onDismiss,
         title = { Text(res.getString(L.ui_button_order)) },
         text = {
@@ -94,8 +95,8 @@ internal fun BottomBarOrderDialog(
                 }
             }
         },
-        dismissButton = {
-            TextButton(onClick = { draft = BottomBarButton.entries }) { Text(res.getString(L.ui_reset)) }
+        neutralButton = {
+            DialogNeutralButton({ draft = BottomBarButton.entries }) { Text(res.getString(L.ui_reset)) }
         },
         confirmButton = {
             TextButton(onClick = {

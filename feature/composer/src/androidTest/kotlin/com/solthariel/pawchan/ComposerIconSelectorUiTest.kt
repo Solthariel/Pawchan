@@ -11,6 +11,7 @@ import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
 import com.solthariel.pawchan.composer.ComposerDraftState
 import com.solthariel.pawchan.composer.ComposerIconSelector
+import com.solthariel.pawchan.composer.rememberTestImageLoader
 import com.solthariel.pawchan.domain.posting.PostingIcon
 import com.solthariel.pawchan.domain.posting.PostingIdentityRules
 import com.solthariel.pawchan.domain.posting.PostingRules
@@ -31,7 +32,8 @@ class ComposerIconSelectorUiTest {
         val draft = mutableStateOf(ComposerDraftState(comment = "Текст сообщения"))
         compose.setContent {
             MaterialTheme {
-                ComposerIconSelector(draft.value, rules, true, { draft.value = it }, compact = true)
+                val loader = rememberTestImageLoader()
+                ComposerIconSelector(draft.value, rules, true, { draft.value = it }, loader, compact = true)
             }
         }
         compose.onNodeWithContentDescription("Выбрать иконку поста").performClick()
@@ -59,7 +61,8 @@ class ComposerIconSelectorUiTest {
     @Test fun disabledSelectorCannotOpenMenu() {
         compose.setContent {
             MaterialTheme {
-                ComposerIconSelector(ComposerDraftState(), rules, false, {}, compact = true)
+                val loader = rememberTestImageLoader()
+                ComposerIconSelector(ComposerDraftState(), rules, false, {}, loader, compact = true)
             }
         }
         compose.onNodeWithContentDescription("Выбрать иконку поста").assertIsNotEnabled()

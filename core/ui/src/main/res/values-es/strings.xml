@@ -21,7 +21,7 @@
     <string name="core_ui_archive_lost">Archivador: el hilo está marcado como perdido</string>
     <string name="core_ui_archive_queued">Archivador: el hilo espera ser procesado</string>
     <string name="core_ui_archive_other">Otro estado del Archivador</string>
-    <string name="core_ui_copied">Copiado</string>
+    <string name="core_ui_copied">Copiado al portapapeles.</string>
     <string name="ui_enter_jpeg_quality">Introduce la calidad JPEG</string>
     <string name="ui_value">Valor</string>
     <string name="ui_quality">Calidad</string>
@@ -33,4 +33,5 @@
     <string name="ui_expand">Expandir</string>
     <string name="ui_collapsed">Contraído</string>
     <string name="ui_removed">Quitado</string>
+    <string name="core_ui_interface_scale">Escala de la interfaz: %1$d%%</string>
 </resources>

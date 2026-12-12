@@ -19,6 +19,11 @@ sealed interface PostLink {
     data class External(
         val url: RemoteUrl,
     ) : PostLink
+
+    /** Ссылка `http://`: открывается в браузере как написана, приложение по ней ничего не загружает. */
+    data class Web(
+        val url: WebUrl,
+    ) : PostLink
 }
 
 data class PostTextRun(

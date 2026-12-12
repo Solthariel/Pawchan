@@ -3,8 +3,10 @@ package com.solthariel.pawchan.navigation.chrome
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.BoxScope
+import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.RowScope
+import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.WindowInsets
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
@@ -38,23 +40,34 @@ internal fun AppBottomBar(
 ) {
     val surface = MaterialTheme.colorScheme.surface
     val surfaceAlpha = bottomBarSurfaceAlpha(LocalBottomBarTransparency.current)
+    val quick = LocalQuickThreads.current
     Box(modifier = modifier.fillMaxWidth()) {
         SystemNavigationBackground(surface.copy(alpha = surfaceAlpha))
-        Row(
+        Column(
             modifier =
                 Modifier
                     .navigationBarsPadding()
                     // Reserve the same edge on every screen, including those without a scrollbar.
                     // This keeps all five targets stable and leaves the workspace rail interactive.
                     .padding(end = FAST_SCROLL_BAR_WIDTH)
-                    .fillMaxWidth()
-                    .height(APP_BOTTOM_BAR_HEIGHT)
-                    // Верхние 8dp пустые: фон начинается ровным краем у кнопок, без плавного перехода.
-                    .padding(top = BOTTOM_BAR_TOP_GAP)
-                    .background(surface.copy(alpha = surfaceAlpha)),
+                    .fillMaxWidth(),
         ) {
-            LocalBottomBarOrder.current.forEach { button ->
-                key(button) { AppBottomButton(button, actions, selected) }
+            // Верхние 8dp пустые: фон начинается ровным краем у кнопок, без плавного перехода. Включённая полоска
+            // быстрых вкладок встаёт на их место: она верхний этаж этой же панели, с одним фоном на обоих.
+            Spacer(Modifier.height(if (quick == null) BOTTOM_BAR_TOP_GAP else 0.dp))
+            // Справа запас под полосу прокрутки у всей колонки; слева такой же у ряда кнопок: центр по экрану.
+            Column(Modifier.fillMaxWidth().background(surface.copy(alpha = surfaceAlpha))) {
+                quick?.let { QuickThreadsStrip(it) }
+                Row(
+                    Modifier
+                        .fillMaxWidth()
+                        .padding(start = FAST_SCROLL_BAR_WIDTH)
+                        .height(APP_BOTTOM_BAR_HEIGHT - BOTTOM_BAR_TOP_GAP),
+                ) {
+                    LocalBottomBarOrder.current.forEach { button ->
+                        key(button) { AppBottomButton(button, actions, selected) }
+                    }
+                }
             }
         }
     }
@@ -174,4 +187,4 @@ internal fun BoxScope.AppBottomBadge(count: Int) {
 private const val BADGE_LIMIT = 99
 
 internal val APP_BOTTOM_BAR_HEIGHT = 56.dp
-private val BOTTOM_BAR_TOP_GAP = 8.dp
+internal val BOTTOM_BAR_TOP_GAP = 8.dp

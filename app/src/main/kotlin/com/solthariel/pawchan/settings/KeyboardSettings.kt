@@ -11,7 +11,7 @@ import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.platform.LocalResources
 import com.solthariel.pawchan.core.ui.AppAlertDialog
-import com.solthariel.pawchan.core.ui.CompactSwitch
+import com.solthariel.pawchan.core.ui.DialogSwitchRow
 import com.solthariel.pawchan.domain.settings.AppSettings
 import com.solthariel.pawchan.domain.settings.KeyboardPreferences
 import com.solthariel.pawchan.R.string as L
@@ -45,7 +45,7 @@ private fun KeyboardSettingsRow(
             res.getString(L.ui_keyboard_search).takeIf { value.search },
             res.getString(L.ui_keyboard_board).takeIf { value.board },
             res.getString(L.ui_keyboard_composer).takeIf { value.composer },
-        ).joinToString(" · ").ifEmpty { res.getString(L.ui_disabled) }
+        ).joinToString(" · ").ifEmpty { res.getString(L.ui_keyboard_off) }
     SettingsValueRow(res.getString(L.ui_auto_open_keyboard), selected) { open = true }
     if (open) KeyboardSettingsDialog(value, onConfirm) { open = false }
 }
@@ -60,7 +60,7 @@ internal fun KeyboardSettingsDialog(
     var draft by remember(value) { mutableStateOf(value) }
     AppAlertDialog(
         onDismissRequest = onDismiss,
-        title = { InsetDialogTitle(res.getString(L.ui_auto_open_keyboard), LIST_ITEM_INSET) },
+        title = { CenteredDialogTitle(res.getString(L.ui_auto_open_keyboard)) },
         text = {
             Column {
                 KeyboardToggle(res.getString(L.ui_keyboard_search), draft.search) { draft = draft.copy(search = it) }
@@ -86,9 +86,7 @@ private fun KeyboardToggle(
     checked: Boolean,
     change: (Boolean) -> Unit,
 ) {
-    SettingsRow(label, null, onClick = { change(!checked) }, toggleState = checked) {
-        CompactSwitch(checked = checked, onCheckedChange = change)
-    }
+    DialogSwitchRow(label, checked, change)
 }
 
 internal fun AppSettings.withKeyboardPreferences(value: KeyboardPreferences): AppSettings =

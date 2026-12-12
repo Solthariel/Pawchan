@@ -16,12 +16,15 @@ import androidx.compose.ui.platform.LocalResources
 import androidx.compose.ui.text.AnnotatedString
 import androidx.compose.ui.text.SpanStyle
 import androidx.compose.ui.text.buildAnnotatedString
+import androidx.compose.ui.text.style.TextDecoration
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
+import com.solthariel.pawchan.core.ui.modelLabel
 import com.solthariel.pawchan.domain.filter.ContentFilterEngine
 import com.solthariel.pawchan.domain.filter.ContentFilterRule
 import com.solthariel.pawchan.domain.filter.ContentFilterSample
 import com.solthariel.pawchan.domain.filter.contentFilterValidationError
+import com.solthariel.pawchan.domain.filter.pointCutPlan
 import com.solthariel.pawchan.domain.model.BoardAddress
 import com.solthariel.pawchan.domain.model.BoardId
 import com.solthariel.pawchan.domain.model.SiteId
@@ -50,13 +53,23 @@ internal fun ContentFilterProbe(
             presentation = ContentFilterInputPresentation(preview = state.preview(input)),
         )
         Text(
-            state.caption(input),
+            modelLabel(state.caption(input)),
             style = MaterialTheme.typography.bodyMedium,
             color = MaterialTheme.colorScheme.onSurfaceVariant,
             minLines = 1,
             maxLines = 1,
             overflow = TextOverflow.Ellipsis,
         )
+        val detail = state.detail(input)
+        if (detail.isNotEmpty()) {
+            Text(
+                modelLabel(detail),
+                style = MaterialTheme.typography.bodyMedium,
+                color = MaterialTheme.colorScheme.onSurfaceVariant,
+                maxLines = 2,
+                overflow = TextOverflow.Ellipsis,
+            )
+        }
     }
 }
 
@@ -64,6 +77,8 @@ internal data class FilterProbeResult(
     val caption: String,
     val preview: AnnotatedString,
     val matched: Boolean,
+    /** Second line of a point rule: what is left of the text after the cut. */
+    val detail: String = "",
 )
 
 internal fun filterProbeResult(
@@ -75,9 +90,41 @@ internal fun filterProbeResult(
     // Регулярное выражение может отключиться во время самого поиска, поэтому условие сверяется и после него.
     return if (ranges == null || contentFilterValidationError(rule) != null) {
         FilterProbeResult("Проверка недоступна: исправьте условие", AnnotatedString(text), false)
+    } else if (rule.options.pointHiding) {
+        pointOutcome(text, ranges)
     } else {
         probeOutcome(text, ranges)
     }
+}
+
+private val PROBE_LINK = Regex("(?i)(?:https?://|www\\.)\\S+")
+private val PROBE_REFERENCE = Regex(">>\\d+")
+
+/** The same plan the post uses: a match in a link cuts the whole link, `>>N` stays. */
+private fun pointOutcome(
+    text: String,
+    ranges: List<IntRange>,
+): FilterProbeResult {
+    val links = PROBE_LINK.findAll(text).map { it.range }.toList()
+    val kept = PROBE_REFERENCE.findAll(text).map { it.range }.toList()
+    val plan = pointCutPlan(text, ranges, links, kept)
+    val fragments = plan.found.map { text.substring(it) }.distinct()
+    val left = text.filterIndexed { index, _ -> plan.deleted.none { index in it } }
+    val caption =
+        if (fragments.isEmpty()) "Ничего не будет вырезано" else "Будет вырезано: " + fragments.joinToString { "«$it»" }
+    val detail =
+        when {
+            fragments.isEmpty() -> ""
+            left.isBlank() -> "Ничего не останется: пост будет без текста"
+            else -> "Останется: «$left»"
+        }
+    val cut = SpanStyle(background = Color(FILTER_PROBE_HIGHLIGHT_ARGB), textDecoration = TextDecoration.LineThrough)
+    val preview =
+        buildAnnotatedString {
+            append(text)
+            plan.deleted.forEach { addStyle(cut, it.first, it.last + 1) }
+        }
+    return FilterProbeResult(caption, preview, fragments.isNotEmpty(), detail)
 }
 
 private fun probeOutcome(
@@ -123,6 +170,7 @@ private fun probeRanges(
     threadId: Long?,
 ): List<IntRange> {
     val engine = ContentFilterEngine(listOf(rule.copy(enabled = true)))
+    if (rule.options.pointHiding) return engine.pointRanges(board, text, openingPost = !rule.comments, threadId)
     return listOfNotNull(
         engine.threadMatch(board, null, text, threadId),
         engine.commentMatch(board, text, threadId),

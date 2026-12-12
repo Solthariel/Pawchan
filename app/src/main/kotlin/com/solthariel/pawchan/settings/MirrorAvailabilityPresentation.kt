@@ -6,10 +6,16 @@ import java.time.Instant
 import java.time.ZoneId
 import java.time.format.DateTimeFormatter
 
+/**
+ * Строка проверки зеркала. [problem] есть только когда что-то не так («Нестабильно», «Нет ответа вовремя»):
+ * у рабочего зеркала говорят цифры, слово «Доступно» не повторяется в каждой строке.
+ */
 internal data class MirrorStatusRow(
     val host: String,
-    val caption: String,
-    val responseCaption: String? = null,
+    val problem: String? = null,
+    val responseMillis: Long? = null,
+    val answered: Int? = null,
+    val total: Int? = null,
 )
 
 internal data class MirrorAvailabilityPresentation(
@@ -25,32 +31,30 @@ internal fun mirrorAvailabilityPresentation(
     val checked =
         latest?.let { DateTimeFormatter.ofPattern("HH:mm:ss").withZone(zone).format(Instant.ofEpochMilli(it)) }
     return MirrorAvailabilityPresentation(
-        observations.map {
-            val successfulSamples = it.successfulSamples
-            val totalSamples = it.totalSamples
-            MirrorStatusRow(
-                it.host,
-                if (successfulSamples != null && totalSamples != null &&
-                    successfulSamples in 1 until totalSamples
-                ) {
-                    "Нестабильно"
-                } else {
-                    it.availability.mirrorCaption()
-                },
-                if (totalSamples != null && successfulSamples != null) {
-                    listOfNotNull(
-                        it.responseTimeMillis?.let { time -> "Среднее: $time мс" },
-                        "Ответов: $successfulSamples из $totalSamples",
-                    ).joinToString(", ")
-                } else {
-                    it.responseTimeMillis?.takeIf { time -> time >= 0 }?.let { time -> "HTTP-проверка: $time мс" }
-                },
-            )
-        },
+        observations.map { it.statusRow() },
         checked?.let {
             "Доступны ${observations.count { row -> row.availability == MirrorAvailability.AVAILABLE }} " +
                 "из ${observations.size} — проверено в $it"
         },
+    )
+}
+
+private fun MirrorObservation.statusRow(): MirrorStatusRow {
+    val answered = successfulSamples
+    val total = totalSamples
+    val sampled = answered != null && total != null
+    val unstable = answered != null && total != null && answered in 1 until total
+    return MirrorStatusRow(
+        host = host,
+        problem =
+            when {
+                unstable -> "Нестабильно"
+                availability != MirrorAvailability.AVAILABLE -> availability.mirrorCaption()
+                else -> null
+            },
+        responseMillis = if (sampled) responseTimeMillis else responseTimeMillis?.takeIf { it >= 0 },
+        answered = answered.takeIf { sampled },
+        total = total.takeIf { sampled },
     )
 }
 

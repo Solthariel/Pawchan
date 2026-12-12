@@ -35,6 +35,13 @@ class FastScrollItemNavigationTest {
         assertEquals(0f, itemScrollProgress(0, 100, true, true), 0f)
     }
 
+    @Test fun fallbackProgressMovesInsideThePostToo() {
+        assertEquals(0.505f, itemScrollProgress(50, 101, true, true, itemFraction(300, 600)), 1e-6f)
+        assertEquals(0f, itemFraction(10, 0), 0f)
+        assertEquals(1f, itemFraction(900, 600), 0f)
+        assertEquals(0f, itemFraction(-5, 600), 0f)
+    }
+
     @Test fun trueScrollableEdgesOverrideIndexEstimate() {
         assertEquals(0f, itemScrollProgress(5, 100, false, true), 0f)
         assertEquals(1f, itemScrollProgress(96, 100, true, false), 0f)

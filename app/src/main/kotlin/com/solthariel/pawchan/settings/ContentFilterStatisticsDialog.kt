@@ -9,12 +9,13 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.platform.LocalResources
+import com.solthariel.pawchan.core.ui.AppAlertDialogWithNeutral
+import com.solthariel.pawchan.core.ui.DialogNeutralButton
 import com.solthariel.pawchan.domain.filter.ContentFilterStatistics
 import com.solthariel.pawchan.domain.filter.ContentFilterStatisticsRepository
 import com.solthariel.pawchan.domain.model.DomainOutcome
 import kotlinx.coroutines.launch
 import com.solthariel.pawchan.R.string as L
-import com.solthariel.pawchan.core.ui.AppAlertDialog as AlertDialog
 
 @Composable
 internal fun ContentFilterStatisticsDialog(
@@ -29,15 +30,15 @@ internal fun ContentFilterStatisticsDialog(
     var failed by remember { mutableStateOf(false) }
     val scope = rememberCoroutineScope()
     if (!confirm) {
-        AlertDialog(
+        AppAlertDialogWithNeutral(
             onDismissRequest = close,
             title = { Text(res.getString(L.ui_autohide_statistics)) },
             text = { ContentFilterStatisticsBody(statistics, failed) },
             confirmButton = { TextButton(onClick = close) { Text(res.getString(L.ui_close)) } },
-            dismissButton = {
-                TextButton(
+            neutralButton = {
+                DialogNeutralButton(
+                    { confirm = true },
                     enabled = repository != null && statistics.available && !resetting,
-                    onClick = { confirm = true },
                 ) {
                     Text(res.getString(L.ui_reset))
                 }

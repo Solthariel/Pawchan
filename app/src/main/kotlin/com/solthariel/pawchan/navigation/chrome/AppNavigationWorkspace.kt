@@ -25,6 +25,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.unit.dp
 import com.solthariel.pawchan.core.ui.LocalBottomOverlayInset
+import com.solthariel.pawchan.core.ui.LocalBottomOverlayStripLift
 import com.solthariel.pawchan.core.ui.LocalNoticeBottomInset
 import com.solthariel.pawchan.core.ui.LocalScrollbarBottomInset
 import com.solthariel.pawchan.core.ui.PULL_REFRESH_REST_ABOVE_BAR
@@ -37,6 +38,8 @@ internal val LocalSharedThreadsBar = staticCompositionLocalOf { false }
  * Notices take [LocalNoticeBottomInset]: the level above the bar where the bottom refresh indicator stops.
  * On every screen the bar leaves at once when the keyboard opens and fades back only after it has
  * fully closed ([keyboardShown] is injectable for tests). Lists keep their bottom inset, nothing jumps.
+ * Включённая полоска быстрых вкладок ([LocalQuickThreads]) стоит внутри самой панели, на любом экране с панелью:
+ * отступы растут на [quickThreadsExtraInset] и одинаковы, спрятана полоска клавиатурой или нет.
  */
 @OptIn(androidx.compose.foundation.layout.ExperimentalLayoutApi::class)
 @Composable
@@ -51,6 +54,9 @@ internal fun AppNavigationWorkspace(
     val density = LocalDensity.current
     val statusInset = with(density) { WindowInsets.statusBarsIgnoringVisibility.getTop(density).toDp() }
     val navigationInset = with(density) { WindowInsets.navigationBarsIgnoringVisibility.getBottom(density).toDp() }
+    val quick = LocalQuickThreads.current
+    val extra = quickThreadsExtraInset(quick != null)
+    val stripLift = if (quick != null) extra + BOTTOM_BAR_TOP_GAP - QUICK_THREADS_VERTICAL_PADDING else 0.dp
     val safeSides =
         if (floatingTop) WindowInsetsSides.Horizontal else WindowInsetsSides.Top + WindowInsetsSides.Horizontal
     Box(
@@ -63,8 +69,9 @@ internal fun AppNavigationWorkspace(
                 ),
     ) {
         CompositionLocalProvider(
-            LocalBottomOverlayInset provides APP_BOTTOM_BAR_HEIGHT + navigationInset,
-            LocalNoticeBottomInset provides APP_BOTTOM_BAR_HEIGHT + PULL_REFRESH_REST_ABOVE_BAR,
+            LocalBottomOverlayInset provides APP_BOTTOM_BAR_HEIGHT + navigationInset + extra,
+            LocalBottomOverlayStripLift provides stripLift,
+            LocalNoticeBottomInset provides APP_BOTTOM_BAR_HEIGHT + PULL_REFRESH_REST_ABOVE_BAR + extra,
             LocalScrollbarBottomInset provides navigationInset,
             com.solthariel.pawchan.core.ui.LocalFloatingTopEnabled provides floatingTop,
             com.solthariel.pawchan.core.ui.LocalFloatingTopStatusInset provides if (floatingTop) statusInset else 0.dp,

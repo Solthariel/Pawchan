@@ -45,6 +45,7 @@ class PostCountTest {
                 "Открыто изображений",
                 "Открыто видео",
                 "Скачано файлов",
+                "Отправлено жалоб",
                 "Время в приложении",
             )
         assertEquals(expected, UsageMetric.entries.map { it.usageLabel() })

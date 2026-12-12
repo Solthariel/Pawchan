@@ -2,10 +2,12 @@ package com.solthariel.pawchan.copyfiles
 
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.ui.test.getUnclippedBoundsInRoot
+import androidx.compose.ui.test.isDialog
 import androidx.compose.ui.test.junit4.v2.createComposeRule
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
 import androidx.compose.ui.unit.DpRect
+import androidx.compose.ui.unit.width
 import com.solthariel.pawchan.core.ui.AppNoticeHost
 import org.junit.Assert.assertEquals
 import org.junit.Rule
@@ -17,13 +19,15 @@ class SavedCopyFileDialogRuntimeTest {
     private var closed = 0
     private var browsed = 0
 
-    @Test fun menuItemsStartAtTheSameEdgeAsTheTitleAndTheFileName() {
+    @Test fun menuItemsStartAtTheSameEdgeAsTheFileNameAndTheTitleIsCentered() {
         openDialog()
+        val edge = bounds("thread.zip").left.value
+        assertEquals(edge, bounds("Открыть").left.value, TOLERANCE)
+        assertEquals(edge, bounds("Поделиться").left.value, TOLERANCE)
+        assertEquals(edge, bounds("Показать копии").left.value, TOLERANCE)
+        val window = compose.onNode(isDialog()).getUnclippedBoundsInRoot()
         val title = bounds("Копия сохранена")
-        assertEquals(title.left.value, bounds("thread.zip").left.value, TOLERANCE)
-        assertEquals(title.left.value, bounds("Открыть").left.value, TOLERANCE)
-        assertEquals(title.left.value, bounds("Поделиться").left.value, TOLERANCE)
-        assertEquals(title.left.value, bounds("Показать копии").left.value, TOLERANCE)
+        assertEquals(window.width.value / 2, (title.left.value + title.right.value) / 2, CENTER_TOLERANCE)
     }
 
     @Test fun showCopiesClosesTheDialogAndOpensTheList() {
@@ -60,5 +64,6 @@ class SavedCopyFileDialogRuntimeTest {
 
     private companion object {
         const val TOLERANCE = 0.5f
+        const val CENTER_TOLERANCE = 2f
     }
 }

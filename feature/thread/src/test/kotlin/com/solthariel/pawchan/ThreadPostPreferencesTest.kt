@@ -43,6 +43,22 @@ class ThreadPostPreferencesTest {
         }
 
     @Test
+    fun hidingSeveralPostsAtOnceKeepsTheOthersVisible() =
+        runTest {
+            val store = TestPostPreferencesRepository()
+            var state: ThreadUiState = toolsContent(listOf(toolsPost(1), toolsPost(2), toolsPost(3)))
+            val access = PostContentAccess({ state }, { state = it })
+            val dispatcher = StandardTestDispatcher(testScheduler)
+            val controller = ThreadPostPreferencesController(address, store, access, dispatcher)
+            state = controller.prepare(state)
+            val posts = (state as ThreadUiState.Content).posts
+            assertTrue(controller.changeAll(PostPreferenceAction.HIDE, listOf(posts[0], posts[2])))
+            val hidden = (state as ThreadUiState.Content).posts.map { it.metadata.hidden }
+            assertEquals(listOf(true, false, true), hidden)
+            assertEquals(2, store.value.hidden.size)
+        }
+
+    @Test
     fun failedSavingDoesNotChangeThePublishedPost() =
         runTest {
             val store = TestPostPreferencesRepository()

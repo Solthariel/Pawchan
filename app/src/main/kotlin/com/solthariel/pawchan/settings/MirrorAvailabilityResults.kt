@@ -89,11 +89,19 @@ private fun MirrorCheckRow(row: MirrorStatusRow) {
         verticalArrangement = Arrangement.spacedBy(2.dp),
     ) {
         Text(row.host, Modifier.padding(end = 12.dp))
-        Text(
-            modelLabel(
-                listOfNotNull(row.caption, row.responseCaption?.removePrefix("HTTP-проверка: ")).joinToString(" — "),
-            ),
-            color = MaterialTheme.colorScheme.onSurfaceVariant,
-        )
+        Text(mirrorRowDetails(row), color = MaterialTheme.colorScheme.onSurfaceVariant)
     }
+}
+
+/** «Отклик 172 мс, 3 из 3»; слово перед цифрами только при беде: «Нестабильно — Отклик 200 мс, 2 из 3». */
+@Composable
+private fun mirrorRowDetails(row: MirrorStatusRow): String {
+    val res = LocalResources.current
+    val numbers =
+        listOfNotNull(
+            row.responseMillis?.let { res.getString(L.ui_mirror_response, it) },
+            row.answered?.let { answered -> row.total?.let { res.getString(L.ui_mirror_samples, answered, it) } },
+        ).joinToString(", ")
+    val problem = row.problem?.let { modelLabel(it) }
+    return listOfNotNull(problem, numbers.ifEmpty { null }).joinToString(" — ").ifEmpty { modelLabel("Доступно") }
 }

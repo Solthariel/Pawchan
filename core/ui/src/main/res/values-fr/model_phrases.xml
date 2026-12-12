@@ -14,6 +14,7 @@
     <string name="model_usage_images_opened">Images ouvertes</string>
     <string name="model_usage_videos_opened">Vidéos ouvertes</string>
     <string name="model_usage_files_downloaded">Fichiers téléchargés</string>
+    <string name="model_usage_reports_sent">Signalements envoyés</string>
     <string name="model_usage_time_in_app">Temps dans l’appli</string>
     <string name="model_gallery_all">Tous</string>
     <string name="model_gallery_images">Images</string>
@@ -46,4 +47,14 @@
         <item quantity="many">%1$d de supprimés</item>
         <item quantity="other">%1$d supprimés</item>
     </plurals>
+    <string name="model_check_in_background">Vérifier en arrière-plan</string>
+    <string name="model_check_in_background_hint">Même lorsque l\'appli est fermée</string>
+    <string name="model_check_while_open_group">App ouverte</string>
+    <string name="model_check_while_open">Vérifier réponses et copies</string>
+    <string name="model_copies_update_hint">En arrière-plan et app ouverte</string>
+    <string name="model_probe_will_cut">Sera retiré : %1$s</string>
+    <string name="model_probe_left">Il restera : %1$s</string>
+    <string name="model_probe_nothing_cut">Rien ne sera retiré</string>
+    <string name="model_probe_nothing_left">Il ne restera rien : la publication restera sans texte</string>
+    <string name="model_probe_hidden_found">La publication sera masquée. Trouvé : %1$s</string>
 </resources>

@@ -1,5 +1,6 @@
 package com.solthariel.pawchan
 
+import com.solthariel.pawchan.thread.COPIED_NOTICE
 import com.solthariel.pawchan.thread.PostContentAccess
 import com.solthariel.pawchan.thread.PostMenuCommand
 import com.solthariel.pawchan.thread.PostMenuEnvironment
@@ -65,7 +66,8 @@ class PostTransferLinkBoundaryTest {
             val transfer = NoLinkTransfer()
             executePostMenu(PostMenuCommand.COPY_TEXT, post, environment, transfer)
             assertEquals(listOf("Текст"), transfer.copied)
-            assertEquals("Скопировано", environment.tools.notice)
+            assertEquals(COPIED_NOTICE, environment.tools.notice)
+            assertEquals("Скопировано в буфер обмена.", environment.tools.notice)
         }
 }
 

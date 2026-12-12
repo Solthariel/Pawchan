@@ -6,6 +6,8 @@
     <string name="refresh">Aggiorna</string>
     <string name="watcher_error">Aggiornamento automatico temporaneamente non disponibile</string>
     <string name="ui_nothing_is_hidden_in_this">Non c\'è nulla di nascosto in questo thread</string>
+    <string name="ui_autohide_in_this_thread">Nascosti automaticamente: %1$d, tagli mirati: %2$d</string>
+    <string name="ui_open_autohide">Apri nascondi automatico</string>
     <string name="ui_return_to_reading_position">Torna alla posizione di lettura</string>
     <string name="ui_appearance_0983">Aspetto</string>
     <string name="ui_restore_from_archiver">Ripristina da Archiver</string>
@@ -30,8 +32,9 @@
     <string name="ui_my_message">Il mio messaggio</string>
     <string name="ui_back">Indietro</string>
     <string name="ui_dislike">Non mi piace</string>
-    <string name="ui_do_not_collapse">Non chiudere</string>
     <string name="ui_failed_to_show_hidden_post">Impossibile mostrare il post nascosto</string>
+    <string name="ui_posts_hidden">Post nascosti: %d</string>
+    <string name="ui_failed_to_hide_posts">Impossibile nascondere i post</string>
     <string name="ui_like">Mi piace</string>
     <string name="ui_reply">Rispondi</string>
     <string name="ui_no_replies_yet">Ancora nessuna risposta</string>
@@ -44,6 +47,8 @@
     <string name="ui_send">Invia</string>
     <string name="ui_sent">Inviato: %1$d</string>
     <string name="ui_being_sent">In fase di invio…</string>
+    <string name="ui_sent_of_total">Inviati %1$d di %2$d</string>
+    <string name="ui_no_posts_to_report">Nessun post da segnalare</string>
     <string name="ui_clear_old">Cancella vecchi</string>
     <string name="ui_clear_deleted">Cancella eliminati</string>
     <string name="ui_reload">Ricarica</string>
@@ -53,26 +58,18 @@
     <string name="ui_search">Cerca</string>
     <string name="ui_search_in_thread">Cerca nel thread</string>
     <string name="ui_show">Mostra</string>
-    <string name="ui_post_hidden_tap_to_show">Post #%1$d nascosto  Tocca per mostrare</string>
+    <string name="ui_post_hidden">Post nascosto #%1$d</string>
     <string name="ui_post_is_missing_or_deleted">Il post è mancante o è stato eliminato</string>
     <string name="ui_posts">Post</string>
     <string name="ui_posts_with_the_same_name">Post con lo stesso nome</string>
     <string name="ui_similar_posts">Post simili</string>
-    <string name="ui_rule">Regola</string>
     <string name="ui_previous_match">Corrispondenza precedente</string>
     <string name="ui_reason">Motivo</string>
     <string name="ui_file_sizes">Dimensioni dei file</string>
     <string name="ui_markup">Marcatura</string>
     <string name="ui_advanced_search">Ricerca avanzata</string>
-    <plurals name="ui_collapse_after_lines">
-        <item quantity="one">Comprimi dopo %1$d riga</item>
-        <item quantity="many">Righe prima della compressione: %1$d</item>
-        <item quantity="other">Comprimi dopo %1$d righe</item>
-    </plurals>
     <string name="ui_download_file">Scarica file</string>
     <string name="ui_screenshot">Screenshot</string>
-    <string name="ui_hidden_comments">Commenti nascosti: %1$d</string>
-    <string name="ui_hidden_by_filter_tap_to">Nascosto dal filtro: %1$s  Tocca per mostrare</string>
     <string name="ui_hidden_posts">Post nascosti</string>
     <string name="ui_hide">Nascondi</string>
     <string name="ui_next_match">Corrispondenza successiva</string>
@@ -84,9 +81,10 @@
     <string name="ui_erase">Cancella</string>
     <string name="ui_text">Testo</string>
     <string name="ui_post_text_sp">Testo del post: %1$d sp</string>
-    <string name="ui_thread_matches_filter">Il thread corrisponde al filtro: %1$s</string>
     <string name="ui_remove_from_favorites">Rimuovi dai preferiti</string>
     <string name="ui_deleted">Eliminato</string>
+    <string name="ui_hidden_posts_count">Post nascosti</string>
+    <string name="ui_point_cuts_count">Post nascosti in parte</string>
     <string name="ui_participants">Partecipanti</string>
     <string name="ui_files">File</string>
     <string name="ui_quote">Cita</string>
@@ -103,4 +101,9 @@
     <string name="ui_search_flag_edited">Modificati</string>
     <string name="ui_search_flag_new">Nuovi</string>
     <string name="ui_search_flag_author">Post dell’autore del thread</string>
+    <string name="ui_file_post_missing">Nessun post con questo file trovato</string>
+    <string name="ui_enable_auto_attach">Attiva allegato automatico</string>
+    <string name="ui_disable_auto_attach">Disattiva allegato automatico</string>
+    <string name="ui_auto_attach_board_folder">Pack allegati automatici del board</string>
+    <string name="ui_auto_attach_needs_downloads">Allegato automatico: scegli la cartella dei download</string>
 </resources>

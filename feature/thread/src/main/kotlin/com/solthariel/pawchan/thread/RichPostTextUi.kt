@@ -200,6 +200,7 @@ private fun PostTextRun.annotation(
         hidden -> SPOILER_TAG to index.toString()
         target is PostLink.Reference -> REFERENCE_TAG to referenceToken(target)
         target is PostLink.External -> EXTERNAL_TAG to target.url.value
+        target is PostLink.Web -> EXTERNAL_TAG to target.url.value
         else -> null
     }
 }

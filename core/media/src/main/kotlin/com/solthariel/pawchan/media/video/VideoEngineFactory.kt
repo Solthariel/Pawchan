@@ -8,4 +8,5 @@ internal fun videoEngine(
     context: Context,
     client: OkHttpClient,
     directory: File,
-): VideoEngineBackend = MpvVideoEngine(context, client, directory)
+    cache: VideoFileCache? = null,
+): VideoEngineBackend = MpvVideoEngine(context, client, directory, cache = cache?.asStore())

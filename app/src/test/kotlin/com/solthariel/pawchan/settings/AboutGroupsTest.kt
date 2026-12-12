@@ -4,14 +4,15 @@ import org.junit.Assert.assertEquals
 import org.junit.Test
 
 class AboutGroupsTest {
-    @Test fun groupsOrderAppThenStatisticsThenProjectThenTechnicalDetails() {
+    @Test fun groupsOrderAppThenStatisticsThenProjectThenDiagnosticsThenTechnicalDetails() {
         val groups = aboutGroups(SettingsEnvironment(cacheSize = null, onClearCache = {}))
         val titles = groups.map { it.title }
-        assertEquals(listOf("Приложение", "Статистика", "Проект", "Техническая информация"), titles)
+        assertEquals(listOf("Приложение", "Статистика", "Проект", "Диагностика", "Техническая информация"), titles)
         assertEquals(listOf("Версия", "Список изменений", "Проверить обновления"), groups[0].items.map { it.title })
         assertEquals(listOf("Статистика"), groups[1].items.map { it.title })
         assertEquals(listOf("Релизы на GitHub"), groups[2].items.map { it.title })
-        assertEquals(listOf("Версии компонентов", "Лицензии"), groups[3].items.map { it.title })
+        assertEquals(listOf("Отчёты о сбоях", "Поделиться журналом"), groups[3].items.map { it.title })
+        assertEquals(listOf("Версии компонентов", "Лицензии"), groups[4].items.map { it.title })
     }
 
     @Test fun updateRowIsOmittedWhenSelfUpdateIsDisabled() {

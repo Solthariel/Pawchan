@@ -6,6 +6,8 @@
     <string name="refresh">Actualiser</string>
     <string name="watcher_error">La mise à jour automatique est temporairement indisponible</string>
     <string name="ui_nothing_is_hidden_in_this">Rien n\'est masqué dans ce fil</string>
+    <string name="ui_autohide_in_this_thread">Masqués automatiquement : %1$d, coupes ciblées : %2$d</string>
+    <string name="ui_open_autohide">Ouvrir le masquage automatique</string>
     <string name="ui_return_to_reading_position">Revenir à la position de lecture</string>
     <string name="ui_appearance_0983">Apparence</string>
     <string name="ui_restore_from_archiver">Restaurer depuis l\'Archiveur</string>
@@ -30,8 +32,9 @@
     <string name="ui_my_message">Mon message</string>
     <string name="ui_back">Retour</string>
     <string name="ui_dislike">Je n’aime pas</string>
-    <string name="ui_do_not_collapse">Ne pas réduire</string>
     <string name="ui_failed_to_show_hidden_post">Impossible d’afficher le message masqué</string>
+    <string name="ui_posts_hidden">Messages masqués : %d</string>
+    <string name="ui_failed_to_hide_posts">Impossible de masquer les messages</string>
     <string name="ui_like">J’aime</string>
     <string name="ui_reply">Répondre</string>
     <string name="ui_no_replies_yet">Aucune réponse pour l’instant</string>
@@ -44,6 +47,8 @@
     <string name="ui_send">Envoyer</string>
     <string name="ui_sent">Envoyé : %1$d</string>
     <string name="ui_being_sent">En cours d’envoi…</string>
+    <string name="ui_sent_of_total">%1$d sur %2$d envoyés</string>
+    <string name="ui_no_posts_to_report">Aucun message à signaler</string>
     <string name="ui_clear_old">Effacer les anciens</string>
     <string name="ui_clear_deleted">Effacer les éléments supprimés</string>
     <string name="ui_reload">Recharger</string>
@@ -53,26 +58,18 @@
     <string name="ui_search">Rechercher</string>
     <string name="ui_search_in_thread">Rechercher dans le fil</string>
     <string name="ui_show">Afficher</string>
-    <string name="ui_post_hidden_tap_to_show">Publication n°%1$d masquée  Touchez pour afficher</string>
+    <string name="ui_post_hidden">Publication masquée n°%1$d</string>
     <string name="ui_post_is_missing_or_deleted">La publication est absente ou supprimée</string>
     <string name="ui_posts">Publications</string>
     <string name="ui_posts_with_the_same_name">Publications portant le même nom</string>
     <string name="ui_similar_posts">Publications similaires</string>
-    <string name="ui_rule">Règle</string>
     <string name="ui_previous_match">Correspondance précédente</string>
     <string name="ui_reason">Motif</string>
     <string name="ui_file_sizes">Tailles des fichiers</string>
     <string name="ui_markup">Balisage</string>
     <string name="ui_advanced_search">Recherche avancée</string>
-    <plurals name="ui_collapse_after_lines">
-        <item quantity="one">Replier après %1$d ligne</item>
-        <item quantity="many">Nombre de lignes avant repli : %1$d</item>
-        <item quantity="other">Replier après %1$d lignes</item>
-    </plurals>
     <string name="ui_download_file">Télécharger le fichier</string>
     <string name="ui_screenshot">Capture d’écran</string>
-    <string name="ui_hidden_comments">Commentaires masqués : %1$d</string>
-    <string name="ui_hidden_by_filter_tap_to">Masqué par le filtre : %1$s  Touchez pour afficher</string>
     <string name="ui_hidden_posts">Publications masquées</string>
     <string name="ui_hide">Masquer</string>
     <string name="ui_next_match">Correspondance suivante</string>
@@ -84,9 +81,10 @@
     <string name="ui_erase">Effacer</string>
     <string name="ui_text">Texte</string>
     <string name="ui_post_text_sp">Texte de la publication : %1$d sp</string>
-    <string name="ui_thread_matches_filter">Le fil correspond au filtre : %1$s</string>
     <string name="ui_remove_from_favorites">Retirer des favoris</string>
     <string name="ui_deleted">Supprimé</string>
+    <string name="ui_hidden_posts_count">Publications masquées</string>
+    <string name="ui_point_cuts_count">Publications partiellement masquées</string>
     <string name="ui_participants">Participants</string>
     <string name="ui_files">Fichiers</string>
     <string name="ui_quote">Citer</string>
@@ -103,4 +101,9 @@
     <string name="ui_search_flag_edited">Modifiés</string>
     <string name="ui_search_flag_new">Nouveaux</string>
     <string name="ui_search_flag_author">Messages de l’auteur du fil</string>
+    <string name="ui_file_post_missing">Aucune publication avec ce fichier n’a été trouvée</string>
+    <string name="ui_enable_auto_attach">Activer la jonction automatique</string>
+    <string name="ui_disable_auto_attach">Désactiver la jonction automatique</string>
+    <string name="ui_auto_attach_board_folder">Packs de pièces jointes automatiques du board</string>
+    <string name="ui_auto_attach_needs_downloads">Pièce jointe automatique : choisir le dossier de téléchargements</string>
 </resources>

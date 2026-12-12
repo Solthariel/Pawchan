@@ -9,7 +9,7 @@ import androidx.compose.ui.test.onRoot
 import androidx.compose.ui.test.performClick
 import androidx.compose.ui.text.AnnotatedString
 import com.solthariel.pawchan.core.ui.FastScrollGesture
-import com.solthariel.pawchan.core.ui.NO_POST_COLLAPSE
+import com.solthariel.pawchan.core.ui.POST_COLLAPSE_LINES
 import com.solthariel.pawchan.core.ui.PostStateMarker
 import com.solthariel.pawchan.domain.model.PostDocument
 import com.solthariel.pawchan.domain.settings.ThemePreference
@@ -98,18 +98,26 @@ class PostFooterRuntimeTest {
     }
 
     @Test
-    fun noCollapseSettingKeepsLongOpeningPostExpanded() {
-        showPost(long = true, replies = null, maxLines = NO_POST_COLLAPSE)
+    fun openingPostOfTwentyLinesIsShownWhole() {
+        showPost(long = false, replies = null, body = lines(POST_COLLAPSE_LINES))
         compose.onNodeWithText("Раскрыть").assertDoesNotExist()
     }
+
+    @Test
+    fun openingPostOfTwentyOneLinesIsCollapsedAtTheFixedThreshold() {
+        showPost(long = false, replies = null, body = lines(POST_COLLAPSE_LINES + 1))
+        compose.onNodeWithText("Раскрыть").assertExists()
+    }
+
+    private fun lines(count: Int) = (1..count).joinToString("\n") { "Строка $it" }
 
     private fun showPost(
         long: Boolean,
         replies: String?,
         opening: Boolean = true,
-        maxLines: Int = 2,
+        body: String = if (long) "Длинная строка текста поста.\n".repeat(40) else "Короткий пост",
     ) {
-        val document = PostDocument.plain(if (long) "Длинная строка текста поста.\n".repeat(40) else "Короткий пост")
+        val document = PostDocument.plain(body)
         val post =
             ThreadPostUi(
                 1,
@@ -138,7 +146,7 @@ class PostFooterRuntimeTest {
                     ThumbnailLoading(loader, FastScrollGesture()),
                     ThreadAttachmentActions({}, {}, {}),
                     {},
-                    ThreadPostOptions(appearance = ThreadAppearance(maxLines = maxLines), replyLabel = replies),
+                    ThreadPostOptions(appearance = ThreadAppearance(), replyLabel = replies),
                 )
             }
         }

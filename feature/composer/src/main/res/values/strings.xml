@@ -76,4 +76,5 @@
     <string name="editor_draw">Рисовать</string>
     <string name="editor_redact">Замазать</string>
     <string name="editor_compare">Сравнить</string>
+    <string name="monkey_insert">Вставить @monkey</string>
 </resources>

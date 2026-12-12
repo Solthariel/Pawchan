@@ -85,6 +85,8 @@ data class ImagePreferences(
 data class ReadingResumePreferences(
     val restoreLastScreen: Boolean = true,
     val rememberPosition: Boolean = true,
+    /** Какие вкладки мёртвых тредов закрываются сами; по умолчанию ничего. */
+    val autoCloseTabs: AutoCloseTabs = AutoCloseTabs.OFF,
 )
 
 data class VideoAutoplayPreferences(
@@ -97,7 +99,7 @@ data class MediaPreferences(
     val syncThreadPosition: Boolean = false,
     val completion: VideoCompletion = VideoCompletion.STOP,
     val clearCacheOnExit: Boolean = false,
-    val preloadVideo: Boolean = false,
+    val preloadVideo: ImagePreload = ImagePreload.NEVER,
     val images: ImagePreferences = ImagePreferences(),
     val startSpeed: VideoPlaybackSpeed = VideoPlaybackSpeed.NORMAL,
 )
@@ -112,3 +114,6 @@ data class ReadingPreferences(
     val disabledRolloverThreads: Set<String> = emptySet(),
     val keepOldRolloverFavorite: Boolean = false,
 )
+
+/** Уровни вложены: каждый следующий закрывает всё, что закрывал предыдущий. */
+enum class AutoCloseTabs { OFF, DELETED, ARCHIVED, CLOSED }

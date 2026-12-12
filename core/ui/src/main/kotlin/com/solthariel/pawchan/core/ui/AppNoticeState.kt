@@ -38,6 +38,9 @@ internal class AppNotice(
     var bottomInset by mutableStateOf(bottomInset)
     var timeoutMillis: Long? = null
     var actionOnly: Boolean = false
+
+    /** Расстояние от низа экрана до низа плашки подтверждения; null — плашка стоит на уровне экрана. */
+    var screenOffset: Dp? = null
 }
 
 internal fun noticeReadingMillis(length: Int): Long =

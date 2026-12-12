@@ -27,9 +27,10 @@ import androidx.compose.ui.platform.LocalResources
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.Role
+import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.semantics.stateDescription
 import androidx.compose.ui.unit.dp
 import com.solthariel.pawchan.core.ui.APP_TOOLBAR_BUTTON_SIZE
-import com.solthariel.pawchan.core.ui.PageLoadingIndicator
 import com.solthariel.pawchan.feature.composer.R
 import com.solthariel.pawchan.feature.composer.R.string as L
 
@@ -49,6 +50,8 @@ internal fun ComposerActionPanel(
     val canAttach =
         !progress.submitting && !progress.sent && !state.draft.inputBlocked &&
             canAttachComposerMedia(state.draft, state.rules)
+    val monkeyInsertion = LocalComposerInsertion.current?.takeIf { state.rules?.features?.monkey == true }
+    val monkey = monkeyInsertion != null
     var appearance by remember(state.draft.resetId) { mutableStateOf(canSubmit to canAttach) }
     if (!state.draft.filesLoading) SideEffect { appearance = canSubmit to canAttach }
     val paint = if (state.draft.filesLoading) appearance else canSubmit to canAttach
@@ -66,6 +69,9 @@ internal fun ComposerActionPanel(
                 .heightIn(min = 48.dp),
             verticalAlignment = Alignment.CenterVertically,
         ) {
+            if (monkeyInsertion != null) {
+                ComposerMonkeyButton(enabled = canMention(state, progress)) { monkeyInsertion.insert(MONKEY_MENTION) }
+            }
             Box(
                 Modifier
                     .weight(1f)
@@ -81,7 +87,7 @@ internal fun ComposerActionPanel(
                 contentAlignment = Alignment.Center,
             ) {
                 Box(
-                    Modifier.fillMaxWidth().padding(start = APP_TOOLBAR_BUTTON_SIZE),
+                    Modifier.fillMaxWidth().padding(start = if (monkey) 0.dp else APP_TOOLBAR_BUTTON_SIZE),
                     contentAlignment = Alignment.Center,
                 ) {
                     ComposerSendLabel(progress.submitting, newThread, foreground)
@@ -96,6 +102,16 @@ internal fun ComposerActionPanel(
     }
 }
 
+/** Вставка доступна, пока поле комментария можно править. */
+private fun canMention(
+    state: ComposerScreenState,
+    progress: ComposerProgressState,
+): Boolean = !progress.submitting && !progress.sent && !state.draft.inputBlocked
+
+/**
+ * Подпись остаётся и во время отправки, только серая, как у выключенной кнопки: значок загрузки вместо слова
+ * выглядел случайной точкой. Ход отправки показывает строка статуса над капсулой, TalkBack слышит «Отправка».
+ */
 @Composable
 private fun ComposerSendLabel(
     submitting: Boolean,
@@ -103,20 +119,12 @@ private fun ComposerSendLabel(
     foreground: androidx.compose.ui.graphics.Color,
 ) {
     val res = LocalResources.current
-
-    if (submitting) {
-        PageLoadingIndicator(
-            description = res.getString(L.ui_sending_message),
-            size = 20.dp,
-            backgroundColor = MaterialTheme.colorScheme.onSurface,
-            foregroundColor = MaterialTheme.colorScheme.surface,
-        )
-    } else {
-        Text(
-            stringResource(if (newThread) R.string.new_thread_create else R.string.reply_send),
-            color = foreground,
-            style = MaterialTheme.typography.labelLarge,
-            textAlign = androidx.compose.ui.text.style.TextAlign.Center,
-        )
-    }
+    val sending = res.getString(L.ui_sending_message)
+    Text(
+        stringResource(if (newThread) R.string.new_thread_create else R.string.reply_send),
+        Modifier.semantics { if (submitting) stateDescription = sending },
+        color = foreground,
+        style = MaterialTheme.typography.labelLarge,
+        textAlign = androidx.compose.ui.text.style.TextAlign.Center,
+    )
 }

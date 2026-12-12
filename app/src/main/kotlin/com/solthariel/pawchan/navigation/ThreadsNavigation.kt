@@ -251,7 +251,8 @@ internal fun HistoryRoute(
     val state by library.state.collectAsStateWithLifecycle()
     val registered = dependencies.repositories.boards.sources
     val sources = remember(registered) { registered.associate { it.site to ThreadSourceUi(it.title, it.icon) } }
-    val history = HistoryActions(library::refresh, rememberHistoryRemoval(library))
+    val removal = rememberHistoryRemoval(library)
+    val history = HistoryActions(library::refresh, removal, rememberHistoryRowActions(library, removal))
     val binding = LocalWorkspace.current
     val app by (binding?.appSettings?.appSettings ?: flowOf(AppSettings())).collectAsStateWithLifecycle(AppSettings())
     ThreadPreviewHost(app.behavior.client.reading.navigation.threadPreviews, dependencies, onThreadClick) {

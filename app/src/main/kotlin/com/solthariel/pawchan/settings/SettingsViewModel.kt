@@ -15,6 +15,7 @@ import com.solthariel.pawchan.domain.settings.AppSettingsRepository
 import com.solthariel.pawchan.domain.settings.SettingsRepository
 import com.solthariel.pawchan.domain.settings.ThemeColors
 import com.solthariel.pawchan.domain.settings.ThemePreference
+import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.combine
@@ -41,6 +42,9 @@ internal class SettingsViewModel(
 
     val themeColors: StateFlow<ThemeColors> =
         repository.themeColors.stateIn(viewModelScope, SharingStarted.Eagerly, ThemeColors())
+
+    /** Раздел, который просит открыть другой экран (например, «Автоскрытие» из треда); экран настроек снимает его. */
+    val sectionRequest = MutableStateFlow<SettingsSection?>(null)
 
     val loaded: StateFlow<AppSettings?> =
         appRepository.appSettings.stateIn(viewModelScope, SharingStarted.Eagerly, null)
@@ -143,5 +147,4 @@ internal fun AppSettings.toPostDisplay(): PostDisplayPreferences =
         hideMonkeyReplies = hideMonkeyReplies,
         showDefaultName = showDefaultName,
         textSize = textSize,
-        collapseLines = collapseLines,
     )

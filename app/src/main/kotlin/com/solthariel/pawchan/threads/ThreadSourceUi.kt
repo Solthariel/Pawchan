@@ -35,7 +35,7 @@ internal fun ThreadSourceIcon(
     val color =
         if (current) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.onSurfaceVariant
     Box(
-        Modifier.padding(end = 16.dp).size(24.dp).semantics {
+        Modifier.padding(end = THREADS_LEADING_WIDTH - THREADS_ICON_SIZE).size(THREADS_ICON_SIZE).semantics {
             contentDescription =
                 res.getString(L.ui_forum, source.title)
         },

@@ -7,6 +7,7 @@ import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
 import com.solthariel.pawchan.composer.ComposerDraftState
 import com.solthariel.pawchan.composer.ComposerIconSelector
+import com.solthariel.pawchan.composer.rememberTestImageLoader
 import com.solthariel.pawchan.domain.posting.PostingIcon
 import com.solthariel.pawchan.domain.posting.PostingIdentityRules
 import com.solthariel.pawchan.domain.posting.PostingRules
@@ -22,6 +23,7 @@ class Fix12ComposerUiTest {
         val draft = mutableStateOf(ComposerDraftState(email = "test@example.test"))
         compose.setContent {
             Column {
+                val loader = rememberTestImageLoader()
                 ComposerIconSelector(
                     draft.value,
                     PostingRules(
@@ -32,6 +34,7 @@ class Fix12ComposerUiTest {
                     ),
                     true,
                     onChange = { draft.value = it },
+                    imageLoader = loader,
                 )
             }
         }

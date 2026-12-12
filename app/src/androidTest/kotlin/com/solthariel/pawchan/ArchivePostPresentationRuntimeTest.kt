@@ -1,5 +1,6 @@
 package com.solthariel.pawchan
 
+import androidx.compose.foundation.layout.Column
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.ui.test.junit4.v2.createComposeRule
@@ -10,7 +11,7 @@ import com.solthariel.pawchan.arhivach.ArchivePostBody
 import com.solthariel.pawchan.arhivach.ArchivePostHeader
 import com.solthariel.pawchan.arhivach.toArchiveThreadPresentationUi
 import com.solthariel.pawchan.core.ui.LocalPostDisplayPreferences
-import com.solthariel.pawchan.core.ui.NO_POST_COLLAPSE
+import com.solthariel.pawchan.core.ui.POST_COLLAPSE_LINES
 import com.solthariel.pawchan.core.ui.PostDisplayPreferences
 import com.solthariel.pawchan.domain.archive.ArchivePost
 import com.solthariel.pawchan.domain.archive.ArchivePostDetails
@@ -151,16 +152,10 @@ class ArchivePostPresentationRuntimeTest {
 
     @Test
     fun archiveLongPostUsesTheStandardExpandActionAndThreshold() {
-        val body = (1..8).joinToString("\n") { "Строка $it" }
+        val body = (1..POST_COLLAPSE_LINES + 5).joinToString("\n") { "Строка $it" }
         val post = ArchivePost("1", null, null, body, emptyList())
         val card = ArchiveThread(1, "Тред", listOf(post)).toArchiveThreadPresentationUi().posts.single()
-        compose.setContent {
-            MaterialTheme {
-                CompositionLocalProvider(
-                    LocalPostDisplayPreferences provides PostDisplayPreferences(collapseLines = 2),
-                ) { ArchivePostBody(card) }
-            }
-        }
+        compose.setContent { MaterialTheme { ArchivePostBody(card) } }
         val collapsedHeight =
             compose
                 .onNodeWithText(body)
@@ -187,18 +182,21 @@ class ArchivePostPresentationRuntimeTest {
     }
 
     @Test
-    fun archiveRepliesStayExpandedAndOpeningPostCanDisableCollapse() {
-        val body = (1..40).joinToString("\n") { "Строка $it" }
-        val posts = listOf(ArchivePost("1", null, null, body, emptyList()), ArchivePost("2", null, null, body, emptyList()))
+    fun archiveOpeningPostOfTwentyLinesIsShownWholeAndRepliesAreNeverCollapsed() {
+        val whole = (1..POST_COLLAPSE_LINES).joinToString("\n") { "Строка $it" }
+        val long = (1..POST_COLLAPSE_LINES * 2).joinToString("\n") { "Ответ $it" }
+        val posts =
+            listOf(
+                ArchivePost("1", null, null, whole, emptyList()),
+                ArchivePost("2", null, null, long, emptyList()),
+            )
         val cards = ArchiveThread(1, "Тред", posts).toArchiveThreadPresentationUi().posts
         compose.setContent {
             MaterialTheme {
-                CompositionLocalProvider(
-                    LocalPostDisplayPreferences provides PostDisplayPreferences(collapseLines = NO_POST_COLLAPSE),
-                ) { ArchivePostBody(cards[0]) }
-                CompositionLocalProvider(
-                    LocalPostDisplayPreferences provides PostDisplayPreferences(collapseLines = 2),
-                ) { ArchivePostBody(cards[1]) }
+                Column {
+                    ArchivePostBody(cards[0])
+                    ArchivePostBody(cards[1])
+                }
             }
         }
         compose.onNodeWithText("Раскрыть").assertDoesNotExist()

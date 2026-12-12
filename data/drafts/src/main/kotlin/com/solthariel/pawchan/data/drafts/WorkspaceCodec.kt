@@ -4,12 +4,15 @@ import com.solthariel.pawchan.domain.model.ThreadAddress
 import com.solthariel.pawchan.domain.workspace.OpenThread
 import com.solthariel.pawchan.domain.workspace.StoredPost
 import com.solthariel.pawchan.domain.workspace.StoredReply
+import com.solthariel.pawchan.domain.workspace.ThreadEnding
+import com.solthariel.pawchan.domain.workspace.ThreadEndingKind
 import com.solthariel.pawchan.domain.workspace.ThreadMarks
 import com.solthariel.pawchan.domain.workspace.WorkspaceRoutes
 import com.solthariel.pawchan.domain.workspace.WorkspaceState
 import kotlinx.serialization.json.Json
 import kotlinx.serialization.json.JsonArray
 import kotlinx.serialization.json.JsonNull
+import kotlinx.serialization.json.JsonObject
 import kotlinx.serialization.json.JsonPrimitive
 import kotlinx.serialization.json.boolean
 import kotlinx.serialization.json.booleanOrNull
@@ -22,7 +25,10 @@ import kotlinx.serialization.json.long
 import kotlinx.serialization.json.longOrNull
 import kotlinx.serialization.json.put
 
-internal fun encodeWorkspace(state: WorkspaceState): String =
+internal fun encodeWorkspace(state: WorkspaceState): String = encodeWorkspaceJson(state).toString()
+
+/** Корень workspace.json; журнал кодирует через него и отдельные элементы, чтобы формат не расходился. */
+internal fun encodeWorkspaceJson(state: WorkspaceState): JsonObject =
     buildJsonObject {
         put("version", 1)
         put("route", state.lastRoute?.let(::JsonPrimitive) ?: JsonNull)
@@ -56,14 +62,7 @@ internal fun encodeWorkspace(state: WorkspaceState): String =
         put(
             "tabs",
             JsonArray(
-                state.tabs.map {
-                    buildJsonObject {
-                        put("address", it.address.encodeAddress())
-                        put("title", it.title?.let(::JsonPrimitive) ?: JsonNull)
-                        put("postId", it.postId?.let(::JsonPrimitive) ?: JsonNull)
-                        put("offset", it.offset)
-                    }
-                },
+                state.tabs.map { it.encodeTab() },
             ),
         )
         put("hiddenThreads", JsonArray(state.marks.hidden.map { it.encodeAddress() }))
@@ -80,10 +79,14 @@ internal fun encodeWorkspace(state: WorkspaceState): String =
                 },
             ),
         )
-    }.toString()
+    }
 
 internal fun decodeWorkspace(text: String): WorkspaceState {
     val root = Json.parseToJsonElement(text).jsonObject
+    return decodeWorkspaceJson(root)
+}
+
+internal fun decodeWorkspaceJson(root: JsonObject): WorkspaceState {
     require(root.requiredValue("version").jsonPrimitive.int == 1) { "Unsupported workspace version" }
     return WorkspaceState(
         posts =
@@ -106,15 +109,7 @@ internal fun decodeWorkspace(text: String): WorkspaceState {
                 )
             },
         tabs =
-            root.requiredValue("tabs").jsonArray.map { element ->
-                val item = element.jsonObject
-                OpenThread(
-                    item.requiredValue("address").jsonObject.decodeAddress(),
-                    item.nullableString("title"),
-                    item["postId"]?.jsonPrimitive?.longOrNull,
-                    item.requiredValue("offset").jsonPrimitive.int,
-                )
-            },
+            root.requiredValue("tabs").jsonArray.map { it.jsonObject.decodeTab() },
         media = root.requiredValue("media").jsonArray.map { it.jsonObject.decodeMedia() },
         copies =
             root.requiredValue("copies").jsonArray.map { element ->
@@ -159,7 +154,7 @@ private fun encodeArhivachLinks(links: Map<ThreadAddress, String>): JsonArray =
         },
     )
 
-private fun kotlinx.serialization.json.JsonObject.decodeMarks(): ThreadMarks =
+private fun JsonObject.decodeMarks(): ThreadMarks =
     ThreadMarks(
         hidden =
             this["hiddenThreads"]
@@ -184,3 +179,42 @@ private fun kotlinx.serialization.json.JsonObject.decodeMarks(): ThreadMarks =
                 ?.toSet()
                 .orEmpty(),
     )
+
+private fun OpenThread.encodeTab(): JsonObject =
+    buildJsonObject {
+        put("address", address.encodeAddress())
+        put("title", title?.let(::JsonPrimitive) ?: JsonNull)
+        put("postId", postId?.let(::JsonPrimitive) ?: JsonNull)
+        put("offset", offset)
+        if (visitedAt != 0L) put("visitedAt", visitedAt)
+        ending?.let { end ->
+            put(
+                "ending",
+                buildJsonObject {
+                    put("kind", end.kind.name)
+                    put("since", end.since)
+                    put("confirmed", end.confirmed)
+                },
+            )
+        }
+    }
+
+private fun JsonObject.decodeTab(): OpenThread =
+    OpenThread(
+        requiredValue("address").jsonObject.decodeAddress(),
+        nullableString("title"),
+        this["postId"]?.jsonPrimitive?.longOrNull,
+        requiredValue("offset").jsonPrimitive.int,
+        this["visitedAt"]?.jsonPrimitive?.longOrNull ?: 0L,
+        (this["ending"] as? JsonObject)?.decodeEnding(),
+    )
+
+/** Неизвестный вид конца (файл из будущей версии) читается как «конца нет»: вкладку это не закроет. */
+private fun JsonObject.decodeEnding(): ThreadEnding? {
+    val kind = ThreadEndingKind.entries.firstOrNull { it.name == nullableString("kind") } ?: return null
+    return ThreadEnding(
+        kind,
+        requiredValue("since").jsonPrimitive.long,
+        this["confirmed"]?.jsonPrimitive?.booleanOrNull == true,
+    )
+}

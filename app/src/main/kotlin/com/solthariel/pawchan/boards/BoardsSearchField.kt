@@ -77,10 +77,10 @@ internal fun BoardsSearchField(
                     onClick = { overflow = true },
                 )
                 DropdownMenu(expanded = overflow, onDismissRequest = { overflow = false }) {
-                    ActionMenuItem(stringResource(R.string.refresh), {
+                    ActionMenuItem(res.getString(L.ui_configure_forums), {
                         overflow = false
-                        actions.refresh()
-                    })
+                        actions.forums()
+                    }, icon = UiIconKind.FORUM)
                 }
             }
         }

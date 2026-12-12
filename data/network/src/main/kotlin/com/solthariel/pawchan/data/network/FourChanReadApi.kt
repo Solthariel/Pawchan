@@ -97,6 +97,8 @@ class FourChanReadApi internal constructor(
         fun create(
             networkInterceptor: okhttp3.Interceptor? = null,
             router: ScopedProxySelector? = null,
+            /** Фоновый воркер каждый раз начинает с пустой памяти: диск позволяет спрашивать «не изменилось ли». */
+            diskCache: okhttp3.Cache? = null,
         ): FourChanReadApi {
             val client =
                 OkHttpClient
@@ -108,6 +110,10 @@ class FourChanReadApi internal constructor(
                     .apply {
                         if (networkInterceptor != null) addNetworkInterceptor(networkInterceptor)
                         if (router != null) viaProxyRouter(router)
+                        if (diskCache != null) {
+                            cache(diskCache)
+                            addInterceptor(RevalidationInterceptor)
+                        }
                     }.build()
             return FourChanReadApi(FourChanTransport(client), client)
         }

@@ -1,8 +1,12 @@
 package com.solthariel.pawchan.settings
 
+import androidx.compose.foundation.layout.padding
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.unit.dp
+import com.solthariel.pawchan.core.ui.InterfaceScaleControl
 import com.solthariel.pawchan.domain.settings.AppSettings
 
-/** Content visibility first; the two text controls stay together below the switches. */
+/** Content visibility first; the text size control stays below the switches. */
 internal fun displaySettingsGroup(
     app: AppSettings,
     update: ((AppSettings) -> AppSettings) -> Unit,
@@ -46,13 +50,9 @@ internal fun displaySettingsGroup(
                 "sp",
                 preview = true,
             ) { size -> update { it.copy(textSize = size) } },
-            SettingsItem.Scale(
-                "Строк до сворачивания",
-                app.collapseLines,
-                AppSettings.MIN_COLLAPSE_LINES..AppSettings.NO_COLLAPSE,
-                "строк",
-                preview = false,
-                endLabel = "Не сворачивать",
-            ) { lines -> update { it.copy(collapseLines = lines) } },
+            SettingsItem.Custom("Масштаб интерфейса") {
+                val padding = Modifier.padding(horizontal = SETTINGS_ROW_EDGE, vertical = 12.dp)
+                InterfaceScaleControl(padding, preview = true)
+            },
         ),
     )

@@ -33,12 +33,21 @@ class SqliteFilterStatisticsRepository(
     private var closed = false
     private var writeFailed = false
 
-    override val statistics =
-        version.map {
-            when (val result = access { db -> db.filterStatistics().copy(storageFailure = writeFailed) }) {
-                is DomainOutcome.Success -> result.value
-                is DomainOutcome.Failure -> ContentFilterStatistics(available = false, storageFailure = true)
-            }
+    @Volatile private var cached: ContentFilterStatistics? = null
+
+    override val latest: ContentFilterStatistics? get() = cached
+
+    override val statistics = version.map { read().also { cached = it } }
+
+    init {
+        // Цифры читаются заранее: к первому входу в экран автоскрытия они уже в памяти.
+        closingScope.launch { if (cached == null) cached = read() }
+    }
+
+    private suspend fun read(): ContentFilterStatistics =
+        when (val result = access { db -> db.filterStatistics().copy(storageFailure = writeFailed) }) {
+            is DomainOutcome.Success -> result.value
+            is DomainOutcome.Failure -> ContentFilterStatistics(available = false, storageFailure = true)
         }
 
     override suspend fun record(hits: List<ContentFilterHit>): DomainOutcome<Unit> {

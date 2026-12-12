@@ -65,7 +65,9 @@ internal fun ThreadsDrawer(
                     LocalWorkspace provides
                         workspace?.copy(navigate = { address ->
                             onClose()
-                            navController.navigateThread(address)
+                            // Запрошенный пост в уже открытом треде: экран встаёт на него, как при входящей ссылке.
+                            val requested = workspace.controller.requestedPost?.address == address
+                            navController.navigateThread(address, reopen = requested)
                         }),
                 ) {
                     Box(Modifier.fillMaxSize().systemBarsPadding()) {

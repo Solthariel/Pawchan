@@ -8,7 +8,7 @@ data class NavigationPreferences(
     val layout: NavigationLayout = NavigationLayout(),
     /** Автооткрытие клавиатуры по типам полей. */
     val keyboard: KeyboardPreferences = KeyboardPreferences(),
-    /** Боковой свайп в каталоге и на «Досках» переключает форум. */
+    /** Боковой свайп в каталоге и на «Досках» переключает форум; по умолчанию выключен. */
     val forumSwipe: Boolean = DEFAULT_FORUM_SWIPE,
     /** Компактные превью вместо значков источников в списках тредов. */
     val threadPreviews: Boolean = DEFAULT_THREAD_PREVIEWS,

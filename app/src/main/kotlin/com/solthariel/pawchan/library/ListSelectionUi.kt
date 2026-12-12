@@ -1,6 +1,7 @@
 package com.solthariel.pawchan.library
 
 import androidx.activity.compose.BackHandler
+import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.heightIn
@@ -19,6 +20,7 @@ import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import com.solthariel.pawchan.catalog.CatalogIconButton
+import com.solthariel.pawchan.core.ui.APP_TOOLBAR_BUTTON_SIZE
 import com.solthariel.pawchan.core.ui.APP_TOOLBAR_HORIZONTAL_INSET
 import com.solthariel.pawchan.core.ui.APP_TOP_BAR_HEIGHT
 import com.solthariel.pawchan.core.ui.AppAlertDialog
@@ -102,6 +104,20 @@ internal fun SelectionMark(
     modifier: Modifier = Modifier,
 ) {
     if (selected) UiIcon(UiIconKind.CHECK, MaterialTheme.colorScheme.primary, modifier.size(SELECTION_MARK_SIZE))
+}
+
+/**
+ * Колонка под галочку в конце строки, одна на все списки с выбором: стоит, пока идёт выбор (`selected` не
+ * `null`), и у выбранной, и у невыбранной строки, поэтому текст и счётчики не прыгают при выборе, а галочка
+ * везде на одном месте, как на вкладке «Страницы» (48 dp, значок по центру).
+ */
+@Composable
+internal fun SelectionSlot(
+    selected: Boolean?,
+    modifier: Modifier = Modifier,
+) {
+    if (selected == null) return
+    Box(modifier.size(APP_TOOLBAR_BUTTON_SIZE), contentAlignment = Alignment.Center) { SelectionMark(selected) }
 }
 
 private const val SELECTED_ROW_ALPHA = 0.12f

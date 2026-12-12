@@ -6,6 +6,8 @@
     <string name="refresh">Actualizar</string>
     <string name="watcher_error">La actualización automática no está disponible temporalmente</string>
     <string name="ui_nothing_is_hidden_in_this">No hay nada oculto en este hilo</string>
+    <string name="ui_autohide_in_this_thread">Ocultas por ocultación automática: %1$d, recortes puntuales: %2$d</string>
+    <string name="ui_open_autohide">Abrir ocultación automática</string>
     <string name="ui_return_to_reading_position">Volver a la posición de lectura</string>
     <string name="ui_appearance_0983">Apariencia</string>
     <string name="ui_restore_from_archiver">Restaurar desde el Archivador</string>
@@ -30,8 +32,9 @@
     <string name="ui_my_message">Mi mensaje</string>
     <string name="ui_back">Atrás</string>
     <string name="ui_dislike">No me gusta</string>
-    <string name="ui_do_not_collapse">No contraer</string>
     <string name="ui_failed_to_show_hidden_post">No se pudo mostrar la publicación oculta</string>
+    <string name="ui_posts_hidden">Publicaciones ocultas: %d</string>
+    <string name="ui_failed_to_hide_posts">No se pudieron ocultar las publicaciones</string>
     <string name="ui_like">Me gusta</string>
     <string name="ui_reply">Responder</string>
     <string name="ui_no_replies_yet">Aún no hay respuestas</string>
@@ -44,6 +47,8 @@
     <string name="ui_send">Enviar</string>
     <string name="ui_sent">Enviado: %1$d</string>
     <string name="ui_being_sent">Enviándose…</string>
+    <string name="ui_sent_of_total">%1$d de %2$d enviadas</string>
+    <string name="ui_no_posts_to_report">No hay mensajes para denunciar</string>
     <string name="ui_clear_old">Borrar antiguos</string>
     <string name="ui_clear_deleted">Borrar eliminados</string>
     <string name="ui_reload">Volver a cargar</string>
@@ -53,26 +58,18 @@
     <string name="ui_search">Buscar</string>
     <string name="ui_search_in_thread">Buscar en el hilo</string>
     <string name="ui_show">Mostrar</string>
-    <string name="ui_post_hidden_tap_to_show">Publicación #%1$d oculta  Toca para mostrarla</string>
+    <string name="ui_post_hidden">Publicación oculta n.º %1$d</string>
     <string name="ui_post_is_missing_or_deleted">La publicación falta o fue eliminada</string>
     <string name="ui_posts">Publicaciones</string>
     <string name="ui_posts_with_the_same_name">Publicaciones con el mismo nombre</string>
     <string name="ui_similar_posts">Publicaciones similares</string>
-    <string name="ui_rule">Regla</string>
     <string name="ui_previous_match">Coincidencia anterior</string>
     <string name="ui_reason">Motivo</string>
     <string name="ui_file_sizes">Tamaños de archivo</string>
     <string name="ui_markup">Marcado</string>
     <string name="ui_advanced_search">Búsqueda avanzada</string>
-    <plurals name="ui_collapse_after_lines">
-        <item quantity="one">Contraer después de %1$d línea</item>
-        <item quantity="many">Líneas antes de contraer: %1$d</item>
-        <item quantity="other">Contraer después de %1$d líneas</item>
-    </plurals>
     <string name="ui_download_file">Descargar archivo</string>
     <string name="ui_screenshot">Captura de pantalla</string>
-    <string name="ui_hidden_comments">Comentarios ocultos: %1$d</string>
-    <string name="ui_hidden_by_filter_tap_to">Oculto por el filtro: %1$s  Toca para mostrar</string>
     <string name="ui_hidden_posts">Publicaciones ocultas</string>
     <string name="ui_hide">Ocultar</string>
     <string name="ui_next_match">Siguiente coincidencia</string>
@@ -84,9 +81,10 @@
     <string name="ui_erase">Borrar</string>
     <string name="ui_text">Texto</string>
     <string name="ui_post_text_sp">Texto de la publicación: %1$d sp</string>
-    <string name="ui_thread_matches_filter">El hilo coincide con el filtro: %1$s</string>
     <string name="ui_remove_from_favorites">Quitar de favoritos</string>
     <string name="ui_deleted">Eliminado</string>
+    <string name="ui_hidden_posts_count">Publicaciones ocultas</string>
+    <string name="ui_point_cuts_count">Publicaciones ocultas en parte</string>
     <string name="ui_participants">Participantes</string>
     <string name="ui_files">Archivos</string>
     <string name="ui_quote">Citar</string>
@@ -103,4 +101,9 @@
     <string name="ui_search_flag_edited">Editadas</string>
     <string name="ui_search_flag_new">Nuevas</string>
     <string name="ui_search_flag_author">Publicaciones del autor del hilo</string>
+    <string name="ui_file_post_missing">No se encontró ninguna publicación con este archivo</string>
+    <string name="ui_enable_auto_attach">Activar adjuntar automático</string>
+    <string name="ui_disable_auto_attach">Desactivar adjuntar automático</string>
+    <string name="ui_auto_attach_board_folder">Packs de adjuntos automáticos del tablero</string>
+    <string name="ui_auto_attach_needs_downloads">Adjuntar automáticamente: elegir carpeta de descargas</string>
 </resources>

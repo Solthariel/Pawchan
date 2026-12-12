@@ -41,15 +41,15 @@ class BottomBarSettingsTest {
     fun keyboardGroupsAreIndependent() {
         val keyboard =
             com.solthariel.pawchan.domain.settings
-                .KeyboardPreferences(search = false)
+                .KeyboardPreferences(search = true)
         val changed =
             AppSettings()
                 .withKeyboardPreferences(keyboard)
                 .behavior.client.reading.navigation.keyboard
         assertEquals(keyboard, changed)
-        assertFalse(changed.search)
-        assertTrue(changed.board)
-        assertTrue(changed.composer)
+        assertTrue(changed.search)
+        assertFalse(changed.board)
+        assertFalse(changed.composer)
     }
 
     @Test

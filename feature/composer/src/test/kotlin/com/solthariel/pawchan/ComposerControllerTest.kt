@@ -176,4 +176,47 @@ class ComposerControllerTest {
             advanceUntilIdle()
             assertEquals(PostingOptions(), restricted.lastDraft?.options)
         }
+
+    @Test
+    fun clearAllKeepsTheAutoAttachMarkSoTheErasedFileDoesNotComeBack() =
+        runTest {
+            val controller =
+                ReplyComposerController(
+                    this,
+                    address,
+                    FakePostingRepository(),
+                    {},
+                    preparationDispatcher = Dispatchers.Unconfined,
+                )
+            controller.open(false)
+            advanceUntilIdle()
+            val opened = controller.state.value.draft
+            controller.updateDraft(opened.withAutoAttachOffered().copy(attachments = files))
+            assertTrue(controller.state.value.draft.autoAttachOffered)
+            controller.clearAll()
+            advanceUntilIdle()
+            val cleared = controller.state.value.draft
+            assertTrue(cleared.autoAttachOffered)
+            assertEquals(emptyList<ComposerAttachment>(), cleared.attachments)
+        }
+
+    @Test
+    fun clearAllDoesNotInventTheAutoAttachMark() =
+        runTest {
+            val controller =
+                ReplyComposerController(
+                    this,
+                    address,
+                    FakePostingRepository(),
+                    {},
+                    preparationDispatcher = Dispatchers.Unconfined,
+                )
+            controller.open(false)
+            advanceUntilIdle()
+            val opened = controller.state.value.draft
+            controller.updateDraft(opened.copy(comment = "text"))
+            controller.clearAll()
+            advanceUntilIdle()
+            assertFalse(controller.state.value.draft.autoAttachOffered)
+        }
 }

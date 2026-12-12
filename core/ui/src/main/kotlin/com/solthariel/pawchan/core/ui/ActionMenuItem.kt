@@ -1,9 +1,11 @@
 package com.solthariel.pawchan.core.ui
 
+import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.heightIn
+import androidx.compose.foundation.layout.offset
 import androidx.compose.foundation.layout.width
 import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.MaterialTheme
@@ -34,7 +36,7 @@ fun ActionMenuItem(
             Spacer(Modifier.width(4.dp))
         }
         if (icon != null && navigation != MenuNavigation.BACK) {
-            UiMenuIcon(icon)
+            Box(Modifier.offset(x = -icon.glyphInset().start.dp)) { UiMenuIcon(icon) }
             Spacer(Modifier.width(12.dp))
         }
         Text(label, Modifier.weight(1f), style = MaterialTheme.typography.bodyLarge)

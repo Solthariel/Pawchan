@@ -5,7 +5,6 @@ import com.solthariel.pawchan.domain.model.PostId
 import com.solthariel.pawchan.domain.model.PostLink
 import com.solthariel.pawchan.domain.model.PostTextRun
 import com.solthariel.pawchan.domain.model.PostTextStyle
-import com.solthariel.pawchan.domain.model.RemoteUrl
 import org.jsoup.Jsoup
 import org.jsoup.nodes.Element
 import org.jsoup.nodes.Node
@@ -103,33 +102,7 @@ private fun appendTextWithAutoLinks(
         runs += PostTextRun(text, styles, parentLink)
         return
     }
-    var cursor = 0
-    AUTO_LINK.findAll(text).forEach { match ->
-        val start = match.range.first
-        val urlText =
-            match.value.trimEnd { character ->
-                character in URL_TRAILING_PUNCTUATION
-            }
-        if (urlText.isEmpty()) return@forEach
-        if (start > cursor) {
-            runs += PostTextRun(text.substring(cursor, start), styles)
-        }
-        if (start > 0 && text[start - 1].isLetterOrDigit()) {
-            runs += PostTextRun(" ", styles)
-        }
-        val normalizedUrl =
-            when {
-                urlText.startsWith("t.me/", ignoreCase = true) -> "https://$urlText"
-                urlText.startsWith("www.", ignoreCase = true) -> "https://$urlText"
-                else -> urlText
-            }
-        val autoLink = RemoteUrl.parse(normalizedUrl)?.let(PostLink::External)
-        runs += PostTextRun(urlText, styles, autoLink)
-        cursor = start + urlText.length
-    }
-    if (cursor < text.length) {
-        runs += PostTextRun(text.substring(cursor), styles)
-    }
+    PostAutoLinks.append(text, styles, runs, AutoLinkMode.INSERT_SPACE)
 }
 
 private fun appendElement(
@@ -214,7 +187,7 @@ private fun Element.toPostLink(): PostLink? {
     }
     val href = attr("href")
     val normalizedUrl = if (href.startsWith("//")) "https:$href" else href
-    return RemoteUrl.parse(normalizedUrl)?.let(PostLink::External)
+    return PostAutoLinks.link(normalizedUrl)
 }
 
 private fun List<PostTextRun>.mergeAdjacent(): List<PostTextRun> =
@@ -232,12 +205,6 @@ private fun PostTextRun.canMergeWith(other: PostTextRun): Boolean =
     styles == other.styles && link == other.link && monkeyBlock == other.monkeyBlock
 
 private val POST_REFERENCE = Regex(""">>(\d+)""")
-private val AUTO_LINK =
-    Regex(
-        pattern = """(?:https?://|www\.|t\.me/)[^\s<>"']+""",
-        option = RegexOption.IGNORE_CASE,
-    )
-private val URL_TRAILING_PUNCTUATION = charArrayOf('.', ',', ';', ':', '!', '?', ')', ']', '}')
 private val BLOCK_TAGS = setOf("p", "div", "blockquote", "pre", "table", "tr", "td", "th", "li")
 private val INVISIBLE_TAGS = setOf("style", "script", "template", "noscript")
 private val RED_COLOR_DECLARATIONS =

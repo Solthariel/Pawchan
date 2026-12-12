@@ -23,13 +23,13 @@ class KeyboardDialogRuntimeTest {
         }
         compose
             .onNodeWithText("Поиск")
-            .assertIsOn()
-            .performClick()
             .assertIsOff()
-        compose.onNodeWithText("Выбор доски").assertIsOn()
-        compose.onNodeWithText("Новое сообщение").assertIsOn()
+            .performClick()
+            .assertIsOn()
+        compose.onNodeWithText("Выбор доски").assertIsOff()
+        compose.onNodeWithText("Новое сообщение").assertIsOff()
         compose.onNodeWithText("Готово").performClick()
-        compose.runOnIdle { assertEquals(KeyboardPreferences(search = false), saved.value) }
+        compose.runOnIdle { assertEquals(KeyboardPreferences(search = true), saved.value) }
     }
 
     @Test fun cancelDoesNotSaveDraft() {

@@ -1,10 +1,13 @@
 package com.solthariel.pawchan.thread
 
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.ui.platform.LocalResources
 import com.solthariel.pawchan.media.MediaAttachmentUi
 import com.solthariel.pawchan.media.MediaGallery
 import com.solthariel.pawchan.media.MediaGalleryActions
 import com.solthariel.pawchan.media.MediaMenuRequest
+import com.solthariel.pawchan.feature.thread.R.string as L
 
 @Composable
 internal fun ThreadScreenDialogs(
@@ -45,15 +48,48 @@ internal fun ThreadScreenDialogs(
         }
 
         ThreadDialog.HIDDEN_RULES -> {
-            bindings.hiddenRules?.let { HiddenPostRulesDialog(it, close) }
+            bindings.hiddenRules?.let {
+                HiddenPostRulesDialog(it, content.autohideCount(), LocalOpenAutohide.current, close)
+            }
         }
 
         ThreadDialog.REPORT -> {
-            bindings.reports?.let {
-                ThreadReportDialog(it, tools.reportTargets ?: tools.selected, close)
-            }
+            bindings.reports?.let { ReportDialogHost(it, content, tools) }
         }
     }
+}
+
+/** Жалоба уходит только на живые посты; когда принято всё, окно закрывается, выбор снимается, итог в плашке. */
+@Composable
+private fun ReportDialogHost(
+    controller: ThreadReportController,
+    content: ThreadUiState.Content,
+    tools: ThreadToolsState,
+) {
+    val res = LocalResources.current
+    val close = { tools.dialog = ThreadDialog.NONE }
+    val deleted = content.posts.filter { it.metadata.changes.deleted }.mapTo(hashSetOf()) { it.id }
+    val targets = reportTargets(tools.reportTargets ?: tools.selected, deleted)
+    if (targets.isEmpty()) {
+        LaunchedEffect(Unit) {
+            tools.clearSelection()
+            tools.reportTargets = null
+            tools.notice = res.getString(L.ui_no_posts_to_report)
+            close()
+        }
+        return
+    }
+    ThreadReportDialog(
+        controller,
+        targets,
+        onSent = { sent ->
+            tools.clearSelection()
+            tools.reportTargets = null
+            tools.notice = res.getString(L.ui_sent, sent)
+            close()
+        },
+        onClose = close,
+    )
 }
 
 internal data class ThreadGalleryBindings(

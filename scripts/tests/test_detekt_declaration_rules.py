@@ -7,6 +7,9 @@ not count, and a file that starts with a function is not checked.
 
 LongMethod: the body of a function (braces included, blank and comment lines excluded) stays under 61 lines.
 SpreadOperator: production code does not spread an array into a call (`*items`); it copies the array.
+TooManyFunctions: a production file declares at most 11 functions at the top level (detekt.yml sets 12 and Detekt
+reports at the threshold); private and extension functions count too. A helper that would be the twelfth moves to
+another file or into the function that needs it.
 
 The same checks run here on every production and test source, so these failures cannot reach a build again.
 """
@@ -19,6 +22,7 @@ FUNCTION_THRESHOLD = 7
 CONSTRUCTOR_THRESHOLD = 8
 SOURCE_SETS = ('/src/main/', '/src/test/', '/src/benchmark/')
 METHOD_THRESHOLD = 61
+FILE_FUNCTION_THRESHOLD = 12
 IGNORED_NUMBERS = (-1.0, 0.0, 1.0, 2.0)
 NUMBER = re.compile(r'(?<![\w.])(-?)(0[xX][0-9a-fA-F_]+[uUL]*|\d[\d_]*(?:\.\d[\d_]*)?(?:[eE][+-]?\d+)?[fFL]?)(?!\w)')
 CHAR_LITERAL = re.compile(r"'(?:\\.|[^'\\])'")
@@ -133,6 +137,17 @@ def long_methods(source):
     return found
 
 
+TOP_LEVEL_FUNCTION = re.compile(
+    r'(?m)^(?:@\w+(?:\([^)\n]*\))?\s+)*'
+    r'(?:(?:public|internal|private|protected|inline|suspend|operator|infix|tailrec|external|expect|actual)\s+)*fun\s',
+)
+
+
+def top_level_function_count(source):
+    """How many functions the file declares at its top level, the number TooManyFunctions compares."""
+    return len(TOP_LEVEL_FUNCTION.findall(strip_noise(source)))
+
+
 def spread_operators(source):
     """Line numbers where an array is spread into a call."""
     text = strip_noise(source)
@@ -225,6 +240,16 @@ class DetektDeclarationRulesTest(unittest.TestCase):
                 report.append(f'{path.relative_to(ROOT)}:{line} {name} has {count} lines')
         self.assertEqual([], report, 'split the function by responsibility (budget: 60 lines)')
 
+    def test_no_production_file_declares_too_many_top_level_functions(self):
+        report = []
+        for path in kotlin_sources():
+            if '/src/main/' not in path.as_posix():
+                continue
+            count = top_level_function_count(path.read_text(encoding='utf-8'))
+            if count >= FILE_FUNCTION_THRESHOLD:
+                report.append(f'{path.relative_to(ROOT)} declares {count} functions')
+        self.assertEqual([], report, 'move a helper to another file (budget: 11 top-level functions per file)')
+
     def test_production_code_does_not_spread_arrays_into_calls(self):
         report = []
         for path in kotlin_sources():
@@ -293,6 +318,15 @@ class CheckerSelfTest(unittest.TestCase):
     def test_comments_and_blank_lines_do_not_count_towards_the_length(self):
         body = ''.join(f'    // note {i}\n\n' for i in range(80))
         self.assertEqual([], long_methods('fun f() {\n' + body + '    println()\n}\n'))
+
+    def test_twelve_top_level_functions_are_reported_and_eleven_are_not(self):
+        eleven = ''.join(f'internal fun f{i}() = {i}\n' for i in range(11))
+        self.assertLess(top_level_function_count(eleven), FILE_FUNCTION_THRESHOLD)
+        self.assertGreaterEqual(top_level_function_count(eleven + 'private fun f12() = 12\n'), FILE_FUNCTION_THRESHOLD)
+        member = 'class A {\n' + ''.join(f'    fun m{i}() = {i}\n' for i in range(20)) + '}\n'
+        self.assertEqual(0, top_level_function_count(member))
+        annotated = '@Composable\ninternal fun A() {}\n/** fun doc */\nfun B() {}\n'
+        self.assertEqual(2, top_level_function_count(annotated))
 
     def test_spread_is_found_but_stars_in_types_and_math_are_not(self):
         self.assertEqual([2], spread_operators('fun f() {\n    g(a, *b.toTypedArray())\n}\n'))

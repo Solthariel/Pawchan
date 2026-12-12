@@ -5,4 +5,6 @@ internal data class ContentFilterMenuActions(
     val backup: ContentFilterBackupActions,
     val statistics: () -> Unit,
     val help: () -> Unit = {},
+    /** «Выделить»; null — правил на экране нет, пункт серый. */
+    val select: (() -> Unit)? = null,
 )

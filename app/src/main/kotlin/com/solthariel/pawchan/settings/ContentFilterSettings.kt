@@ -15,6 +15,8 @@ import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.solthariel.pawchan.catalog.rememberCatalogSearchState
 import com.solthariel.pawchan.domain.filter.ContentFilterRule
 import com.solthariel.pawchan.domain.filter.ContentFilterStatistics
+import com.solthariel.pawchan.library.SelectionDeleteHost
+import com.solthariel.pawchan.library.rememberListPicking
 import com.solthariel.pawchan.navigation.defaultBoardAddress
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.flow.flowOf
@@ -38,30 +40,35 @@ internal fun ContentFilterSettings(
     val search = rememberCatalogSearchState(query) { query = it }
     val backup = rememberContentFilterBackup(rules, actions.onRestoreFilters)
     val statistics by (actions.filterStatistics?.statistics ?: flowOf(ContentFilterStatistics(available = false)))
-        .collectAsStateWithLifecycle(ContentFilterStatistics(available = false))
+        .collectAsStateWithLifecycle(actions.filterStatistics?.latest ?: ContentFilterStatistics(available = false))
+    val picking = rememberListPicking(remember(visible) { visible.map { it.id } })
     val menu =
-        ContentFilterMenuActions({ editing = "new" }, backup, { statisticsVisible = true }, { helpVisible = true })
+        ContentFilterMenuActions(
+            { editing = "new" },
+            backup,
+            { statisticsVisible = true },
+            { helpVisible = true },
+            select = if (visible.isNotEmpty()) picking.state::start else null,
+        )
     com.solthariel.pawchan.core.ui.FloatingTopChrome(toolbar = {
-        ContentFilterToolbar(onBack, search, menu)
-        if (state.app.behavior.contentFilterResetNotice) {
-            ContentFilterResetNotice {
-                actions.onUpdate { app ->
-                    app.copy(
-                        behavior = app.behavior.copy(autohide = app.behavior.autohide.copy(resetNotice = false)),
-                    )
-                }
-            }
-        }
+        ContentFilterToolbar(onBack, search, menu, picking)
+        ResetNoticeWhenNeeded(state, actions)
     }) {
         ContentFilterRulesList(
             visible,
             statistics,
             if (rules.isEmpty()) res.getString(L.ui_no_rules_yet) else res.getString(L.ui_no_matching_rules),
             Modifier.fillMaxSize(),
-            setEnabled = { id, enabled ->
-                actions.onUpdate { app -> app.withContentFilters(app.contentFilters.withRuleEnabled(id, enabled)) }
-            },
+            ContentFilterRowControls(
+                setEnabled = { id, enabled ->
+                    actions.onUpdate { app -> app.withContentFilters(app.contentFilters.withRuleEnabled(id, enabled)) }
+                },
+                picker = picking.picker,
+            ),
         ) { editing = it }
+    }
+    SelectionDeleteHost(picking) { ids ->
+        actions.onUpdate { app -> app.withContentFilters(app.contentFilters.withoutIds(ids)) }
     }
     if (helpVisible) AutohideHelpDialog { helpVisible = false }
     if (statisticsVisible) {
@@ -73,13 +80,38 @@ internal fun ContentFilterSettings(
 }
 
 @Composable
+private fun ResetNoticeWhenNeeded(
+    state: SettingsUiState,
+    actions: SettingsActions,
+) {
+    if (state.app.behavior.contentFilterResetNotice) {
+        ContentFilterResetNotice {
+            actions.onUpdate { app ->
+                app.copy(behavior = app.behavior.copy(autohide = app.behavior.autohide.copy(resetNotice = false)))
+            }
+        }
+    }
+}
+
+@Composable
 private fun visibleContentFilters(
     rules: List<ContentFilterRule>,
     query: String,
 ): State<List<ContentFilterRule>> =
-    produceState(emptyList<ContentFilterRule>(), rules, query) {
-        value = withContext(Dispatchers.Default) { rules.filter { it.matchesRuleSearch(query) } }
+    produceState(firstFrameRules(rules, query), rules, query) {
+        value =
+            if (query.isBlank()) {
+                rules
+            } else {
+                withContext(Dispatchers.Default) { rules.filter { it.matchesRuleSearch(query) } }
+            }
     }
+
+/** Первый кадр экрана: без поиска список целиком сразу, пустым он не мелькает с «Ничего не найдено». */
+internal fun firstFrameRules(
+    rules: List<ContentFilterRule>,
+    query: String,
+): List<ContentFilterRule> = if (query.isBlank()) rules else emptyList()
 
 @Composable
 private fun ContentFilterSettingsEditor(
@@ -118,6 +150,9 @@ private fun ContentFilterSettingsEditor(
             },
     )
 }
+
+/** Убирает выбранные правила разом; порядок остальных сохраняется. */
+internal fun List<ContentFilterRule>.withoutIds(ids: Set<String>): List<ContentFilterRule> = filterNot { it.id in ids }
 
 /** Меняет только флаг включения; порядок и остальные поля правил сохраняются. */
 internal fun List<ContentFilterRule>.withRuleEnabled(

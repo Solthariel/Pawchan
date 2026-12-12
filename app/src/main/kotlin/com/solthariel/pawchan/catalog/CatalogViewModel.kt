@@ -221,7 +221,8 @@ private fun CatalogUiState.filtered(
             threads.matching(query).filter { tag == null || it.content.text.tag == tag }.map { row ->
                 val age = catalogThreadAge(row.age.createdAtEpochSeconds, now)
                 val reason = reasons[row.address]?.takeUnless { reveal }
-                row.copy(
+                val shown = if (reasons[row.address] == null) row.withPointCut(engine) else row
+                shown.copy(
                     hidden = row.address in hidden || reason != null,
                     age = age,
                     flags = row.flags.copy(autoHide = reason),

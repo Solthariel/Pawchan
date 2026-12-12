@@ -21,8 +21,9 @@ class MirrorAvailabilityPresentationTest {
                 ),
                 ZoneOffset.ofHours(3),
             )
+        // У рабочего зеркала нет слова-статуса: оно есть только у того, с которым что-то не так.
         assertEquals(
-            listOf(MirrorStatusRow("2ch.su", "Доступно"), MirrorStatusRow("2ch.org", "Нет ответа вовремя")),
+            listOf(MirrorStatusRow("2ch.su"), MirrorStatusRow("2ch.org", "Нет ответа вовремя")),
             result.rows,
         )
     }
@@ -37,9 +38,9 @@ class MirrorAvailabilityPresentationTest {
                 ),
                 ZoneOffset.UTC,
             )
-        assertEquals("HTTP-проверка: 123 мс", result.rows[0].responseCaption)
-        assertNull(result.rows[1].responseCaption)
-        assertEquals("HTTP-проверка: 0 мс", result.rows[2].responseCaption)
+        assertEquals(MirrorStatusRow("2ch.su", responseMillis = 123), result.rows[0])
+        assertNull(result.rows[1].responseMillis)
+        assertEquals(MirrorStatusRow("2ch.life", "Ошибка сервера", responseMillis = 0), result.rows[2])
         assertEquals("Доступны 1 из 3 — проверено в 00:00:01", result.summary)
     }
 
@@ -54,7 +55,24 @@ class MirrorAvailabilityPresentationTest {
                 listOf(MirrorObservation("2ch.su", MirrorAvailability.AVAILABLE, 1, 200, 2, 3)),
                 ZoneOffset.UTC,
             )
-        assertEquals("Нестабильно", result.rows.single().caption)
-        assertEquals("Среднее: 200 мс, Ответов: 2 из 3", result.rows.single().responseCaption)
+        assertEquals(MirrorStatusRow("2ch.su", "Нестабильно", 200, 2, 3), result.rows.single())
+    }
+
+    @Test fun aWorkingMirrorShowsOnlyItsNumbers() {
+        val result =
+            mirrorAvailabilityPresentation(
+                listOf(MirrorObservation("2ch.org", MirrorAvailability.AVAILABLE, 1, 172, 3, 3)),
+                ZoneOffset.UTC,
+            )
+        assertEquals(MirrorStatusRow("2ch.org", null, 172, 3, 3), result.rows.single())
+    }
+
+    @Test fun aMirrorThatNeverAnsweredKeepsItsProblemAndNoNumbers() {
+        val result =
+            mirrorAvailabilityPresentation(
+                listOf(MirrorObservation("2ch.life", MirrorAvailability.TIMEOUT, 1, null, 0, 3)),
+                ZoneOffset.UTC,
+            )
+        assertEquals(MirrorStatusRow("2ch.life", "Нет ответа вовремя", null, 0, 3), result.rows.single())
     }
 }

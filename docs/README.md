@@ -23,6 +23,9 @@
 - [SOURCE_ADAPTERS](contracts/SOURCE_ADAPTERS.md) — адреса, возможности, изоляция источников.
 - [UI_BEHAVIOR](contracts/UI_BEHAVIOR.md) — состояние UI, протоколы и схема поста.
 - [PERFORMANCE](contracts/PERFORMANCE.md) — hot path, текст/превью/поиск и протокол замеров.
+- [WORKSPACE_STORAGE](contracts/WORKSPACE_STORAGE.md) — вкладки, журнал workspace, автозакрытие мёртвых тредов.
+- [DIAGNOSTICS](contracts/DIAGNOSTICS.md) — отчёты о сбоях, журнал для отправки, маска личных данных.
+- [AUTO_ATTACH](contracts/AUTO_ATTACH.md) — отчёты о сбоях, журнал для отправки, маска личных данных.
 
 Руководство не может отменять обязательный контракт. Противоречия нужно разбирать,
 а не обходить. Порог Detekt не правится ради зелёного результата.

@@ -22,6 +22,29 @@ internal class LiteralFilterCondition(
         }
     }
 
+    /** Every whole match of every term, in text order; the exceptions still cancel the rule for the whole text. */
+    fun allRanges(source: String): List<IntRange> {
+        if (groups.isEmpty() || exceptions.any { firstRange(it, source) != null }) return emptyList()
+        return groups
+            .flatten()
+            .flatMap { pattern -> everyRange(pattern, source) }
+            .sortedBy { it.first }
+    }
+
+    private fun everyRange(
+        pattern: Pattern,
+        source: String,
+    ): List<IntRange> {
+        val found = mutableListOf<IntRange>()
+        val matcher = pattern.matcher(source)
+        while (matcher.find() && found.size < MAX_POINT_MATCHES) {
+            if (matcher.end() > matcher.start() && boundaries(source, matcher.start(), matcher.end())) {
+                found += matcher.start() until matcher.end()
+            }
+        }
+        return found
+    }
+
     private fun firstRange(
         pattern: Pattern,
         source: String,

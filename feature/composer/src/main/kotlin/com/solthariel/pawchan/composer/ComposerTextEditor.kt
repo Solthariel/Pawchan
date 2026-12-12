@@ -13,6 +13,7 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberUpdatedState
@@ -51,6 +52,7 @@ internal fun ComposerTextEditor(
         ready = enabled && !draft.inputBlocked,
         enabled = com.solthariel.pawchan.core.ui.LocalComposerAutoOpenKeyboard.current,
     )
+    BindComposerInsertion(comment, commentFocus) { text -> change.value(latest.value.copy(comment = text)) }
     LaunchedEffect(draft.comment) {
         if (comment.text.toString() != draft.comment) {
             comment.edit {
@@ -152,3 +154,29 @@ private const val DEFAULT_MAX_FILE_BYTES = 40 * 1024 * 1024
 private const val BYTES_PER_MEGABYTE = 1024 * 1024
 
 private val COMMENT_MIN_LINE_HEIGHT = 24.dp
+
+/** Кнопка в нижней капсуле вставляет текст в место курсора этого поля; пока поля нет на экране, мост пуст. */
+@Composable
+private fun BindComposerInsertion(
+    comment: TextFieldState,
+    focus: FocusRequester,
+    onChanged: (String) -> Unit,
+) {
+    val insertion = LocalComposerInsertion.current
+    val keyboard = LocalSoftwareKeyboardController.current
+    val changed = rememberUpdatedState(onChanged)
+    DisposableEffect(insertion, comment) {
+        insertion?.target = { text ->
+            val current = CommentEdit(comment.text.toString(), comment.selection.start, comment.selection.end)
+            val edit = insertAtCursor(current, text)
+            comment.edit {
+                replace(0, length, edit.text)
+                selection = TextRange(edit.selectionStart, edit.selectionEnd)
+            }
+            changed.value(edit.text)
+            focus.requestFocus()
+            keyboard?.show()
+        }
+        onDispose { insertion?.target = null }
+    }
+}

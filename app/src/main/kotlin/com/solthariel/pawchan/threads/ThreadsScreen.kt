@@ -30,10 +30,12 @@ import com.solthariel.pawchan.library.LibraryUiState
 import com.solthariel.pawchan.library.ListPicking
 import com.solthariel.pawchan.library.RowPicker
 import com.solthariel.pawchan.library.SelectionDeleteHost
-import com.solthariel.pawchan.library.SelectionToolbar
+import com.solthariel.pawchan.library.TextSearch
+import com.solthariel.pawchan.library.ThreadSearchScope
 import com.solthariel.pawchan.library.historyEntries
 import com.solthariel.pawchan.library.rememberHistoryClear
 import com.solthariel.pawchan.library.rememberListPicking
+import com.solthariel.pawchan.library.rememberTextSearch
 import com.solthariel.pawchan.navigation.chrome.AppBottomActions
 import com.solthariel.pawchan.navigation.chrome.AppBottomDestination
 import com.solthariel.pawchan.navigation.chrome.AppNavigationWorkspace
@@ -110,8 +112,10 @@ internal fun ThreadsScreen(
     val historyClear = rememberHistoryClear()
     val currentTab = tabs.getOrNull(pager.currentPage)
     val term = query.orEmpty().trim()
-    val shown = input.matching(term)
-    val picking = rememberThreadsPicking(shown, currentTab, term)
+    var searchScope by rememberSaveable { mutableStateOf(ThreadSearchScope.ALL) }
+    val textSearch = rememberTextSearch(term, searchScope)
+    val shown = input.matching(term, textSearch)
+    val picking = rememberThreadsPicking(shown, currentTab, term, textSearch)
     val list =
         ThreadsListContext(
             shown,
@@ -119,6 +123,7 @@ internal fun ThreadsScreen(
             rememberThreadCounterWidth(listOf(input.pages, input.favorites.orEmpty(), input.replies)),
             query,
             picking.picker,
+            textSearch,
         ) { menu = it }
     val toolbarActions =
         ThreadsToolbarActions(
@@ -132,19 +137,12 @@ internal fun ThreadsScreen(
         )
     val screenContent: @Composable () -> Unit = {
         com.solthariel.pawchan.core.ui.FloatingTopChrome(toolbar = {
-            if (picking.state.active) {
-                SelectionToolbar(picking)
+            ThreadsTopBar(picking, input, query, { query = it }, actions, toolbarActions)
+            if (query != null) {
+                ThreadsSearchScopeTabs(searchScope) { searchScope = it }
             } else {
-                ThreadsToolbar(
-                    input.refreshing,
-                    query,
-                    { query = it },
-                    actions,
-                    input.pages.isNotEmpty(),
-                    toolbarActions,
-                )
+                ThreadsTabs(tabs, pager.currentPage) { page -> scope.launch { pager.animateToTab(page) } }
             }
-            ThreadsTabs(tabs, pager.currentPage) { page -> scope.launch { pager.animateToTab(page) } }
         }) {
             HorizontalPager(state = pager, modifier = Modifier.fillMaxSize().testTag("threads-pager")) { page ->
                 tabs.getOrNull(page)?.let { tab -> ThreadsTabPage(tab, list) }
@@ -169,6 +167,7 @@ private fun ThreadsScreenFrame(
             com.solthariel.pawchan.core.ui.LocalFloatingTopEnabled provides false,
             com.solthariel.pawchan.core.ui.LocalTopOverlayInset provides 0.dp,
             com.solthariel.pawchan.core.ui.LocalBottomOverlayInset provides 0.dp,
+            com.solthariel.pawchan.core.ui.LocalBottomOverlayStripLift provides 0.dp,
             content = content,
         )
     } else {
@@ -192,15 +191,24 @@ internal class ThreadsListContext(
     val query: String?,
     /** Режим выделения: null — строки открываются как обычно. */
     val picker: RowPicker<ThreadAddress>?,
+    /** Режим поиска и треды, найденные по тексту загруженных постов: они остаются, даже если название чужое. */
+    val textSearch: TextSearch,
     val onMenu: (ThreadsMenuTarget) -> Unit,
 ) {
     val searching: Boolean
         get() = query != null
 }
 
-/** Поиск оставляет треды с подходящим названием; «История» ищет сама — по названию, доске и номеру. */
-private fun ThreadsScreenInput.matching(term: String): ThreadsScreenInput {
-    fun List<ThreadRowUi>.filtered() = filter { term.isEmpty() || it.title.contains(term, ignoreCase = true) }
+/** Поиск оставляет треды с подходящим названием или текстом; «История» ищет сама: название, доска, номер, текст. */
+private fun ThreadsScreenInput.matching(
+    term: String,
+    text: TextSearch,
+): ThreadsScreenInput {
+    fun ThreadRowUi.byTitle() = text.titles && title.contains(term, ignoreCase = true)
+
+    fun ThreadRowUi.shows() = term.isEmpty() || byTitle() || address in text.hits
+
+    fun List<ThreadRowUi>.filtered() = filter { it.shows() }
     return copy(pages = pages.filtered(), favorites = favorites?.filtered(), replies = replies.filtered())
 }
 
@@ -210,8 +218,9 @@ private fun rememberThreadsPicking(
     shown: ThreadsScreenInput,
     tab: ThreadsHubItem?,
     term: String,
+    text: TextSearch,
 ): ListPicking<ThreadAddress> {
-    val addresses = remember(shown, tab, term) { shown.addresses(tab, term) }
+    val addresses = remember(shown, tab, term, text) { shown.addresses(tab, term, text) }
     val picking = rememberListPicking(addresses)
     LaunchedEffect(tab) { picking.state.stop() }
     return picking
@@ -221,11 +230,12 @@ private fun rememberThreadsPicking(
 private fun ThreadsScreenInput.addresses(
     tab: ThreadsHubItem?,
     term: String,
+    text: TextSearch,
 ): List<ThreadAddress> {
     val section = tab?.section()
     return when {
         section != null -> rows(section).orEmpty().map { it.address }
-        tab == ThreadsHubItem.HISTORY -> historyEntries(history.state, term).orEmpty().map { it.address }
+        tab == ThreadsHubItem.HISTORY -> historyEntries(history.state, term, text).orEmpty().map { it.address }
         else -> emptyList()
     }
 }
@@ -287,8 +297,10 @@ private fun ThreadsTabPage(
     } else {
         val term = list.query.orEmpty().trim()
         val history = list.input.history
-        val entries = remember(history.state, term) { historyEntries(history.state, term) }
-        HistoryContent(history.state, entries, list.actions.links.historyThread, history.sources, list.picker)
+        val text = list.textSearch
+        val entries = remember(history.state, term, text) { historyEntries(history.state, term, text) }
+        val rows = remember(list.actions) { list.actions.historyRows() }
+        HistoryContent(history.state, entries, list.actions.links.historyThread, history.sources, list.picker, rows)
     }
 }
 

@@ -2,6 +2,7 @@ package com.solthariel.pawchan
 
 import android.content.Context
 import android.content.Intent
+import android.content.res.Configuration
 import android.os.Bundle
 import androidx.activity.ComponentActivity
 import androidx.activity.compose.setContent
@@ -9,11 +10,14 @@ import androidx.activity.enableEdgeToEdge
 import androidx.activity.viewModels
 import androidx.compose.runtime.CompositionLocalProvider
 import androidx.lifecycle.viewmodel.initializer
+import com.solthariel.pawchan.core.ui.LocalInterfaceScale
 import com.solthariel.pawchan.locale.PawchanLocales
 import com.solthariel.pawchan.navigation.IncomingLinksViewModel
 import com.solthariel.pawchan.navigation.LocalIncomingLinks
 import com.solthariel.pawchan.navigation.PawchanApp
 import com.solthariel.pawchan.thread.PostSelectionHost
+import com.solthariel.pawchan.ui.InterfaceScalePreference
+import com.solthariel.pawchan.ui.rememberInterfaceScale
 
 class MainActivity : ComponentActivity() {
     private val incomingLinks: IncomingLinksViewModel by viewModels()
@@ -63,7 +67,17 @@ class MainActivity : ComponentActivity() {
         super.onDestroy()
     }
 
-    override fun attachBaseContext(base: Context) = super.attachBaseContext(PawchanLocales.attach(base))
+    private var attachedDensityDpi = 0
+
+    override fun attachBaseContext(base: Context) {
+        attachedDensityDpi = base.resources.configuration.densityDpi
+        super.attachBaseContext(InterfaceScalePreference.attach(PawchanLocales.attach(base)))
+    }
+
+    override fun onConfigurationChanged(newConfig: Configuration) {
+        super.onConfigurationChanged(newConfig)
+        if (InterfaceScalePreference.staleAfterDensityChange(this, attachedDensityDpi, newConfig.densityDpi)) recreate()
+    }
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
@@ -87,7 +101,10 @@ class MainActivity : ComponentActivity() {
                 com.solthariel.pawchan.backup.BackupRecoveryHost(
                     (application as PawchanApplication).backupRecovery,
                 ) {
-                    CompositionLocalProvider(LocalIncomingLinks provides incomingLinks) {
+                    CompositionLocalProvider(
+                        LocalIncomingLinks provides incomingLinks,
+                        LocalInterfaceScale provides rememberInterfaceScale(),
+                    ) {
                         PostSelectionHost { PawchanApp() }
                     }
                 }

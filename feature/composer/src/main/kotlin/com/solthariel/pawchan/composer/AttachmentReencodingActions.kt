@@ -9,6 +9,7 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
 import com.solthariel.pawchan.core.ui.DialogActions
+import com.solthariel.pawchan.core.ui.DialogNeutralButton
 import com.solthariel.pawchan.feature.composer.R
 import com.solthariel.pawchan.feature.composer.R.string as L
 
@@ -25,10 +26,10 @@ internal fun AttachmentReencodingActions(
     val resetLabel = stringResource(R.string.attachment_reencode_reset)
     DialogActions(
         neutral = {
-            TextButton(
-                enabled = enabled,
+            DialogNeutralButton(
                 onClick = onReset,
                 modifier = Modifier.semantics { contentDescription = resetLabel },
+                enabled = enabled,
             ) { Text(res.getString(L.ui_reset)) }
         },
         dismiss = { TextButton(onClick = onDismiss) { Text(stringResource(android.R.string.cancel)) } },

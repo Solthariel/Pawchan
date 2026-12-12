@@ -27,6 +27,11 @@ internal class ContentFilterProbeState(
     fun caption(input: FilterProbeInput): String =
         if (input.text.isBlank()) "" else completed?.takeIf { it.first == input }?.second?.caption ?: "Проверка…"
 
+    fun detail(input: FilterProbeInput): String {
+        val result = completed?.takeIf { it.first == input }?.second
+        return result?.detail.orEmpty()
+    }
+
     fun preview(input: FilterProbeInput): AnnotatedString? = completed?.takeIf { it.first == input }?.second?.preview
 
     suspend fun check(input: FilterProbeInput) {

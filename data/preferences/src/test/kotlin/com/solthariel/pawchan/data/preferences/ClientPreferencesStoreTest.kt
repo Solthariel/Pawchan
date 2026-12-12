@@ -12,6 +12,7 @@ import com.solthariel.pawchan.domain.settings.ComposerField
 import com.solthariel.pawchan.domain.settings.ComposerPreferences
 import com.solthariel.pawchan.domain.settings.ImageEncodingDefaults
 import com.solthariel.pawchan.domain.settings.ImagePreferences
+import com.solthariel.pawchan.domain.settings.ImagePreload
 import com.solthariel.pawchan.domain.settings.MediaPreferences
 import com.solthariel.pawchan.domain.settings.NavigationPreferences
 import com.solthariel.pawchan.domain.settings.ReadingPreferences
@@ -67,7 +68,7 @@ class ClientPreferencesStoreTest {
                         syncThreadPosition = true,
                         completion = VideoCompletion.REPEAT,
                         clearCacheOnExit = true,
-                        preloadVideo = true,
+                        preloadVideo = ImagePreload.WIFI,
                         images = ImagePreferences(animateOpening = false),
                         startSpeed = VideoPlaybackSpeed.ONE_THREE_QUARTERS,
                     ),

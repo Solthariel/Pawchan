@@ -1,5 +1,6 @@
 package com.solthariel.pawchan.media
 
+import androidx.compose.foundation.LocalIndication
 import androidx.compose.foundation.background
 import androidx.compose.foundation.combinedClickable
 import androidx.compose.foundation.layout.Arrangement
@@ -28,11 +29,12 @@ fun PostAttachments(
     onAttachmentClick: (MediaAttachmentUi) -> Unit,
     onAttachmentDownload: (MediaAttachmentUi) -> Unit,
     onLongPress: ((MediaAttachmentUi) -> Unit)? = null,
+    selecting: Boolean = false,
 ) {
     visiblePostAttachments(display)
     val visible = display.visibleRows(com.solthariel.pawchan.core.ui.LocalPostDisplayPreferences.current.hideStickers)
     if (visible.isEmpty()) return
-    val actions = PostAttachmentActions(onAttachmentClick, onAttachmentDownload, onLongPress)
+    val actions = PostAttachmentActions(onAttachmentClick, onAttachmentDownload, onLongPress, selecting)
     Column(verticalArrangement = Arrangement.spacedBy(MEDIA_GAP)) {
         visible.forEach { row ->
             Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(MEDIA_GAP)) {
@@ -67,8 +69,11 @@ fun PostAttachment(
             .clip(RoundedCornerShape(8.dp))
             .background(MaterialTheme.colorScheme.surfaceVariant)
             .combinedClickable(
+                interactionSource = null,
+                // While posts are being selected a tap only selects: no ripple and no picture captured for the viewer.
+                indication = if (actions.selecting) null else LocalIndication.current,
                 onClick = {
-                    origin.capture()
+                    if (!actions.selecting) origin.capture()
                     if (attachment.viewer == AttachmentViewer.NONE) {
                         actions.download(attachment)
                     } else {
@@ -103,6 +108,8 @@ data class PostAttachmentActions(
     val open: (MediaAttachmentUi) -> Unit,
     val download: (MediaAttachmentUi) -> Unit,
     val longPress: ((MediaAttachmentUi) -> Unit)?,
+    /** Режим выделения постов: нажатие выбирает пост, миниатюра не мигает и не готовит открытие. */
+    val selecting: Boolean = false,
 )
 
 private val MEDIA_GAP = 6.dp

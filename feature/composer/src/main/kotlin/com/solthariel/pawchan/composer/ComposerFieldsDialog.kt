@@ -20,6 +20,8 @@ import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
+import com.solthariel.pawchan.core.ui.AppDialogStyle
+import com.solthariel.pawchan.core.ui.DialogActions
 import com.solthariel.pawchan.core.ui.UiIcon
 import com.solthariel.pawchan.core.ui.UiIconKind
 import com.solthariel.pawchan.domain.posting.NewThreadDraft
@@ -37,7 +39,7 @@ internal fun ComposerFieldsDialog(
     val res = LocalResources.current
 
     ComposerModal(onDismiss) {
-        Column(Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
+        Column(Modifier.padding(AppDialogStyle.contentPadding), verticalArrangement = Arrangement.spacedBy(12.dp)) {
             Text(
                 res.getString(L.ui_additional_fields),
                 modifier = Modifier.fillMaxWidth(),
@@ -45,7 +47,7 @@ internal fun ComposerFieldsDialog(
                 textAlign = TextAlign.Center,
             )
             fields.forEach { ComposerExtraField(it, state.draft, !state.draft.inputBlocked, onChange) }
-            TextButton(onClick = onDismiss, modifier = Modifier.fillMaxWidth()) { Text(res.getString(L.ui_done)) }
+            DialogActions(confirm = { TextButton(onClick = onDismiss) { Text(res.getString(L.ui_done)) } })
         }
     }
 }

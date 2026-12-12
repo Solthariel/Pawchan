@@ -29,6 +29,7 @@ import androidx.core.net.toUri
 import com.solthariel.pawchan.catalog.CatalogIconButton
 import com.solthariel.pawchan.core.ui.ActionMenuItem
 import com.solthariel.pawchan.core.ui.AppAlertDialog
+import com.solthariel.pawchan.core.ui.DialogTrailingIcons
 import com.solthariel.pawchan.core.ui.NoticeAction
 import com.solthariel.pawchan.core.ui.TransientNotice
 import com.solthariel.pawchan.core.ui.UiIconKind
@@ -183,8 +184,14 @@ internal fun CopyDocumentRow(
     val res = LocalResources.current
 
     Row(verticalAlignment = Alignment.CenterVertically) {
-        Box(Modifier.weight(1f)) { ActionMenuItem(copyDocumentLabel(document, res), onOpen) }
-        if (onMore != null) CatalogIconButton(UiIconKind.MORE, res.getString(L.ui_file_actions), onClick = onMore)
+        Box(Modifier.weight(1f)) {
+            ActionMenuItem(copyDocumentLabel(document, res), onOpen, contentPadding = PaddingValues(0.dp))
+        }
+        if (onMore != null) {
+            DialogTrailingIcons(lastIcon = UiIconKind.MORE) {
+                CatalogIconButton(UiIconKind.MORE, res.getString(L.ui_file_actions), onClick = onMore)
+            }
+        }
     }
 }
 

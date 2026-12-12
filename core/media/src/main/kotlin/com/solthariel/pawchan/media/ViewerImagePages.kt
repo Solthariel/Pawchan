@@ -36,7 +36,25 @@ internal fun rememberViewerImagePages(
     val thumbnail = if (originals) null else image.thumbnailUrl?.let { resolvedMediaUrl(it) }
     val keys = viewerImagePageKeys(resolvedMediaUrl(image.originalUrl), thumbnail, neighbors, retryToken)
     val sizeResolver = rememberConstraintsSizeResolver()
-    return ViewerImagePages(rememberViewerImagePainters(keys, loader, sizeResolver), sizeResolver, originals)
+    val decodeSizes = viewerDecodeSizes(image, navigation, originals)
+    val painters = rememberViewerImagePainters(keys, loader, sizeResolver, decodeSizes)
+    return ViewerImagePages(painters, sizeResolver, originals)
+}
+
+/** Long images decode at their own size; keyed by the resolved original URL of the page (hence composable). */
+@Composable
+private fun viewerDecodeSizes(
+    image: MediaAttachmentUi,
+    navigation: MediaViewerNavigation,
+    originals: Boolean,
+): Map<String, ViewerDecodeSize> {
+    val neighbors = if (originals) listOfNotNull(navigation.previousItem, navigation.nextItem) else emptyList()
+    return buildMap {
+        for (page in listOf(image) + neighbors) {
+            val size = page.dimensions?.let { viewerDecodeSize(it.width, it.height) }
+            if (size != null) put(resolvedMediaUrl(page.originalUrl), size)
+        }
+    }
 }
 
 /** Keyed by resource, not by active/previous/next role: a running GIF survives the swipe handoff. */
@@ -45,13 +63,15 @@ internal fun rememberViewerImagePainters(
     keys: List<ViewerImagePageKey>,
     loader: ImageLoader,
     sizeResolver: ConstraintsSizeResolver,
+    decodeSizes: Map<String, ViewerDecodeSize> = emptyMap(),
 ): Map<String, AsyncImagePainter> {
     val painters = LinkedHashMap<String, AsyncImagePainter>()
     for (page in keys) {
+        val decode = decodeSizes[page.url]
         painters[page.url] =
-            key(page, loader, sizeResolver) {
+            key(page, loader, sizeResolver, decode) {
                 val base = rememberMediaImageRequest(page.url, page.retryToken)
-                val request = remember(base, sizeResolver) { base.newBuilder().size(sizeResolver).build() }
+                val request = remember(base, sizeResolver, decode) { base.forViewer(sizeResolver, decode) }
                 rememberAsyncImagePainter(request, loader, contentScale = ContentScale.Fit)
             }
     }

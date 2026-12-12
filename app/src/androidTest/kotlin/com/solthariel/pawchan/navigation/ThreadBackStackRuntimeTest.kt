@@ -8,6 +8,7 @@ import androidx.navigation.NavHostController
 import androidx.navigation.compose.rememberNavController
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
+import org.junit.Assert.assertNotEquals
 import org.junit.Assert.assertTrue
 import org.junit.Rule
 import org.junit.Test
@@ -50,6 +51,39 @@ class ThreadBackStackRuntimeTest {
             assertEquals(entry, controller.currentBackStackEntry)
             assertTrue(controller.popBackStack())
             assertEquals(AppRoute.CATALOG, controller.currentBackStackEntry?.destination?.route)
+        }
+    }
+
+    @Test
+    fun reopeningTheCurrentThreadForAPostReplacesItsEntryWithoutAnotherBackStep() {
+        showNavigation()
+        val address = defaultThreadAddress(1)
+        compose.runOnIdle { controller.navigateThread(address) }
+        var before: String? = null
+        compose.runOnIdle {
+            before = controller.currentBackStackEntry?.id
+            controller.navigateThread(address, reopen = true)
+        }
+        compose.runOnIdle {
+            val entry = controller.currentBackStackEntry
+            assertEquals(address, entry?.arguments?.toThreadAddress())
+            assertNotEquals(before, entry?.id)
+            assertTrue(controller.popBackStack())
+            assertEquals(AppRoute.CATALOG, controller.currentBackStackEntry?.destination?.route)
+        }
+    }
+
+    @Test
+    fun reopenDoesNothingExtraWhenAnotherThreadIsOnTop() {
+        showNavigation()
+        val first = defaultThreadAddress(1)
+        val second = defaultThreadAddress(2)
+        compose.runOnIdle { controller.navigateThread(first) }
+        compose.runOnIdle { controller.navigateThread(second, reopen = true) }
+        compose.runOnIdle {
+            assertEquals(second, controller.currentBackStackEntry?.arguments?.toThreadAddress())
+            assertTrue(controller.popBackStack())
+            assertEquals(first, controller.currentBackStackEntry?.arguments?.toThreadAddress())
         }
     }
 

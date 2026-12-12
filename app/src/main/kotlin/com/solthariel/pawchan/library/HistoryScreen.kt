@@ -1,10 +1,12 @@
 package com.solthariel.pawchan.library
 
+import androidx.compose.foundation.ExperimentalFoundationApi
 import androidx.compose.foundation.background
-import androidx.compose.foundation.clickable
+import androidx.compose.foundation.combinedClickable
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.RowScope
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
@@ -35,6 +37,7 @@ import com.solthariel.pawchan.navigation.chrome.AppBottomActions
 import com.solthariel.pawchan.navigation.chrome.AppBottomDestination
 import com.solthariel.pawchan.navigation.chrome.AppNavigationWorkspace
 import com.solthariel.pawchan.navigation.saveableKey
+import com.solthariel.pawchan.threads.HISTORY_TITLE_START
 import com.solthariel.pawchan.threads.THREADS_EDGE
 import com.solthariel.pawchan.threads.ThreadRowLeading
 import com.solthariel.pawchan.threads.ThreadSourceUi
@@ -64,7 +67,9 @@ internal fun HistoryScreen(
             refreshNotice = res.getString(L.ui_failed_to_update_history)
         }
     }
-    val entries = remember(state, query) { historyEntries(state, query.orEmpty().trim()) }
+    val searchTerm = query.orEmpty().trim()
+    val textSearch = rememberTextSearch(searchTerm, ThreadSearchScope.ALL)
+    val entries = remember(state, searchTerm, textSearch) { historyEntries(state, searchTerm, textSearch) }
     val picking = rememberListPicking(remember(entries) { entries.orEmpty().map { it.address } })
     AppNavigationWorkspace(actions = bottomActions, selected = AppBottomDestination.THREADS, floatingTop = true) {
         com.solthariel.pawchan.core.ui.FloatingTopChrome(toolbar = {
@@ -83,7 +88,7 @@ internal fun HistoryScreen(
                 )
             }
         }) {
-            HistoryContent(state, entries, onThreadClick, sources, picking.picker)
+            HistoryContent(state, entries, onThreadClick, sources, picking.picker, history.rows)
         }
     }
     SelectionDeleteHost(picking, history.remove)
@@ -98,10 +103,11 @@ internal fun HistoryScreen(
 internal fun historyEntries(
     state: LibraryUiState,
     query: String,
+    text: TextSearch = TextSearch(),
 ): List<LibraryEntryUi>? =
     (state as? LibraryUiState.Content)
         ?.entries
-        ?.filter { it.lastVisitedAtEpochMillis > 0 && it.matches(query) }
+        ?.filter { it.lastVisitedAtEpochMillis > 0 && it.shows(query, text) }
         ?.sortedByDescending { it.lastVisitedAtEpochMillis }
 
 /** Список истории или заглушка; общий для экрана «История» и вкладки «Тредов». */
@@ -112,6 +118,8 @@ internal fun HistoryContent(
     onThreadClick: (ThreadAddress) -> Unit,
     sources: Map<SiteId, ThreadSourceUi>,
     picker: RowPicker<ThreadAddress>? = null,
+    /** Действия меню долгого нажатия; null — меню нет. */
+    rowActions: HistoryRowActions? = null,
 ) {
     val res = LocalResources.current
 
@@ -129,7 +137,7 @@ internal fun HistoryContent(
         }
 
         else -> {
-            HistoryList(entries, onThreadClick, sources, picker)
+            HistoryList(entries, onThreadClick, sources, picker, rowActions)
         }
     }
 }
@@ -149,15 +157,16 @@ private fun HistoryEmpty(message: String) {
     }
 }
 
+@OptIn(ExperimentalFoundationApi::class)
 @Composable
 private fun HistoryList(
     entries: List<LibraryEntryUi>,
     onThreadClick: (ThreadAddress) -> Unit,
     sources: Map<SiteId, ThreadSourceUi>,
     picker: RowPicker<ThreadAddress>?,
+    rowActions: HistoryRowActions?,
 ) {
-    val res = LocalResources.current
-
+    var menu by remember { mutableStateOf<LibraryEntryUi?>(null) }
     val list = rememberLazyListState()
     val format = remember { SimpleDateFormat("dd.MM HH:mm", Locale.getDefault()) }
     Box(Modifier.fillMaxSize()) {
@@ -175,14 +184,16 @@ private fun HistoryList(
                 key = { _, entry -> entry.address.saveableKey },
                 contentType = { _, _ -> "history-row" },
             ) { index, entry ->
-                val selected = picker != null && entry.address in picker.keys
+                val selected = picker?.let { entry.address in it.keys }
                 val pick: (() -> Unit)? = picker?.let { chosen -> { chosen.toggle(entry.address) } }
+                val open: () -> Unit = pick ?: { onThreadClick(entry.address) }
+                val openMenu: (() -> Unit)? = pick ?: rowActions?.let { { menu = entry } }
                 Row(
                     Modifier
                         .fillMaxWidth()
                         .height(48.dp)
-                        .background(selectionRowColor(selected))
-                        .clickable(onClick = pick ?: { onThreadClick(entry.address) })
+                        .background(selectionRowColor(selected == true))
+                        .combinedClickable(onClick = open, onLongClick = openMenu)
                         .padding(horizontal = 16.dp),
                     verticalAlignment = Alignment.CenterVertically,
                 ) {
@@ -193,24 +204,41 @@ private fun HistoryList(
                         current = false,
                         pick = pick,
                     )
-                    Text(
-                        entry.subject?.takeIf(String::isNotBlank) ?: res.getString(L.ui_thread_no, entry.threadId),
-                        Modifier.weight(1f),
-                        style = MaterialTheme.typography.bodyLarge,
-                        maxLines = 1,
-                        overflow = TextOverflow.Ellipsis,
-                    )
-                    Text(
-                        format.format(Date(entry.lastVisitedAtEpochMillis)),
-                        Modifier.padding(start = 8.dp),
-                        style = MaterialTheme.typography.labelSmall,
-                        color = MaterialTheme.colorScheme.onSurfaceVariant,
-                    )
-                    SelectionMark(selected, Modifier.padding(start = 8.dp))
+                    HistoryRowTexts(entry, format)
+                    SelectionSlot(selected)
                 }
-                PostSeparator(index, entries.lastIndex, THREADS_EDGE)
+                PostSeparator(index, entries.lastIndex, THREADS_EDGE, HISTORY_TITLE_START)
             }
         }
         PawchanFastScrollbar(state = list, modifier = Modifier.align(Alignment.CenterEnd))
     }
+    menu?.let { entry -> rowActions?.let { HistoryRowMenu(entry, it) { menu = null } } }
 }
+
+/** Название треда и время последнего посещения. */
+@Composable
+private fun RowScope.HistoryRowTexts(
+    entry: LibraryEntryUi,
+    format: SimpleDateFormat,
+) {
+    val res = LocalResources.current
+
+    Text(
+        historyEntryTitle(entry, res),
+        Modifier.weight(1f),
+        style = MaterialTheme.typography.bodyLarge,
+        maxLines = 1,
+        overflow = TextOverflow.Ellipsis,
+    )
+    Text(
+        format.format(Date(entry.lastVisitedAtEpochMillis)),
+        Modifier.padding(start = 8.dp),
+        style = MaterialTheme.typography.labelSmall,
+        color = MaterialTheme.colorScheme.onSurfaceVariant,
+    )
+}
+
+private fun LibraryEntryUi.shows(
+    query: String,
+    text: TextSearch,
+): Boolean = query.isEmpty() || (text.titles && matches(query)) || address in text.hits

@@ -6,6 +6,8 @@
     <string name="refresh">Odśwież</string>
     <string name="watcher_error">Automatyczna aktualizacja jest tymczasowo niedostępna</string>
     <string name="ui_nothing_is_hidden_in_this">W tym wątku nic nie jest ukryte</string>
+    <string name="ui_autohide_in_this_thread">Ukryte automatycznie: %1$d, cięcia punktowe: %2$d</string>
+    <string name="ui_open_autohide">Otwórz automatyczne ukrywanie</string>
     <string name="ui_return_to_reading_position">Wróć do miejsca czytania</string>
     <string name="ui_appearance_0983">Wygląd</string>
     <string name="ui_restore_from_archiver">Przywróć z Archiwizatora</string>
@@ -30,8 +32,9 @@
     <string name="ui_my_message">Moja wiadomość</string>
     <string name="ui_back">Wstecz</string>
     <string name="ui_dislike">Nie podoba się</string>
-    <string name="ui_do_not_collapse">Nie zwijaj</string>
     <string name="ui_failed_to_show_hidden_post">Nie udało się wyświetlić ukrytego posta</string>
+    <string name="ui_posts_hidden">Ukryto postów: %d</string>
+    <string name="ui_failed_to_hide_posts">Nie udało się ukryć postów</string>
     <string name="ui_like">Lubię to</string>
     <string name="ui_reply">Odpowiedz</string>
     <string name="ui_no_replies_yet">Brak odpowiedzi</string>
@@ -44,6 +47,8 @@
     <string name="ui_send">Wyślij</string>
     <string name="ui_sent">Wysłano: %1$d</string>
     <string name="ui_being_sent">Wysyłanie…</string>
+    <string name="ui_sent_of_total">Wysłano %1$d z %2$d</string>
+    <string name="ui_no_posts_to_report">Brak postów do zgłoszenia</string>
     <string name="ui_clear_old">Wyczyść stare</string>
     <string name="ui_clear_deleted">Wyczyść usunięte</string>
     <string name="ui_reload">Wczytaj ponownie</string>
@@ -53,27 +58,18 @@
     <string name="ui_search">Szukaj</string>
     <string name="ui_search_in_thread">Szukaj w wątku</string>
     <string name="ui_show">Pokaż</string>
-    <string name="ui_post_hidden_tap_to_show">Post #%1$d ukryty  Dotknij, aby pokazać</string>
+    <string name="ui_post_hidden">Ukryty post #%1$d</string>
     <string name="ui_post_is_missing_or_deleted">Postu brakuje lub został usunięty</string>
     <string name="ui_posts">Posty</string>
     <string name="ui_posts_with_the_same_name">Posty o tej samej nazwie</string>
     <string name="ui_similar_posts">Podobne posty</string>
-    <string name="ui_rule">Reguła</string>
     <string name="ui_previous_match">Poprzednie dopasowanie</string>
     <string name="ui_reason">Powód</string>
     <string name="ui_file_sizes">Rozmiary plików</string>
     <string name="ui_markup">Znaczniki</string>
     <string name="ui_advanced_search">Wyszukiwanie zaawansowane</string>
-    <plurals name="ui_collapse_after_lines">
-        <item quantity="one">Próg zwijania: %1$d wiersz</item>
-        <item quantity="few">Próg zwijania: %1$d wiersze</item>
-        <item quantity="many">Próg zwijania: %1$d wierszy</item>
-        <item quantity="other">Próg zwijania: %1$d wiersza</item>
-    </plurals>
     <string name="ui_download_file">Pobierz plik</string>
     <string name="ui_screenshot">Zrzut ekranu</string>
-    <string name="ui_hidden_comments">Ukryte komentarze: %1$d</string>
-    <string name="ui_hidden_by_filter_tap_to">Ukryte przez filtr: %1$s  Dotknij, aby pokazać</string>
     <string name="ui_hidden_posts">Ukryte posty</string>
     <string name="ui_hide">Ukryj</string>
     <string name="ui_next_match">Następne dopasowanie</string>
@@ -85,9 +81,10 @@
     <string name="ui_erase">Wymaż</string>
     <string name="ui_text">Tekst</string>
     <string name="ui_post_text_sp">Tekst posta: %1$d sp</string>
-    <string name="ui_thread_matches_filter">Wątek pasuje do filtra: %1$s</string>
     <string name="ui_remove_from_favorites">Usuń z ulubionych</string>
     <string name="ui_deleted">Usunięto</string>
+    <string name="ui_hidden_posts_count">Ukryte posty</string>
+    <string name="ui_point_cuts_count">Częściowo ukryte posty</string>
     <string name="ui_participants">Uczestnicy</string>
     <string name="ui_files">Pliki</string>
     <string name="ui_quote">Cytuj</string>
@@ -104,4 +101,9 @@
     <string name="ui_search_flag_edited">Edytowane</string>
     <string name="ui_search_flag_new">Nowe</string>
     <string name="ui_search_flag_author">Posty autora wątku</string>
+    <string name="ui_file_post_missing">Nie znaleziono postu z tym plikiem</string>
+    <string name="ui_enable_auto_attach">Włącz automatyczne dołączanie</string>
+    <string name="ui_disable_auto_attach">Wyłącz automatyczne dołączanie</string>
+    <string name="ui_auto_attach_board_folder">Paczki autozałączania dla tej deski</string>
+    <string name="ui_auto_attach_needs_downloads">Autozałączanie: wybierz folder pobierania</string>
 </resources>

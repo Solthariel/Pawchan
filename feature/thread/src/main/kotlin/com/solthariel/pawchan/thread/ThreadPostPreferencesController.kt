@@ -48,6 +48,11 @@ internal class ThreadPostPreferencesController(
         post: ThreadPostUi,
     ): Boolean = update { it.changed(action, post) }
 
+    suspend fun changeAll(
+        action: PostPreferenceAction,
+        posts: List<ThreadPostUi>,
+    ): Boolean = update { it.changedAll(action, posts) }
+
     /** «Скрытые посты»: правило убирается, посты, скрытые только им, снова видны. */
     suspend fun remove(rule: HiddenPostRule): Boolean = update { it.without(rule) }
 

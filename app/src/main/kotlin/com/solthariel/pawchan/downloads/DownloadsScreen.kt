@@ -56,7 +56,7 @@ import com.solthariel.pawchan.library.LibraryToolbarActions
 import com.solthariel.pawchan.library.LibraryToolbarState
 import com.solthariel.pawchan.library.RowPicker
 import com.solthariel.pawchan.library.SelectionDeleteHost
-import com.solthariel.pawchan.library.SelectionMark
+import com.solthariel.pawchan.library.SelectionSlot
 import com.solthariel.pawchan.library.rememberListPicking
 import com.solthariel.pawchan.library.selectionRowColor
 import com.solthariel.pawchan.navigation.AppRoute
@@ -197,9 +197,9 @@ internal fun DownloadList(
                 ),
         ) {
             items(visible, key = { it.id }, contentType = { "download-row" }) { record ->
-                val selected = picker != null && record.id in picker.keys
+                val selected = picker?.let { record.id in it.keys }
                 val pick: (() -> Unit)? = picker?.let { chosen -> { chosen.toggle(record.id) } }
-                Column(Modifier.background(selectionRowColor(selected))) {
+                Column(Modifier.background(selectionRowColor(selected == true))) {
                     DownloadRow(record, thumbnails, pick ?: { onSelect(record) }, pick ?: { onOpen(record) }, selected)
                 }
             }
@@ -339,7 +339,7 @@ private fun DownloadRow(
     thumbnails: LruCache<String, Bitmap>,
     onClick: () -> Unit,
     onOpen: () -> Unit,
-    selected: Boolean,
+    selected: Boolean?,
 ) {
     val res = LocalResources.current
 
@@ -389,7 +389,7 @@ private fun DownloadRow(
                 color = MaterialTheme.colorScheme.onSurfaceVariant,
             )
         }
-        SelectionMark(selected, Modifier.padding(start = 8.dp))
+        SelectionSlot(selected)
     }
     HorizontalDivider()
 }

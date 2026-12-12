@@ -46,6 +46,7 @@ class ComposerSingleRowRuntimeTest(
                 val density = LocalDensity.current.density
                 CompositionLocalProvider(LocalDensity provides Density(density, fontScale)) {
                     MaterialTheme {
+                        val loader = rememberTestImageLoader()
                         labels =
                             listOf(
                                 stringResource(R.string.board_dialog_close),
@@ -54,7 +55,7 @@ class ComposerSingleRowRuntimeTest(
                                 stringResource(R.string.composer_thread_author),
                             )
                         Box(Modifier.width(width.dp)) {
-                            ComposerScreenHeader(title, headerState(), true, {}, {})
+                            ComposerScreenHeader(title, headerState(), true, ComposerHeaderActions({}, {}), loader)
                         }
                     }
                 }

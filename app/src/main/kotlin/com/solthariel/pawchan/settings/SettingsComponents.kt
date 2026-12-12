@@ -4,18 +4,13 @@ import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
-import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.layout.size
-import androidx.compose.foundation.layout.widthIn
-import androidx.compose.foundation.selection.selectable
 import androidx.compose.foundation.selection.selectableGroup
 import androidx.compose.foundation.selection.toggleable
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.ListItem
 import androidx.compose.material3.ListItemDefaults
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.RadioButton
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
@@ -29,12 +24,12 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.LocalResources
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.semantics.Role
+import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
-import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.solthariel.pawchan.core.ui.CompactSlider
-import com.solthariel.pawchan.core.ui.russianPlural
+import com.solthariel.pawchan.core.ui.DialogChoiceRow
 import kotlin.math.roundToInt
 import com.solthariel.pawchan.R.string as L
 
@@ -44,7 +39,7 @@ internal fun SettingsGroupCard(group: SettingsGroup) {
     SettingsGroupHeading(group.title)
     SettingsGroupFrame {
         group.items.forEachIndexed { index, item ->
-            if (index > 0) HorizontalDivider(Modifier.padding(horizontal = 16.dp))
+            if (index > 0) HorizontalDivider(Modifier.padding(horizontal = SETTINGS_ROW_EDGE))
             SettingsItemRow(item)
         }
     }
@@ -54,15 +49,7 @@ internal fun SettingsGroupCard(group: SettingsGroup) {
 internal fun SettingsItemRow(item: SettingsItem) {
     when (item) {
         is SettingsItem.Toggle -> {
-            SettingsRow(
-                item.title,
-                item.summary,
-                onClick = { item.onChange(!item.checked) },
-                toggleState = item.checked,
-            ) {
-                com.solthariel.pawchan.core.ui
-                    .CompactSwitch(checked = item.checked, onCheckedChange = item.onChange)
-            }
+            SettingsToggleRow(item)
         }
 
         is SettingsItem.Choice -> {
@@ -115,31 +102,30 @@ private fun ChoiceRow(item: SettingsItem.Choice) {
     if (open) {
         com.solthariel.pawchan.core.ui.AppAlertDialog(
             onDismissRequest = { open = false },
-            title = { RadioDialogTitle(item.title) },
+            title = { CenteredDialogTitle(item.title) },
             text = {
                 Column(Modifier.selectableGroup()) {
+                    item.hint?.let { ChoiceHint(it) }
                     item.options.forEachIndexed { index, option ->
-                        Row(
-                            Modifier
-                                .fillMaxWidth()
-                                .selectable(index == item.selected, role = Role.RadioButton) {
-                                    item.onSelect(index)
-                                    open = false
-                                }.heightIn(min = 48.dp),
-                            verticalAlignment = Alignment.CenterVertically,
-                        ) {
-                            RadioButton(
-                                selected = index == item.selected,
-                                onClick = null,
-                                modifier = Modifier.size(RADIO_BOX_SIZE),
-                            )
-                            Text(option, Modifier.weight(1f), style = MaterialTheme.typography.bodyLarge)
-                        }
+                        DialogChoiceRow(option, index == item.selected, {
+                            item.onSelect(index)
+                            open = false
+                        })
                     }
                 }
             },
         )
     }
+}
+
+@Composable
+private fun ChoiceHint(text: String) {
+    Text(
+        text,
+        Modifier.padding(bottom = 8.dp).testTag("settings-choice-hint"),
+        color = MaterialTheme.colorScheme.onSurfaceVariant,
+        style = MaterialTheme.typography.bodyMedium,
+    )
 }
 
 /** Ползунок с живым примером: значение сохраняется, когда палец отпущен. */
@@ -149,15 +135,11 @@ private fun ScaleRow(item: SettingsItem.Scale) {
 
     var value by remember(item.value) { mutableFloatStateOf(item.value.toFloat()) }
     val current = value.roundToInt()
-    Column(Modifier.padding(horizontal = 16.dp, vertical = 12.dp)) {
+    Column(Modifier.padding(horizontal = SETTINGS_ROW_EDGE, vertical = 12.dp)) {
         Row(verticalAlignment = Alignment.CenterVertically) {
             Text(item.title, Modifier.weight(1f), style = MaterialTheme.typography.bodyLarge)
             Text(
-                if (current == item.range.last && item.endLabel != null) {
-                    item.endLabel
-                } else {
-                    settingsScaleLabel(current, item.unit)
-                },
+                settingsScaleLabel(current, item.unit),
                 color = MaterialTheme.colorScheme.onSurfaceVariant,
                 style = MaterialTheme.typography.bodyMedium,
             )
@@ -197,55 +179,22 @@ private const val PREVIEW_LINE_HEIGHT = 1.35f
 internal fun settingsScaleLabel(
     value: Int,
     unit: String,
-): String = if (unit == "строк") russianPlural(value, "строки", "строк", "строк") else "$value $unit"
+): String = "$value $unit"
 
-/** Короткое значение выбора стоит справа в строке, длинное остаётся описанием под названием. */
+/** Значение выбора всегда стоит под названием: строка не меняет вид от длины текста. */
 @Composable
 internal fun SettingsValueRow(
     title: String,
     value: String?,
     onClick: () -> Unit,
 ) {
-    if (value != null && value.length <= SHORT_VALUE_LENGTH) {
-        SettingsRow(title, null, onClick = onClick) {
-            Text(
-                value,
-                Modifier.widthIn(max = VALUE_MAX_WIDTH),
-                color = MaterialTheme.colorScheme.onSurfaceVariant,
-                style = MaterialTheme.typography.bodyMedium,
-                maxLines = 1,
-                overflow = TextOverflow.Ellipsis,
-            )
-        }
-    } else {
-        SettingsRow(title, value, onClick = onClick)
-    }
+    SettingsRow(title, value, onClick = onClick)
 }
 
-private const val SHORT_VALUE_LENGTH = 22
-private val VALUE_MAX_WIDTH = 168.dp
-
-/** Кружок радиокнопки (20 dp) стоит по центру клетки 48 dp, поэтому его левый край правее края строки. */
-internal val RADIO_BOX_SIZE = 48.dp
-private val RADIO_RING_SIZE = 20.dp
-internal val RADIO_RING_INSET = (RADIO_BOX_SIZE - RADIO_RING_SIZE) / 2
-
-/** Строки ListItem в Material 3 начинаются в 16 dp от края. */
-internal val LIST_ITEM_INSET = 16.dp
-
-/** Заголовок диалога, чьи строки начинаются правее края (свой отступ или кружок): стоит над их левым краем. */
+/** Заголовок диалога: по центру окна, как у всех окон. Тег нужен тестам. */
 @Composable
-internal fun InsetDialogTitle(
-    text: String,
-    inset: Dp,
-) {
-    Text(text, Modifier.padding(start = inset).testTag(INSET_DIALOG_TITLE_TAG))
+internal fun CenteredDialogTitle(text: String) {
+    Text(text, Modifier.fillMaxWidth().testTag(DIALOG_TITLE_TAG), textAlign = TextAlign.Center)
 }
 
-/** Заголовок диалога со списком радиокнопок: начинается над левым краем кружков, а не левее них. */
-@Composable
-internal fun RadioDialogTitle(text: String) {
-    InsetDialogTitle(text, RADIO_RING_INSET)
-}
-
-internal const val INSET_DIALOG_TITLE_TAG = "inset-dialog-title"
+internal const val DIALOG_TITLE_TAG = "dialog-title"

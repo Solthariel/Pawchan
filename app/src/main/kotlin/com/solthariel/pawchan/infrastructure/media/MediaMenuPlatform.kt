@@ -13,6 +13,7 @@ import androidx.core.content.FileProvider
 import androidx.core.content.getSystemService
 import androidx.core.net.toUri
 import com.solthariel.pawchan.R
+import com.solthariel.pawchan.core.ui.copiedNotice
 import com.solthariel.pawchan.domain.model.MediaKind
 import com.solthariel.pawchan.infrastructure.MediaLoaders
 import com.solthariel.pawchan.media.ImageSearchEngine
@@ -110,8 +111,7 @@ internal fun MediaContextMenuHost(
     val attachment = request.attachment
     val context = LocalContext.current
     val platform = remember(context, loaders.contentClient) { MediaMenuPlatform(context, loaders.contentClient) }
-    val linkCopied = stringResource(R.string.media_link_copied)
-    val imageCopied = stringResource(R.string.media_image_copied)
+    val copied = copiedNotice()
     val imageCopyFailed = stringResource(R.string.media_image_copy_failed)
     val workspace = LocalWorkspace.current
     MediaContextMenu(
@@ -124,7 +124,7 @@ internal fun MediaContextMenuHost(
                 },
                 onCopyLink = {
                     platform.copyLink(attachment)
-                    onNotice(linkCopied)
+                    copied?.let(onNotice)
                     onClose()
                 },
                 onCopyImage =
@@ -132,7 +132,7 @@ internal fun MediaContextMenuHost(
                         {
                             onClose()
                             scope.launch {
-                                onNotice(if (platform.copyImage(attachment)) imageCopied else imageCopyFailed)
+                                if (platform.copyImage(attachment)) copied?.let(onNotice) else onNotice(imageCopyFailed)
                             }
                         }
                     } else {

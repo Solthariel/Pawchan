@@ -41,4 +41,10 @@ internal fun SettingsGroupHeading(title: String) {
     )
 }
 
+/**
+ * Край строки настроек: разделительная линия начинается и кончается здесь, и на тех же краях стоят текст, значение
+ * справа, дорожка переключателя и дорожка ползунка. Текст строки `ListItem` отступает те же 16 dp сам.
+ */
+internal val SETTINGS_ROW_EDGE = 16.dp
+
 private val SETTINGS_GROUP_SHAPE = RoundedCornerShape(24.dp)

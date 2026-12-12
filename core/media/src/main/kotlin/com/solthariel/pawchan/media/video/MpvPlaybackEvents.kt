@@ -21,7 +21,7 @@ internal class MpvPlaybackEvents {
         snapshot =
             snapshot.copy(
                 stage = pollPlaybackStage(snapshot.ended, sample.hasFile, sample.buffering || stalled),
-                timeline = VideoTimeline(sample.position, sample.duration),
+                timeline = if (snapshot.ended) snapshot.timeline.atEnd(sample.duration) else sample.timeline(),
                 playing = sample.hasFile && !sample.paused && !snapshot.ended,
                 seekable = sample.duration > 0,
                 output = VideoOutputDetails(sample.hardwareDecoded, sample.aspect),
@@ -36,7 +36,7 @@ internal class MpvPlaybackEvents {
     fun end(reason: String?) {
         when (reason) {
             "eof" -> {
-                snapshot = snapshot.copy(ended = true, playing = false)
+                snapshot = snapshot.copy(ended = true, playing = false, timeline = snapshot.timeline.atEnd(0L))
                 emit(VideoEvent.ENDED)
             }
 
@@ -53,4 +53,15 @@ internal class MpvPlaybackEvents {
     fun close() {
         callback = { _, _ -> }
     }
+}
+
+private fun MpvPollSample.timeline() = VideoTimeline(position, duration)
+
+/**
+ * Ролик, дошедший до конца, стоит на своей длине: последний опрос приходит чуть раньше конца,
+ * и ползунок оставался бы на 2:59 из 3:00. Длина неизвестна: остаётся как есть.
+ */
+private fun VideoTimeline.atEnd(sampledDuration: Long): VideoTimeline {
+    val total = maxOf(duration, sampledDuration)
+    return if (total > 0L) VideoTimeline(total, total) else this
 }

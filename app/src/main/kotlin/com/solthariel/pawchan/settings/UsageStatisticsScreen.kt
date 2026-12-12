@@ -79,7 +79,7 @@ internal fun UsageStatisticsScreen(
             } else {
                 Text(
                     res.getString(L.ui_failed_to_read_or_save),
-                    Modifier.padding(top = LocalTopOverlayInset.current).padding(20.dp),
+                    Modifier.padding(top = LocalTopOverlayInset.current).padding(16.dp),
                 )
             }
         }

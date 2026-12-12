@@ -22,8 +22,6 @@ internal val modelLabels7 =
         "потерян" to R.string.msg_804c8351fc,
         "с потерями" to R.string.msg_c1e76eb56d,
         "сохранен" to R.string.msg_49a8215792,
-        "строк" to R.string.msg_730f20f161,
-        "строки" to R.string.msg_a63e23d347,
         "только что" to R.string.msg_c47cbe7f58,
         "удален?" to R.string.msg_168a8e9e17,
     )

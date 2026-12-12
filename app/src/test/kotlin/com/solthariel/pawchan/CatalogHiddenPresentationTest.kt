@@ -2,6 +2,7 @@ package com.solthariel.pawchan
 
 import com.solthariel.pawchan.catalog.CatalogUiState
 import com.solthariel.pawchan.catalog.CatalogViewModel
+import com.solthariel.pawchan.catalog.toThreadListCardUi
 import com.solthariel.pawchan.domain.catalog.CatalogRepository
 import com.solthariel.pawchan.domain.model.BoardAddress
 import com.solthariel.pawchan.domain.model.BoardDescriptor
@@ -25,6 +26,7 @@ import kotlinx.coroutines.test.resetMain
 import kotlinx.coroutines.test.runTest
 import kotlinx.coroutines.test.setMain
 import org.junit.Assert.assertEquals
+import org.junit.Assert.assertNull
 import org.junit.Test
 
 @OptIn(ExperimentalCoroutinesApi::class)
@@ -48,6 +50,7 @@ class CatalogHiddenPresentationTest {
                 val initial = (viewModel.state.value as CatalogUiState.Content).threads.single()
                 assertEquals(address, initial.address)
                 assertEquals(true, initial.hidden)
+                assertEquals("Скрытый тред #42", initial.toThreadListCardUi().hiddenText)
                 viewModel.refresh()
                 advanceUntilIdle()
                 assertEquals(true, (viewModel.state.value as CatalogUiState.Content).threads.single().hidden)
@@ -84,6 +87,8 @@ class CatalogHiddenPresentationTest {
                 val collapsed = (model.state.value as CatalogUiState.Content).threads.single()
                 assertEquals(true, collapsed.hidden)
                 assertEquals("OP", collapsed.flags.autoHide?.label)
+                // Автоскрытие выглядит как ручное: номер треда, без названия правила.
+                assertEquals("Скрытый тред #42", collapsed.toThreadListCardUi().hiddenText)
                 assertEquals(rule.id, collapsed.flags.autoHide?.ruleId)
                 assertEquals(emptyMap<Long, Any>(), (model.state.value as CatalogUiState.Content).viewerMediaGroups)
                 show.value = false
@@ -95,6 +100,7 @@ class CatalogHiddenPresentationTest {
                 val revealed = (model.state.value as CatalogUiState.Content).threads.single()
                 assertEquals(false, revealed.hidden)
                 assertEquals(null, revealed.flags.autoHide)
+                assertNull(revealed.toThreadListCardUi().hiddenText)
                 assertEquals(collapsed.statistics, revealed.statistics)
                 assertEquals(true, rule.enabled)
             } finally {

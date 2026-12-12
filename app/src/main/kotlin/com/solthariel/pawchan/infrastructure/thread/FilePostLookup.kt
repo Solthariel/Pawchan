@@ -3,18 +3,7 @@ package com.solthariel.pawchan.infrastructure.thread
 import com.solthariel.pawchan.domain.model.DomainOutcome
 import com.solthariel.pawchan.domain.model.ThreadAddress
 import com.solthariel.pawchan.domain.thread.ThreadRepository
-
-/** Где искать пост по прямой ссылке на файл: тред загружен, пост найден или нет. */
-internal sealed interface FilePostLookup {
-    /** Явный номер, включая ОП: сохранённая позиция не заменяет переход к посту. */
-    data class Found(
-        val post: Long,
-    ) : FilePostLookup
-
-    data object Missing : FilePostLookup
-
-    data object Unavailable : FilePostLookup
-}
+import com.solthariel.pawchan.thread.FilePostLookup
 
 /** Пост ищется по ключу файла, предоставленному адаптером сайта. */
 internal suspend fun ThreadRepository.findFilePost(

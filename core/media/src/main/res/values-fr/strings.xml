@@ -33,7 +33,6 @@
     <string name="gallery_copy_links">Copier les liens</string>
     <string name="gallery_favorite">Aux favoris</string>
     <string name="gallery_unfavorite">Retirer</string>
-    <string name="gallery_links_copied">Liens copiés</string>
     <string name="gallery_favorited">Ajouté aux favoris</string>
     <string name="gallery_open_file">Ouvrir le fichier</string>
     <string name="media_refresh">Actualiser le fichier</string>

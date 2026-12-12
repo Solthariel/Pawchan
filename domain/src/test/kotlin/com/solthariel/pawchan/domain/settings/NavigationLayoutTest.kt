@@ -47,4 +47,18 @@ class NavigationLayoutTest {
         assertEquals(order, parseThreadsHubItems(order.threadsHubValue()))
         assertEquals(emptyList<ThreadsHubItem>(), parseThreadsHubItems(""))
     }
+
+    @Test
+    fun quickThreadsAreOffByDefaultAndNormalizingKeepsTheChoice() {
+        assertEquals(QuickThreads(enabled = false, favoritesFirst = false), NavigationLayout().quickThreads)
+        val chosen = QuickThreads(enabled = true, favoritesFirst = true)
+        assertEquals(chosen, NavigationLayout(quickThreads = chosen).normalized().quickThreads)
+    }
+
+    @Test
+    fun quickThreadsFavoritesOnlyIsOffByDefaultAndSurvivesNormalizing() {
+        assertEquals(false, NavigationLayout().quickThreads.favoritesOnly)
+        val chosen = QuickThreads(enabled = true, favoritesFirst = false, favoritesOnly = true)
+        assertEquals(chosen, NavigationLayout(quickThreads = chosen).normalized().quickThreads)
+    }
 }

@@ -31,6 +31,10 @@ fun contentFilterRecordValidationError(rule: ContentFilterRule): String? =
             "Выберите совпадение слова целиком или по части"
         }
 
+        rule.options.pointHiding && rule.mode == ContentFilterMode.ALL_TERMS -> {
+            "Точечное скрытие не работает в режиме «Все условия»: вырезать нечего, пока совпали не все"
+        }
+
         else -> {
             conditionTextError(rule)
         }

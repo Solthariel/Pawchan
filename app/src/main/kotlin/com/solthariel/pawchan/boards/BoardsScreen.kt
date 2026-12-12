@@ -80,7 +80,7 @@ internal fun BoardsScreen(
                         invalidQuery = false
                     },
                     submit = submit,
-                    refresh = actions.onRetry,
+                    forums = navigation.onForums,
                     toggleFavorites = { favoritesOnly = !favoritesOnly },
                 ),
         )
@@ -134,7 +134,7 @@ internal data class BoardsSearchBarActions(
     val back: () -> Unit,
     val change: (String) -> Unit,
     val submit: () -> Unit,
-    val refresh: () -> Unit,
+    val forums: () -> Unit,
     val toggleFavorites: () -> Unit,
 )
 
@@ -259,6 +259,7 @@ internal data class BoardsNavigation(
     val onBoardSelected: (BoardAddress) -> Unit,
     val onBack: () -> Unit,
     val onForumSwipe: ((BoardSwipeDirection) -> Unit)? = null,
+    val onForums: () -> Unit = {},
 )
 
 private data class BoardsListFilter(
